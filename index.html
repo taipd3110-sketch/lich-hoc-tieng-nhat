@@ -902,6 +902,9 @@ body.sceneview .scenebtn{opacity:0;pointer-events:none}
 .nro-i{font-weight:600;color:var(--muted);font-size:.9em}
 .nq-ro{display:block;font-size:.95rem;font-weight:700;color:var(--muted);letter-spacing:.03em;margin-top:2px}
 .qc.nc .nro{text-align:center;margin-top:1px}.nmau .nro{font-size:.7rem;white-space:normal}.nexk .nro{text-align:right}
+.nplay{margin:4px 0 10px}
+#nLayout .qc.nc.playing,#nLayout .nexr.playing,#nLayout .nw.playing{background:var(--sakura-soft);border-color:var(--md);box-shadow:0 0 0 3px rgba(232,93,140,.22);transform:scale(1.03)}
+#nLayout .nc-row.playing td{background:var(--sakura-soft)}
 .nwrong{display:flex;flex-wrap:wrap;gap:6px}
 .nw{border:1.5px solid #f2cddb;background:#fff;border-radius:12px;padding:5px 10px;display:grid;justify-items:center;cursor:pointer;font:inherit}
 .nw b{font-family:var(--f-kana);font-size:1.05rem}.nw i{font-style:normal;font-family:var(--f-kana);font-size:.75rem;color:var(--muted)}
@@ -1937,6 +1940,7 @@ body.sceneview #bokashi{opacity:1}
       <h2>Bảng đếm số <small>数え方</small></h2>
       <div class="ctabs ntabs" id="nCTabs" role="tablist" aria-label="Chọn phần của bảng"></div>
     </div>
+    <div class="lsplay nplay" data-scope="n"><button class="lp-go" type="button"></button><label class="lp-opt"><input type="checkbox" class="lp-vi"> Đọc cả tiếng Việt</label><label class="lp-opt"><input type="checkbox" class="lp-loop"> Lặp lại</label><select class="lp-rate" aria-label="Tốc độ đọc"><option value="0.65">🐢 Chậm</option><option value="0.85">Vừa</option><option value="1">🐇 Nhanh</option></select><button class="lp-voice" type="button">🎙️ Giọng</button><span class="lp-st" aria-live="polite"></span></div>
     <div class="qchart" id="nChart"></div>
   </section>
   </div>
@@ -3075,7 +3079,7 @@ function nQShow(){const q=NQ.list[NQ.i],n=q.n;
   const qq=$("nQ"),rd=nRead(n);
   if(q.type==="read"){qq.innerHTML=`<span class="nq-disp${n>=1e5?" long":""}">${nFmt(n)}</span>`;$("nHint").textContent=nPlace(n)}
   else if(q.type==="pick"){qq.innerHTML=`<span class="nq-kana${rd.length>12?" long":""}" lang="ja">${esc(nShow(rd))}</span><span class="nq-ro">${esc(nRo(n))}</span>`;$("nHint").textContent="Chọn đúng con số"}
-  else{qq.innerHTML=`<button type="button" class="nq-say" id="nSay" aria-label="Nghe lại">🔊</button>`;$("nHint").textContent="Bấm loa để nghe lại";$("nSay").onclick=()=>say(rd);setTimeout(()=>say(rd),250)}
+  else{qq.innerHTML=`<button type="button" class="nq-say" id="nSay" aria-label="Nghe lại">🔊</button>`;$("nHint").textContent="Bấm loa để nghe lại";$("nSay").onclick=()=>say(nJa(n));setTimeout(()=>say(nJa(n)),250)}
   const long=q.type==="read"&&q.opts.some(o=>o.t.length>12);
   $("nOpts").innerHTML=q.opts.map((o,j)=>`<button type="button" class="qo ${q.type==="read"?"kana nk"+(long?" long":""):"nd"}" data-j="${j}"><span class="qk">${j+1}</span><span class="qt" lang="ja">${esc(q.type==="read"?nShow(o.t):o.t)}</span></button>`).join("");
   const c=$("nCard");c.classList.remove("qin");void c.offsetWidth;c.classList.add("qin");
@@ -3090,12 +3094,12 @@ function nAnswer(j){if(!NQ||NQ.answered)return;const q=NQ.list[NQ.i];if(!q.opts[
   const fb=$("nFb"),ex=nExplain(n);
   if(ok){NQ.score++;NQ.combo++;fb.className="qfb ok";fb.innerHTML=RIGHT[Math.floor(Math.random()*RIGHT.length)]+" · "+ex;
     $("nCombo").textContent=NQ.combo>=3?`🔥 ${NQ.combo} câu đúng liên tiếp`:"";
-    if(q.type!=="listen")say(nRead(n));
+    if(q.type!=="listen")say(nJa(n));
     const r=btns[j].getBoundingClientRect(),qr=$("nquiz").getBoundingClientRect();if(NQ.combo>=3)burst($("nquiz"),r.left-qr.left+r.width/2,r.top-qr.top+r.height/2);
     setTimeout(nNextQ,RM?1100:nNotes(n).length?2400:1700)}
-  else{NQ.combo=0;NQ.wrong.push(n);$("nCombo").textContent="";btns[j].classList.add("wrong");fb.className="qfb no";fb.innerHTML="Chưa đúng. "+ex;say(nRead(n));$("nNext").hidden=false;$("nNext").focus({preventScroll:true})}}
+  else{NQ.combo=0;NQ.wrong.push(n);$("nCombo").textContent="";btns[j].classList.add("wrong");fb.className="qfb no";fb.innerHTML="Chưa đúng. "+ex;say(nJa(n));$("nNext").hidden=false;$("nNext").focus({preventScroll:true})}}
 function nNextQ(){if(!NQ)return;NQ.i++;if(NQ.i>=NQ.list.length)nFinish();else nQShow()}
-const nChip=n=>`<button type="button" class="nw" data-r="${esc(nRead(n))}"><b>${nFmt(n)}</b><i lang="ja">${esc(nShow(nRead(n)))}</i><em class="nro">${esc(nRo(n))}</em></button>`;
+const nChip=n=>`<button type="button" class="nw" ${nData(n)}><b>${nFmt(n)}</b><i lang="ja">${esc(nShow(nRead(n)))}</i><em class="nro">${esc(nRo(n))}</em></button>`;
 function nFinish(){const n=NQ.list.length,sc=NQ.score;$("nProg").style.width="100%";
   const st=state.num={...(state.num||{})};st.miss={...(st.miss||{})};
   for(const k of Object.keys(st.miss))if(!/^n:\d+$/.test(k))delete st.miss[k];
@@ -3111,6 +3115,29 @@ function nFinish(){const n=NQ.list.length,sc=NQ.score;$("nProg").style.width="10
 function nStats(){const st=state.num||{};$("nmPlayed").textContent=st.played||0;$("nmBest").textContent=st.best!=null?st.best+"/20":"–";$("nmLast").textContent=st.last||"–";
   const weak=Object.entries(st.miss||{}).filter(([k])=>/^n:\d+$/.test(k)).sort((a,b)=>b[1]-a[1]).slice(0,12);
   $("nWeak").innerHTML=weak.length?weak.map(([k])=>nChip(+k.slice(2))).join(""):`<p class="qnote">Chưa có. Làm vài bài là thấy ngay số nào hay nhầm.</p>`}
+/* đọc số bằng tiếng Việt (cho phần đọc nghĩa) */
+const VDG=["không","một","hai","ba","bốn","năm","sáu","bảy","tám","chín"];
+function nVi3(n,full){const h=Math.floor(n/100),c=Math.floor(n/10)%10,u=n%10,o=[];
+  if(h||full)o.push(VDG[h]+" trăm");
+  if(c>1){o.push(VDG[c]+" mươi");if(u)o.push(u===1?"mốt":u===5?"lăm":VDG[u])}
+  else if(c===1){o.push("mười");if(u)o.push(u===5?"lăm":VDG[u])}
+  else if(u){if(h||full)o.push("linh");o.push(VDG[u])}
+  return o.join(" ")}
+function nVi(n){if(n===0)return "không";const G=["","nghìn","triệu"],o=[];let gs=[];for(let x=n;x>0;x=Math.floor(x/1000))gs.push(x%1000);
+  for(let i=gs.length-1;i>=0;i--){if(!gs[i])continue;o.push(nVi3(gs[i],i<gs.length-1)+(G[i]?" "+G[i]:""))}
+  return o.join(" ").replace(/\s+/g," ").trim()}
+const nJa=n=>nAccept(n).join("、");
+const nData=n=>`data-r="${esc(nRead(n))}" data-jp="${esc(nJa(n))}" data-vi="${esc(nVi(n))}"`;
+let nSpk=0;
+async function nSpeak(el){const my=++nSpk;if(LP)lpStop();
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){say(el.dataset.r,el);return}
+  if(!jaVoice)pickVoice();if(!viVoice)pickVi();
+  if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();await wait(80)}
+  document.querySelectorAll("#nLayout .playing").forEach(x=>x.classList.remove("playing"));el.classList.add("playing");
+  const ok=await speakP(el.dataset.jp||el.dataset.r,"ja-JP",LPS.rate);
+  if(ok===false&&my===nSpk){el.classList.remove("playing");say(el.dataset.jp||el.dataset.r,el);return}
+  if(my===nSpk&&ok&&LPS.vi&&viVoice&&el.dataset.vi){await wait(250);if(my===nSpk)await speakP(el.dataset.vi,"vi-VN",Math.min(1.1,LPS.rate+.1))}
+  if(my===nSpk)el.classList.remove("playing")}
 /* ---- bảng ---- */
 const NTABS=[["mau","Mẫu"],["sp","Đặc biệt"],["s1","0–10"],["s10","十 chục"],["s100","百 trăm"],["s1000","千 nghìn"],["sman","万・億"]];
 const NLIST={s1:[0,1,2,3,4,5,6,7,8,9,10],s10:[10,11,12,14,17,19,20,30,40,50,60,70,80,90,99],
@@ -3122,29 +3149,29 @@ const NSPG=[["Số có 2 cách đọc","4, 7, 9 và 0 có 2 cách đọc. Khi gh
   ["Có hay không có いち","Trước 十・百・千 bỏ いち. Trước 万 và 億 phải có いち. 1000万 nói いっせんまん.",[100,1000,10000,10000000,100000000],[10]],
   ["Số lớn biến âm giống hệt","Phần đứng trước 万 đọc như số bình thường, nên vẫn biến âm như trên.",[3000000,6000000,8000000,30000000,80000000],[4000000]]];
 function nCard(n,wide){const acc=nAccept(n),miss=(state.num&&state.num.miss)||{};
-  return `<button type="button" class="qc nc${nIrr(n)?" irr":""}${miss["n:"+n]?" weak":""}${wide?" wide":""}" data-r="${esc(acc[0])}"><b>${nFmt(n)}</b>${n>=1e4?`<small class="njp">${nJp(n)}</small>`:""}<i lang="ja">${acc.map(x=>esc(nShow(x))).join("<br>")}</i><em class="nro">${esc(nRoAll(n))}</em></button>`}
+  return `<button type="button" class="qc nc${nIrr(n)?" irr":""}${miss["n:"+n]?" weak":""}${wide?" wide":""}" ${nData(n)}><b>${nFmt(n)}</b>${n>=1e4?`<small class="njp">${nJp(n)}</small>`:""}<i lang="ja">${acc.map(x=>esc(nShow(x))).join("<br>")}</i><em class="nro">${esc(nRoAll(n))}</em></button>`}
 function nChart(){const tab=NTABS.some(t=>t[0]===nTab)?nTab:"mau";
   [...$("nCTabs").children].forEach(b=>{const on=b.dataset.g===tab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
   let h="";
   if(tab==="mau"){
     const U=[[1,"一","một"],[10,"十","mười"],[100,"百","trăm"],[1000,"千","nghìn"],[1e4,"一万","10 nghìn (1 vạn)"],[1e5,"十万","100 nghìn"],[1e6,"百万","1 triệu"],[1e7,"千万","10 triệu"],[1e8,"一億","100 triệu"]];
     h=`<p class="qnote">Tiếng Việt chia số theo nhóm <b>3 chữ số</b> (nghìn, triệu). Tiếng Nhật chia theo nhóm <b>4 chữ số</b>: 万 (vạn = 10.000) và 億 (100.000.000). Dòng chữ Latin nhỏ là phiên âm. 🔊 Chạm để nghe phát âm.</p>
-    <div class="nmau-wrap"><table class="nmau"><thead><tr><th>Số</th><th>Chữ Hán</th><th>Cách đọc</th><th>Nghĩa</th></tr></thead><tbody>${U.map(([n,k,v])=>`<tr class="nc-row${nIrr(n)?" irr":""}" data-r="${esc(nRead(n))}" tabindex="0"><td class="nnum">${nFmt(n)}</td><td lang="ja" class="nk">${k}</td><td><span lang="ja">${esc(nRead(n))}</span><em class="nro">${esc(nRo(n))}</em></td><td>${v}</td></tr>`).join("")}</tbody></table></div>
+    <div class="nmau-wrap"><table class="nmau"><thead><tr><th>Số</th><th>Chữ Hán</th><th>Cách đọc</th><th>Nghĩa</th></tr></thead><tbody>${U.map(([n,k,v])=>`<tr class="nc-row${nIrr(n)?" irr":""}" ${nData(n)} tabindex="0"><td class="nnum">${nFmt(n)}</td><td lang="ja" class="nk">${k}</td><td><span lang="ja">${esc(nRead(n))}</span><em class="nro">${esc(nRo(n))}</em></td><td>${v}</td></tr>`).join("")}</tbody></table></div>
     <div class="nsteps"><h3>Cách ghép một số</h3><ol>
     <li>Đọc từ trái sang phải: <b>chữ số + hàng</b>. 2 và 百 → にひゃく. Chữ số 0 thì bỏ qua.</li>
     <li>Số 1 đứng trước 十・百・千 thì bỏ いち: ひゃく, せん. Trước 万・億 thì giữ: いちまん, いちおく.</li>
     <li>Số từ 1 vạn trở lên: tách <b>4 chữ số từ bên phải</b>. Phần bên trái đọc như số thường rồi thêm まん.</li></ol></div>
-    <div class="nex">${[23,365,2026,35800,1200000,23456789].map(n=>`<button type="button" class="nexr" data-r="${esc(nRead(n))}"><span class="nexn"><b>${nFmt(n)}</b>${n>=1e4?` <span class="njp">→ ${n%1e4&&n<1e8?nJp(n).replace("万","万 | "):nJp(n)}</span>`:""}</span><span class="nexk"><span lang="ja">${esc(nShow(nRead(n)))}</span><em class="nro">${esc(nRo(n))}</em></span></button>`).join("")}</div>`}
+    <div class="nex">${[23,365,2026,35800,1200000,23456789].map(n=>`<button type="button" class="nexr" ${nData(n)}><span class="nexn"><b>${nFmt(n)}</b>${n>=1e4?` <span class="njp">→ ${n%1e4&&n<1e8?nJp(n).replace("万","万 | "):nJp(n)}</span>`:""}</span><span class="nexk"><span lang="ja">${esc(nShow(nRead(n)))}</span><em class="nro">${esc(nRo(n))}</em></span></button>`).join("")}</div>`}
   else if(tab==="sp"){
     h=`<p class="qnote">Ô <span class="nirr-tag">hồng</span> là cách đọc đặc biệt, ô trắng là số dễ nhầm nhưng đọc bình thường. 🔊 Chạm để nghe phát âm.</p>`+
       NSPG.map(([t,d,a,b])=>`<div class="nspg"><h3>${t}</h3><p>${d}</p><div class="qgrid ngrid${a.some(x=>x>=1e6)?" wide":""}">${a.map(n=>nCard(n)).join("")}${b.map(n=>nCard(n).replace(" irr","")).join("")}</div></div>`).join("")}
   else{const L=NLIST[tab],wide=tab==="sman";
     h=`<p class="qnote">${tab==="sman"?"Số lớn: tách 4 chữ số từ phải. 1 triệu = 100万 (ひゃくまん), 100 triệu = 1億.":tab==="s1"?"4, 7, 9, 0 có 2 cách đọc.":"Ô hồng là cách đọc đặc biệt, dễ nhầm."} 🔊 Chạm để nghe phát âm.</p><div class="qgrid ngrid${wide?" wide":""}">${L.map(n=>nCard(n,wide)).join("")}</div>`}
-  $("nChart").innerHTML=h}
+  $("nChart").innerHTML=h;try{lpUI()}catch(e){}}
 $("nCTabs").innerHTML=NTABS.map(([id,t])=>`<button class="ctab" type="button" role="tab" data-g="${id}" aria-selected="false">${t}</button>`).join("");
-$("nCTabs").addEventListener("click",e=>{const b=e.target.closest(".ctab");if(!b)return;nTab=b.dataset.g;try{localStorage.setItem("jp-ntab2",nTab)}catch(x){}nChart()});
-document.addEventListener("click",e=>{const c=e.target.closest("#nLayout .nc,#nLayout .nw,#nLayout .nc-row,#nLayout .nexr");if(c)say(c.dataset.r,c)});
-document.addEventListener("keydown",e=>{const c=e.target.closest&&e.target.closest("#nLayout .nc-row");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();say(c.dataset.r,c)}});
+$("nCTabs").addEventListener("click",e=>{const b=e.target.closest(".ctab");if(!b)return;if(LP&&LP.scope==="n")lpStop();nTab=b.dataset.g;try{localStorage.setItem("jp-ntab2",nTab)}catch(x){}nChart()});
+document.addEventListener("click",e=>{const c=e.target.closest("#nLayout .nc,#nLayout .nw,#nLayout .nc-row,#nLayout .nexr");if(c)nSpeak(c)});
+document.addEventListener("keydown",e=>{const c=e.target.closest&&e.target.closest("#nLayout .nc-row");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();nSpeak(c)}});
 [...$("nLevels").children].forEach(b=>{const on=b.dataset.g===nGroup;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
 $("nLevels").addEventListener("click",e=>{const b=e.target.closest(".qlv");if(!b)return;nGroup=b.dataset.g;try{localStorage.setItem("jp-nset",nGroup)}catch(x){}
   [...$("nLevels").children].forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)})});
@@ -3262,6 +3289,7 @@ function speakP(text,lang,rate){return new Promise(res=>{
 })}
 function lpItems(scope){
   if(scope==="g")return [...$("lkGram").querySelectorAll(".geg")].map(el=>({jp:el.dataset.jp,vi:el.dataset.vi,el}));
+  if(scope==="n")return [...$("nChart").querySelectorAll("[data-jp]")].map(el=>({jp:el.dataset.jp,vi:el.dataset.vi,el}));
   if(scope==="d")return [...$("lkDlg").querySelectorAll(".dl")].map(el=>({jp:el.dataset.jp,vi:el.dataset.vi,el}));
   const v=lsVocab(lsN);
   if(!$("fcWrap").hidden){if(!fcOrder)fcOrder=v.map((_,i)=>i);return fcOrder.map(k=>({jp:v[k][1]||v[k][0],vi:v[k][2],fc:true}))}
@@ -3275,7 +3303,7 @@ function lpUI(){
   document.querySelectorAll(".lsplay").forEach(bar=>{
     const on=!!LP&&LP.scope===bar.dataset.scope;
     bar.classList.toggle("on",on);
-    bar.querySelector(".lp-go").innerHTML=on?"⏹ Dừng đọc":({g:"▶ Đọc tất cả câu ví dụ",d:"▶ Đọc cả đoạn hội thoại"}[bar.dataset.scope]||"▶ Đọc tất cả");
+    bar.querySelector(".lp-go").innerHTML=on?"⏹ Dừng đọc":({g:"▶ Đọc tất cả câu ví dụ",d:"▶ Đọc cả đoạn hội thoại",n:"▶ Đọc tất cả số"}[bar.dataset.scope]||"▶ Đọc tất cả");
     bar.querySelector(".lp-vi").checked=LPS.vi;bar.querySelector(".lp-loop").checked=LPS.loop;bar.querySelector(".lp-rate").value=String(LPS.rate);
     if(!on)bar.querySelector(".lp-st").textContent="";
   });
