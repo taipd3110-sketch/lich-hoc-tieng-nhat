@@ -854,7 +854,30 @@ body.sceneview .scenebtn{opacity:0;pointer-events:none}
   .sb-back{flex-basis:100%}
 }
 #viewQuiz.testing .qchartcard,#viewQuiz.testing .kswitch{display:none}
-.kswitch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:520px;margin:0 auto 16px;padding:5px;background:#fff;border:2px solid #f2cddb;border-radius:22px;box-shadow:0 6px 18px rgba(214,90,140,.12)}
+.nlevels{grid-template-columns:repeat(4,minmax(0,1fr))}.nlevels .qlv b{font-family:var(--f-kana)}
+@media(max-width:560px){.nlevels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nq-disp{font-family:var(--f-kana);font-size:clamp(2.6rem,9vw,3.6rem);font-weight:700;color:var(--md-ink);letter-spacing:.02em}
+.nq-kana{font-family:var(--f-kana);font-size:clamp(1.9rem,7vw,2.6rem);font-weight:600;color:var(--md-ink)}
+.nq-say{font-size:2.6rem;border:0;background:#fff3f7;border:2px solid #f2cddb;border-radius:50%;width:86px;height:86px;cursor:pointer;box-shadow:0 6px 16px rgba(214,90,140,.15)}
+.nq-say:active{transform:scale(.95)}
+.nhint{font-size:.82rem;color:var(--muted);font-weight:600;margin-top:4px;text-align:center}
+.qo.nk .qt{font-size:1.5rem}.qo.nd .qt{font-family:var(--f-kana);font-size:1.6rem;font-weight:700}
+@media(max-width:560px){.qo.nk .qt{font-size:1.25rem}.qo.nd .qt{font-size:1.35rem}}
+.nirr-tag{display:inline-block;font-size:.68rem;font-weight:800;color:#b4235a;background:#ffe3ee;border-radius:999px;padding:1px 7px;vertical-align:middle;font-family:inherit}
+.ntabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;max-width:100%;scrollbar-width:thin;padding-bottom:4px}
+.ntabs .ctab{flex:0 0 auto;font-family:var(--f-kana);font-weight:700}
+.ncard .qchead{display:grid;gap:8px}
+.ngrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+.qc.nc{cursor:pointer;padding:8px 4px;font:inherit;color:inherit;min-height:64px;align-content:center}
+.qc.nc b{font-size:1.15rem}.qc.nc i{font-family:var(--f-kana);font-size:.82rem;color:#5c4a66;text-align:center}
+.qc.nc.irr{background:#fff3f7;border-color:#f29bbd}.qc.nc.irr i{color:#b4235a;font-weight:700}
+.qc.nc.ask{background:#f6f2fb;border-style:dashed}
+.qc.nc.weak::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#e5487f}
+.qc.nc:hover{transform:translateY(-1px)}
+.nwrong{display:flex;flex-wrap:wrap;gap:6px}
+.nw{border:1.5px solid #f2cddb;background:#fff;border-radius:12px;padding:5px 10px;display:grid;justify-items:center;cursor:pointer;font:inherit}
+.nw b{font-family:var(--f-kana);font-size:1.05rem}.nw i{font-style:normal;font-family:var(--f-kana);font-size:.75rem;color:var(--muted)}
+.kswitch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:640px;margin:0 auto 16px;padding:5px;background:#fff;border:2px solid #f2cddb;border-radius:22px;box-shadow:0 6px 18px rgba(214,90,140,.12)}
 .ks{border:0;background:transparent;border-radius:17px;padding:9px 10px;cursor:pointer;display:grid;justify-items:center;gap:1px;color:var(--muted);transition:background .2s,color .2s,transform .15s}
 .ks b{font-family:var(--f-kana);font-size:1.25rem;line-height:1.25;color:var(--md-ink)}
 .ks span{font-size:.75rem;font-weight:600}
@@ -1733,7 +1756,7 @@ body.sceneview #bokashi{opacity:1}
       <div class="qhero-text">
         <div class="jp">日本語の練習</div>
         <h1>Ôn tập</h1>
-        <p class="qhero-sub">Các bài luyện tập tiếng Nhật của Tài. Trắc nghiệm bảng chữ Hiragana và Katakana: mỗi bài 30 câu, chữ nào hay sai sẽ được hỏi lại nhiều hơn.</p>
+        <p class="qhero-sub">Các bài luyện tập tiếng Nhật của Tài. Trắc nghiệm bảng chữ Hiragana, Katakana và cách đếm số. Chữ hay cách đếm nào hay sai sẽ được hỏi lại nhiều hơn.</p>
         <div class="qstats" id="qStats"></div>
       </div>
     </div>
@@ -1752,8 +1775,9 @@ body.sceneview #bokashi{opacity:1}
   <div class="kswitch" id="qScript" role="tablist" aria-label="Chọn bảng chữ">
     <button class="ks on" type="button" role="tab" data-s="h" aria-selected="true"><b>ひらがな</b><span>Hiragana · chữ mềm</span></button>
     <button class="ks" type="button" role="tab" data-s="k" aria-selected="false"><b>カタカナ</b><span>Katakana · chữ cứng</span></button>
+    <button class="ks" type="button" role="tab" data-s="n" aria-selected="false"><b>かず</b><span>Số đếm · 数え方</span></button>
   </div>
-  <div class="qlayout">
+  <div class="qlayout" id="kLayout">
   <section class="card quiz" id="quiz" aria-label="Trắc nghiệm bảng chữ">
     <div class="qhead">
       <h2 id="qTitle">Trắc nghiệm Hiragana <small>ひらがな</small></h2>
@@ -1829,6 +1853,64 @@ body.sceneview #bokashi{opacity:1}
       </div>
       <div class="qchart" id="qChart"></div>
     </section>
+  </div>
+  <div class="qlayout" id="nLayout" hidden>
+  <section class="card quiz" id="nquiz" aria-label="Trắc nghiệm đếm số">
+    <div class="qhead"><h2>Trắc nghiệm đếm số <small>数え方</small></h2></div>
+    <div id="nStart" class="qpane">
+      <p class="qintro">Chọn nhóm rồi bấm bắt đầu. Có câu hỏi cách đọc, câu chọn đúng số và lượng từ, và câu nghe 🔊. Trả lời bằng cách chạm, hoặc bấm phím 1–4.</p>
+      <div class="qlevels nlevels" id="nLevels">
+        <button class="qlv on" type="button" data-g="all" aria-pressed="true"><b>全</b><span>Tất cả</span></button>
+        <button class="qlv" type="button" data-g="so" aria-pressed="false"><b>数</b><span>Số đếm</span></button>
+        <button class="qlv" type="button" data-g="cnt" aria-pressed="false"><b>本</b><span>Lượng từ</span></button>
+        <button class="qlv" type="button" data-g="time" aria-pressed="false"><b>日</b><span>Giờ · ngày · tháng</span></button>
+      </div>
+      <div class="qbtns"><button class="btn pink" id="nGo" type="button">Bắt đầu 20 câu</button></div>
+      <div class="qprogbox">
+        <div class="qmini">
+          <div><b id="nmPlayed">0</b><span>bài đã làm</span></div>
+          <div><b id="nmBest">–</b><span>điểm cao nhất</span></div>
+          <div><b id="nmLast">–</b><span>lần gần nhất</span></div>
+        </div>
+        <div class="vlabel">Cách đếm Tài hay nhầm</div>
+        <div class="qwrong nwrong" id="nWeak"></div>
+      </div>
+    </div>
+    <div id="nPlay" class="qpane" hidden>
+      <div class="qbar"><div class="qprog" aria-hidden="true"><i id="nProg"></i></div><span class="qnum" id="nNum"></span></div>
+      <div class="qcard" id="nCard">
+        <div class="qask" id="nAsk"></div>
+        <div class="qq nq" id="nQ"></div>
+        <div class="nhint" id="nHint"></div>
+        <div class="qcombo" id="nCombo"></div>
+      </div>
+      <div class="qopts" id="nOpts"></div>
+      <div class="qfb" id="nFb" aria-live="polite"></div>
+      <div class="qfoot">
+        <button class="chip" id="nQuit" type="button">Dừng bài</button>
+        <button class="btn blue" id="nNext" type="button" hidden>Câu tiếp ›</button>
+      </div>
+    </div>
+    <div id="nEnd" class="qpane" hidden>
+      <div class="qres">
+        <div class="qpet" id="nPet" aria-hidden="true"></div>
+        <div style="min-width:0"><div class="qscore" id="nScore"></div><div class="qstars" id="nStars" aria-hidden="true"></div><div class="qmsg" id="nMsg"></div></div>
+      </div>
+      <div id="nWrongWrap"><div class="vlabel">Các cách đếm cần ôn lại</div><div class="qwrong nwrong" id="nWrong"></div></div>
+      <div class="qbtns">
+        <button class="btn blue" id="nRetry" type="button">Làm lại câu sai</button>
+        <button class="btn pink" id="nNew" type="button">Bài mới 20 câu</button>
+        <button class="btn ghost" id="nHome" type="button">Về đầu</button>
+      </div>
+    </div>
+  </section>
+  <section class="card qchartcard ncard" aria-label="Bảng đếm số">
+    <div class="qchead">
+      <h2>Bảng đếm số <small>数え方</small></h2>
+      <div class="ctabs ntabs" id="nCTabs" role="tablist" aria-label="Chọn nhóm đếm"></div>
+    </div>
+    <div class="qchart" id="nChart"></div>
+  </section>
   </div>
 </div>
 <div class="view" id="viewLessons" hidden>
@@ -2860,7 +2942,126 @@ function setScript(sc,first){
   document.querySelectorAll("#qLevels b[data-g]").forEach(b=>b.textContent=sc==="k"?toK(b.dataset.g):b.dataset.g);
   if(!first){Q=null;qPane("qStart");qStats();qChart()}
 }
-$("qScript").addEventListener("click",e=>{const b=e.target.closest(".ks");if(b&&b.dataset.s!==qScript)setScript(b.dataset.s)});
+$("qScript").addEventListener("click",e=>{const b=e.target.closest(".ks");if(!b)return;if(b.dataset.s==="n"){setQMode("n");return}
+  const wasN=!$("nLayout").hidden;if(b.dataset.s!==qScript)setScript(b.dataset.s);setQMode("k")});
+/* ===== Số đếm: bảng + trắc nghiệm ===== */
+const NB=["","いち","に","さん","よん","ご","ろく","なな","はち","きゅう","じゅう"];
+const NUMG=[
+ {id:"so",k:"数",t:"Số",d:"Số đếm cơ bản",items:[[0,"0","ゼロ/れい"],[1,"1","いち"],[2,"2","に"],[3,"3","さん"],[4,"4","よん/し"],[5,"5","ご"],[6,"6","ろく"],[7,"7","なな/しち"],[8,"8","はち"],[9,"9","きゅう/く"],[10,"10","じゅう"],[11,"11","じゅういち"],[14,"14","じゅうよん"],[17,"17","じゅうなな"],[19,"19","じゅうきゅう"],[20,"20","にじゅう"],[40,"40","よんじゅう"],[70,"70","ななじゅう"],[90,"90","きゅうじゅう"],[100,"100","ひゃく"],[300,"300","さんびゃく"],[600,"600","ろっぴゃく"],[800,"800","はっぴゃく"],[1000,"1000","せん"],[3000,"3000","さんぜん"],[8000,"8000","はっせん"],[10000,"10000","いちまん"]],
+  irr:[300,600,800,3000,8000]},
+ {id:"tsu",k:"つ",t:"～つ",d:"Đồ vật nói chung (cách đếm thuần Nhật)",nat:1,r:["ひとつ","ふたつ","みっつ","よっつ","いつつ","むっつ","ななつ","やっつ","ここのつ","とお"],q:"いくつ",disp:n=>n===10?"10":n+"つ"},
+ {id:"nin",k:"人",t:"～人",d:"Người",r:["ひとり","ふたり","さんにん","よにん","ごにん","ろくにん","ななにん/しちにん","はちにん","きゅうにん","じゅうにん"],q:"なんにん",b:["にん","じん"]},
+ {id:"dai",k:"台",t:"～台",d:"Máy móc, xe cộ",r:["いちだい","にだい","さんだい","よんだい","ごだい","ろくだい","ななだい","はちだい","きゅうだい","じゅうだい"],q:"なんだい",b:["だい","たい"]},
+ {id:"mai",k:"枚",t:"～枚",d:"Vật mỏng, phẳng (giấy, áo, tem)",r:["いちまい","にまい","さんまい","よんまい","ごまい","ろくまい","ななまい","はちまい","きゅうまい","じゅうまい"],q:"なんまい",b:["まい"]},
+ {id:"hon",k:"本",t:"～本",d:"Vật dài, thon (bút, chai, ô)",r:["いっぽん","にほん","さんぼん","よんほん","ごほん","ろっぽん","ななほん","はっぽん","きゅうほん","じゅっぽん"],q:"なんぼん",b:["ほん","ぼん","ぽん"]},
+ {id:"satsu",k:"冊",t:"～冊",d:"Sách, vở",r:["いっさつ","にさつ","さんさつ","よんさつ","ごさつ","ろくさつ","ななさつ","はっさつ","きゅうさつ","じゅっさつ"],q:"なんさつ",b:["さつ","ざつ"]},
+ {id:"hai",k:"杯",t:"～杯",d:"Cốc, chén, bát (đồ uống, cơm)",r:["いっぱい","にはい","さんばい","よんはい","ごはい","ろっぱい","ななはい","はっぱい","きゅうはい","じゅっぱい"],q:"なんばい",b:["はい","ばい","ぱい"]},
+ {id:"hiki",k:"匹",t:"～匹",d:"Con vật nhỏ (chó, mèo, cá)",r:["いっぴき","にひき","さんびき","よんひき","ごひき","ろっぴき","ななひき","はっぴき","きゅうひき","じゅっぴき"],q:"なんびき",b:["ひき","びき","ぴき"]},
+ {id:"ko",k:"個",t:"～個",d:"Vật nhỏ, tròn (trứng, táo)",r:["いっこ","にこ","さんこ","よんこ","ごこ","ろっこ","ななこ","はっこ","きゅうこ","じゅっこ"],q:"なんこ",b:["こ","ご"]},
+ {id:"kai",k:"回",t:"～回",d:"Số lần",r:["いっかい","にかい","さんかい","よんかい","ごかい","ろっかい","ななかい","はっかい/はちかい","きゅうかい","じゅっかい"],q:"なんかい",b:["かい","がい"]},
+ {id:"gai",k:"階",t:"～階",d:"Tầng nhà",r:["いっかい","にかい","さんがい","よんかい","ごかい","ろっかい","ななかい","はっかい/はちかい","きゅうかい","じゅっかい"],q:"なんがい",b:["かい","がい"]},
+ {id:"sai",k:"歳",t:"～歳",d:"Tuổi",r:["いっさい","にさい","さんさい","よんさい","ごさい","ろくさい","ななさい","はっさい","きゅうさい","じゅっさい"],q:"なんさい",b:["さい","ざい"],extra:[[20,"20歳","はたち"]]},
+ {id:"en",k:"円",t:"～円",d:"Tiền yên",r:["いちえん","にえん","さんえん","よえん","ごえん","ろくえん","ななえん","はちえん","きゅうえん","じゅうえん"],q:"なんえん",b:["えん"],extra:[[100,"100円","ひゃくえん"],[300,"300円","さんびゃくえん"],[1000,"1000円","せんえん"]]},
+ {id:"ji",k:"時",t:"～時",d:"Giờ",max:12,r:["いちじ","にじ","さんじ","よじ","ごじ","ろくじ","しちじ/ななじ","はちじ","くじ","じゅうじ","じゅういちじ","じゅうにじ"],q:"なんじ",b:["じ"]},
+ {id:"fun",k:"分",t:"～分",d:"Phút",r:["いっぷん","にふん","さんぷん","よんぷん","ごふん","ろっぷん","ななふん","はっぷん","きゅうふん","じゅっぷん"],q:"なんぷん",b:["ふん","ぷん"],extra:[[15,"15分","じゅうごふん"],[20,"20分","にじゅっぷん"],[30,"30分","さんじゅっぷん/はん"]]},
+ {id:"nichi",k:"日",t:"～日",d:"Ngày trong tháng",nat:1,r:["ついたち","ふつか","みっか","よっか","いつか","むいか","なのか","ようか","ここのか","とおか"],q:"なんにち",extra:[[14,"14日","じゅうよっか"],[20,"20日","はつか"],[24,"24日","にじゅうよっか"]]},
+ {id:"gatsu",k:"月",t:"～月",d:"Tháng",max:12,r:["いちがつ","にがつ","さんがつ","しがつ","ごがつ","ろくがつ","しちがつ","はちがつ","くがつ","じゅうがつ","じゅういちがつ","じゅうにがつ"],q:"なんがつ",b:["がつ","げつ"]},
+];
+const NSETS={all:null,so:["so"],cnt:["tsu","nin","dai","mai","hon","satsu","hai","hiki","ko","kai","gai","sai","en"],time:["ji","fun","nichi","gatsu"]};
+const NPRE={1:["いち","いっ"],3:["さん"],4:["よん","よ","し"],6:["ろく","ろっ"],7:["なな","しち"],8:["はち","はっ"],9:["きゅう","く"],10:["じゅう","じゅっ"]};
+/* mỗi mục: {g,key,n,disp,rs(đọc được chấp nhận),irr} */
+const NITEMS=(()=>{const out=[];for(const g of NUMG){
+  if(g.items){for(const [n,d,r] of g.items)out.push({g,n,key:g.id+":"+n,disp:d,rs:r.split("/"),irr:(g.irr||[]).includes(n)||/\//.test(r)});continue}
+  g.r.forEach((r,i)=>{const n=i+1,rs=r.split("/"),naive=NB[n]?NB[n]+(g.b?g.b[0]:""):"";out.push({g,n,key:g.id+":"+n,disp:g.disp?g.disp(n):n+g.k,rs,irr:!g.nat&&rs[0]!==naive})});
+  (g.extra||[]).forEach(([n,d,r])=>out.push({g,n,key:g.id+":"+n,disp:d,rs:r.split("/"),irr:true}));
+  out.push({g,n:0,key:g.id+":q",disp:g.k==="つ"?"いくつ":"何"+g.k,rs:[g.q],irr:false,ask:1});}
+  return out})();
+const NKEY=Object.fromEntries(NITEMS.map(x=>[x.key,x]));
+let nGroup="all",NQ=null,nTab="so";
+try{nGroup=localStorage.getItem("jp-nset")||"all";if(!(nGroup in NSETS))nGroup="all";nTab=localStorage.getItem("jp-ntab")||"so"}catch(e){}
+const nShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function nWrongReadings(it){
+  const ok=new Set(it.rs),c=new Set(),g=it.g;
+  if(g.id==="so"){const big=it.n>=100?(it.n>=1000?["せん","ぜん"]:["ひゃく","びゃく","ぴゃく"]):null;
+    if(big){const m=it.n>=1000?it.n/1000:it.n/100;(NPRE[m]||[NB[m]||""]).concat(NB[m]?[NB[m]]:[]).forEach(p=>big.forEach(b=>c.add((m===1&&it.n<10000?"":p)+b)))}
+    else{const nb=NITEMS.filter(x=>x.g===g&&x!==it&&Math.abs(x.n-it.n)<=(it.n>=20?60:4));nShuf(nb).slice(0,3).forEach(x=>c.add(x.rs[0]))}}
+  else if(it.ask&&g.b){g.b.forEach(b=>c.add("なん"+b))}
+  else if(g.b&&it.n>=1&&it.n<=10){(NPRE[it.n]||[NB[it.n]]).concat([NB[it.n]]).forEach(p=>g.b.forEach(b=>c.add(p+b)))}
+  const v=nShuf([...c].filter(x=>x&&!ok.has(x))),o=nShuf(NITEMS.filter(x=>x.g===g&&x!==it&&!x.ask&&!x.rs.some(r=>ok.has(r))&&!v.includes(x.rs[0])).map(x=>x.rs[0]));
+  return [...new Set([...v,...o])]}
+function nPool(){const ids=NSETS[nGroup];return NITEMS.filter(x=>!ids||ids.includes(x.g.id))}
+function nBuild(pool,len){
+  const miss=(state.num&&state.num.miss)||{},w=x=>1+(x.irr?1.5:0)+(miss[x.key]||0)*2,canSay=!!window.speechSynthesis,qs=[];let last=null;
+  for(let i=0;i<len;i++){let tot=pool.reduce((s,x)=>s+(x===last?0:w(x)),0),r=Math.random()*tot,it=pool[0];
+    for(const x of pool){if(x===last)continue;r-=w(x);if(r<=0){it=x;break}}last=it;
+    const r2=Math.random();let type=r2<.6?"read":r2<.85?"pick":"listen";if(type==="listen"&&!canSay)type="pick";
+    let opts;
+    if(type==="read"){const wr=nWrongReadings(it).slice(0,3);opts=nShuf([{t:it.rs[0],ok:1},...wr.map(t=>({t}))])}
+    else{const same=NITEMS.filter(x=>x!==it&&!x.ask&&!x.rs.some(r=>it.rs.includes(r))&&(it.g.id==="so"?x.g.id==="so":(x.n===it.n||x.g===it.g)));
+      const pick=nShuf(same).slice(0,3);opts=nShuf([{t:it.disp,ok:1},...pick.map(x=>({t:x.disp}))])}
+    if(opts.length<2){i--;continue}
+    qs.push({it,type,opts})}
+  return qs}
+function nPane(id){["nStart","nPlay","nEnd"].forEach(x=>{const el=$(x);el.hidden=x!==id;if(x===id){el.classList.remove("mode-in");void el.offsetWidth;el.classList.add("mode-in")}});$("viewQuiz").classList.toggle("testing",id==="nPlay")}
+function nBegin(list){NQ={list,i:0,score:0,combo:0,wrong:[],hits:{}};nPane("nPlay");nShow()}
+function nShow(){const q=NQ.list[NQ.i],it=q.it;
+  $("nNum").textContent=`Câu ${NQ.i+1}/${NQ.list.length}`;$("nProg").style.width=(NQ.i/NQ.list.length*100)+"%";
+  $("nAsk").textContent=q.type==="read"?"Đọc thế nào?":q.type==="pick"?"Cách đọc này là cái nào?":"Nghe rồi chọn đúng";
+  const qq=$("nQ");
+  if(q.type==="read"){qq.innerHTML=`<span class="nq-disp">${esc(it.disp)}</span>`;$("nHint").textContent=it.g.id==="so"?"Số":`${it.g.t} · ${it.g.d}`}
+  else if(q.type==="pick"){qq.innerHTML=`<span class="nq-kana" lang="ja">${esc(it.rs[0])}</span>`;$("nHint").textContent=it.g.id==="so"?"Chọn đúng con số":"Chọn đúng số và lượng từ"}
+  else{qq.innerHTML=`<button type="button" class="nq-say" id="nSay" aria-label="Nghe lại">🔊</button>`;$("nHint").textContent="Bấm loa để nghe lại";$("nSay").onclick=()=>say(it.rs[0]);setTimeout(()=>say(it.rs[0]),250)}
+  $("nOpts").innerHTML=q.opts.map((o,j)=>`<button type="button" class="qo ${q.type==="read"?"kana nk":"nd"}" data-j="${j}"><span class="qk">${j+1}</span><span class="qt" lang="ja">${esc(o.t)}</span></button>`).join("");
+  const c=$("nCard");c.classList.remove("qin");void c.offsetWidth;c.classList.add("qin");
+  $("nFb").textContent="";$("nFb").className="qfb";$("nNext").hidden=true;NQ.answered=false}
+function nAnswer(j){if(!NQ||NQ.answered)return;const q=NQ.list[NQ.i];if(!q.opts[j])return;NQ.answered=true;
+  const ok=!!q.opts[j].ok,btns=[...$("nOpts").children],it=q.it;
+  btns.forEach((b,x)=>{b.disabled=true;if(q.opts[x].ok)b.classList.add("right")});
+  NQ.hits[it.key]=(NQ.hits[it.key]||0)+(ok?-1:2);
+  const fb=$("nFb"),ex=`<b class="jk">${esc(it.disp)}</b> đọc là <b lang="ja">${esc(it.rs.join(" / "))}</b>${it.irr?' <span class="nirr-tag">đặc biệt</span>':""}`;
+  if(ok){NQ.score++;NQ.combo++;fb.className="qfb ok";fb.innerHTML=RIGHT[Math.floor(Math.random()*RIGHT.length)]+" · "+ex;
+    $("nCombo").textContent=NQ.combo>=3?`🔥 ${NQ.combo} câu đúng liên tiếp`:"";
+    if(q.type!=="listen")say(it.rs[0]);
+    const r=btns[j].getBoundingClientRect(),qr=$("nquiz").getBoundingClientRect();if(NQ.combo>=3)burst($("nquiz"),r.left-qr.left+r.width/2,r.top-qr.top+r.height/2);
+    setTimeout(nNextQ,RM?900:1500)}
+  else{NQ.combo=0;NQ.wrong.push(it);$("nCombo").textContent="";btns[j].classList.add("wrong");fb.className="qfb no";fb.innerHTML="Chưa đúng. "+ex;say(it.rs[0]);$("nNext").hidden=false;$("nNext").focus({preventScroll:true})}}
+function nNextQ(){if(!NQ)return;NQ.i++;if(NQ.i>=NQ.list.length)nFinish();else nShow()}
+function nFinish(){const n=NQ.list.length,sc=NQ.score;$("nProg").style.width="100%";
+  const st=state.num={...(state.num||{})};st.miss={...(st.miss||{})};
+  for(const [k,d] of Object.entries(NQ.hits)){const v=Math.max(0,(st.miss[k]||0)+d);if(v)st.miss[k]=v;else delete st.miss[k]}
+  st.played=(st.played||0)+1;if(!NQ.retry&&sc>=(st.best||0))st.best=sc;st.last=`${sc}/${n}`;
+  markReview();persist();nStats();nChart();try{gcRender()}catch(e){}
+  nPane("nEnd");const pct=sc/n;
+  $("nScore").innerHTML=`${sc}<small>/${n}</small>`;$("nStars").textContent="★".repeat(pct>=.9?3:pct>=.7?2:pct>=.4?1:0)+"☆".repeat(3-(pct>=.9?3:pct>=.7?2:pct>=.4?1:0));
+  $("nMsg").textContent=pct===1?"完璧! Đếm số không sai câu nào!":pct>=.8?"すごい! Gần như thuộc hết rồi!":pct>=.5?"がんばって! Ôn thêm những cách đọc đặc biệt nhé.":"ゆっくり! Xem lại bảng đếm bên cạnh rồi thử lại nhé.";
+  try{$("nPet").innerHTML=$("qHeroPet").innerHTML}catch(e){}
+  const uniq=[...new Map(NQ.wrong.map(x=>[x.key,x])).values()];$("nWrongWrap").hidden=!uniq.length;$("nRetry").hidden=!uniq.length;
+  $("nWrong").innerHTML=uniq.map(x=>`<button type="button" class="nw" data-r="${esc(x.rs[0])}"><b lang="ja">${esc(x.disp)}</b><i lang="ja">${esc(x.rs.join(" / "))}</i></button>`).join("")}
+function nStats(){const st=state.num||{};$("nmPlayed").textContent=st.played||0;$("nmBest").textContent=st.best!=null?st.best+"/20":"–";$("nmLast").textContent=st.last||"–";
+  const weak=Object.entries(st.miss||{}).filter(([k])=>NKEY[k]).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  $("nWeak").innerHTML=weak.length?weak.map(([k])=>{const x=NKEY[k];return `<button type="button" class="nw" data-r="${esc(x.rs[0])}"><b lang="ja">${esc(x.disp)}</b><i lang="ja">${esc(x.rs[0])}</i></button>`}).join(""):`<p class="qnote">Chưa có. Làm vài bài là thấy ngay chỗ hay nhầm.</p>`}
+function nChart(){const miss=(state.num&&state.num.miss)||{},g=NUMG.find(x=>x.id===nTab)||NUMG[0];
+  [...$("nCTabs").children].forEach(b=>{const on=b.dataset.g===g.id;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
+  const its=NITEMS.filter(x=>x.g===g);
+  $("nChart").innerHTML=`<p class="qnote"><b lang="ja">${g.k==="数"?"数":"～"+g.k}</b> · ${esc(g.d)}. 🔊 Chạm để nghe. <span class="nirr-tag">đặc biệt</span> là cách đọc biến âm, dễ nhầm.</p>`+
+   `<div class="qgrid ngrid">${its.map(x=>`<button type="button" class="qc nc${x.irr?" irr":""}${miss[x.key]?" weak":""}${x.ask?" ask":""}" data-r="${esc(x.rs.join("/"))}"><b lang="ja">${esc(x.disp)}</b><i lang="ja">${x.rs.map(esc).join("<br>")}</i></button>`).join("")}</div>`}
+$("nCTabs").innerHTML=NUMG.map(g=>`<button class="ctab" type="button" role="tab" data-g="${g.id}" aria-selected="false" title="${esc(g.d)}"><span lang="ja">${g.id==="so"?"数":g.k}</span> ${g.id==="so"?"Số":""}</button>`).join("");
+$("nCTabs").addEventListener("click",e=>{const b=e.target.closest(".ctab");if(!b)return;nTab=b.dataset.g;try{localStorage.setItem("jp-ntab",nTab)}catch(x){}nChart()});
+document.addEventListener("click",e=>{const c=e.target.closest("#nLayout .nc,#nLayout .nw");if(c)say(c.dataset.r,c)});
+[...$("nLevels").children].forEach(b=>{const on=b.dataset.g===nGroup;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+$("nLevels").addEventListener("click",e=>{const b=e.target.closest(".qlv");if(!b)return;nGroup=b.dataset.g;try{localStorage.setItem("jp-nset",nGroup)}catch(x){}
+  [...$("nLevels").children].forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)})});
+$("nGo").onclick=()=>nBegin(nBuild(nPool(),20));$("nNew").onclick=()=>nBegin(nBuild(nPool(),20));
+$("nRetry").onclick=()=>{const uniq=[...new Map(NQ.wrong.map(x=>[x.key,x])).values()];const l=nBuild(uniq.length>1?uniq:nPool(),Math.max(5,uniq.length*2));nBegin(l);NQ.retry=true};
+$("nHome").onclick=()=>{NQ=null;nPane("nStart")};$("nQuit").onclick=()=>{NQ=null;nPane("nStart")};$("nNext").onclick=nNextQ;
+$("nOpts").addEventListener("click",e=>{const b=e.target.closest(".qo");if(b)nAnswer(Number(b.dataset.j))});
+document.addEventListener("keydown",e=>{if($("nPlay").hidden||$("viewQuiz").hidden||!$("modal").hidden||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  if(/^[1-4]$/.test(e.key))nAnswer(Number(e.key)-1);else if(e.key==="Enter"&&!$("nNext").hidden){e.preventDefault();nNextQ()}});
+function setQMode(m){const num=m==="n";$("kLayout").hidden=num;$("nLayout").hidden=!num;try{localStorage.setItem("jp-qmode",m)}catch(e){}
+  [...$("qScript").children].forEach(x=>{const on=num?x.dataset.s==="n":x.dataset.s===qScript;x.classList.toggle("on",on);x.setAttribute("aria-selected",on)});
+  if(num){NQ=null;nPane("nStart");nStats();nChart()}}
+
+try{if(localStorage.getItem("jp-qmode")==="n")setQMode("n")}catch(e){}
 setScript(qScript,true);
 $("qRetry").onclick=()=>qBegin(shuffle([...Q.retry]),Q.pool,false);
 $("qHome").onclick=()=>{Q=null;qPane("qStart")};
