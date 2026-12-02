@@ -903,7 +903,30 @@ body.sceneview .scenebtn{opacity:0;pointer-events:none}
 .nq-ro{display:block;font-size:.95rem;font-weight:700;color:var(--muted);letter-spacing:.03em;margin-top:2px}
 .qc.nc .nro{text-align:center;margin-top:1px}.nmau .nro{font-size:.7rem;white-space:normal}.nexk .nro{text-align:right}
 .nplay{margin:4px 0 10px}
-#nLayout .qc.nc.playing,#nLayout .nexr.playing,#nLayout .nw.playing{background:var(--sakura-soft);border-color:var(--md);box-shadow:0 0 0 3px rgba(232,93,140,.22);transform:scale(1.03)}
+.nform{border:1.5px solid #f2cddb;background:#fffafc;border-radius:16px;padding:12px 14px;margin:6px 0 14px;display:grid;gap:10px}
+.nf-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.nf-lbl{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--md)}
+#nChart>.nf-lbl{display:block;margin:0 0 6px}
+.nf-eq{font-family:var(--f-kana);font-size:1.25rem;font-weight:700;color:var(--md-ink)}
+.nf-eq b{color:var(--ink);font-family:inherit}.nf-eq i{font-style:normal;font-size:.8em;color:var(--muted);font-weight:600}
+.nf-rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.nf-r{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline;background:#fff;border:1px solid #f2dde6;border-radius:10px;padding:6px 10px;min-width:0}
+.nf-r{align-content:center}.nf-r.w{grid-column:1/-1}
+.nf-r b{font-variant-numeric:tabular-nums;grid-row:span 2;align-self:center}
+.nf-r span{font-family:var(--f-kana);font-weight:600;min-width:0;overflow-wrap:anywhere}
+.nf-r small{color:var(--muted);font-size:.74rem;font-weight:600}
+.nf-r.sp{background:#fff3f7;border-color:#f29bbd}.nf-r.sp span{color:#b4235a;font-weight:700}
+.nf-r u,.nf-eq u{text-decoration:none;background:#ffd3e3;border-radius:4px;padding:0 2px}
+.nf-g{margin:0;font-size:.88rem;line-height:1.55;color:var(--ink)}
+.nf-ex{display:grid;gap:6px}
+.nsent{display:grid;gap:1px;text-align:left;border:1.5px solid #f2cddb;background:#fff;border-radius:12px;padding:8px 12px;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.nsent:hover{border-color:#f29bbd}
+.ns-jp{font-family:var(--f-kana);font-size:1.05rem;font-weight:700}
+.ns-kana{font-family:var(--f-kana);font-size:.85rem;color:#5c4a66}
+.ns-ro{font-size:.74rem;color:var(--muted);font-weight:600;overflow-wrap:anywhere}
+.ns-vi{font-size:.85rem;color:var(--ink);font-weight:600}
+@media(max-width:560px){.nform{padding:10px}.nf-rules{grid-template-columns:1fr}}
+#nLayout .qc.nc.playing,#nLayout .nexr.playing,#nLayout .nsent.playing,#nLayout .nw.playing{background:var(--sakura-soft);border-color:var(--md);box-shadow:0 0 0 3px rgba(232,93,140,.22);transform:scale(1.03)}
 #nLayout .nc-row.playing td{background:var(--sakura-soft)}
 .nwrong{display:flex;flex-wrap:wrap;gap:6px}
 .nw{border:1.5px solid #f2cddb;background:#fff;border-radius:12px;padding:5px 10px;display:grid;justify-items:center;cursor:pointer;font:inherit}
@@ -3138,6 +3161,28 @@ async function nSpeak(el){const my=++nSpk;if(LP)lpStop();
   if(ok===false&&my===nSpk){el.classList.remove("playing");say(el.dataset.jp||el.dataset.r,el);return}
   if(my===nSpk&&ok&&LPS.vi&&viVoice&&el.dataset.vi){await wait(250);if(my===nSpk)await speakP(el.dataset.vi,"vi-VN",Math.min(1.1,LPS.rate+.1))}
   if(my===nSpk)el.classList.remove("playing")}
+/* công thức + mẫu câu từng hàng: [số, cách đọc (có <u> chỗ biến âm), ghi chú, đặc biệt?] */
+const NFORM={
+ s1:{f:`Học thuộc 10 số đầu`,r:[["0","ゼロ / れい","2 cách đọc",1],["4","よん / し","đếm số dùng よん",1],["7","なな / しち","đếm số dùng なな",1],["9","きゅう / く","đếm số dùng きゅう",1]],
+  g:"Đọc số điện thoại: đọc từng chữ số, dấu gạch đọc là の.",
+  ex:[["でんわばんごうは 090-1234-5678 です。","でんわばんごうは ゼロきゅうゼロの いちにさんよんの ごろくななはち です。","Số điện thoại là 090-1234-5678."],["バスは 7ばんです。","バスは ななばんです。","Xe buýt số 7."]]},
+ s10:{f:`<b>số</b> + じゅう <i>juu</i>`,r:[["20","にじゅう","2 + じゅう"],["10","じゅう","bỏ いち",1],["40","よんじゅう","không nói しじゅう",1],["70","ななじゅう","không nói しちじゅう",1],["90","きゅうじゅう","không nói くじゅう",1]],
+  g:"Ghép: chục + đơn vị. 23 = にじゅう + さん, 14 = じゅう + よん. Hàng chục không biến âm.",
+  ex:[["がくせいが 23にん います。","がくせいが にじゅうさんにん います。","Có 23 học sinh."],["わたしは 34さいです。","わたしは さんじゅうよんさいです。","Tôi 34 tuổi."]]},
+ s100:{f:`<b>số</b> + ひゃく <i>hyaku</i>`,r:[["200","にひゃく","2 + ひゃく"],["100","ひゃく","bỏ いち",1],["300","さん<u>びゃく</u>","h → b",1],["600","ろっ<u>ぴゃく</u>","ろく → ろっ, h → p",1],["800","はっ<u>ぴゃく</u>","はち → はっ, h → p",1],["400 · 700 · 900","よんひゃく · ななひゃく · きゅうひゃく","bình thường, hay nhầm","w"]],
+  g:"Ghép: trăm + chục + đơn vị. 365 = さんびゃく + ろくじゅう + ご.",
+  ex:[["この ノートは 380えんです。","この ノートは さんびゃくはちじゅうえんです。","Quyển vở này giá 380 yên."],["コーヒーは 600えんです。","コーヒーは ろっぴゃくえんです。","Cà phê giá 600 yên."],["えきまで 800メートルです。","えきまで はっぴゃくメートルです。","Đến ga là 800 mét."]]},
+ s1000:{f:`<b>số</b> + せん <i>sen</i>`,r:[["2000","にせん","2 + せん"],["1000","せん","bỏ いち",1],["3000","さん<u>ぜん</u>","s → z",1],["8000","<u>はっ</u>せん","はち → はっ",1],["4000 · 6000 · 9000","よんせん · ろくせん · きゅうせん","bình thường, hay nhầm","w"]],
+  g:"Ghép: nghìn + trăm + chục + đơn vị. 3.800 = さんぜん + はっぴゃく.",
+  ex:[["この かさは 3,800えんです。","この かさは さんぜんはっぴゃくえんです。","Chiếc ô này giá 3.800 yên."],["にほんごの ほんは 1,500えんです。","にほんごの ほんは せんごひゃくえんです。","Sách tiếng Nhật giá 1.500 yên."],["ことしは 2026ねんです。","ことしは にせんにじゅうろくねんです。","Năm nay là năm 2026."]]},
+ sman:{f:`<b>(số 1 → 9999)</b> + まん <i>man</i>`,r:[["10.000","<u>いち</u>まん","phải có いち",1],["35.800","さんまん ごせんはっぴゃく","tách 4 số: 3 | 5800"],["1.000.000","ひゃくまん","1 triệu = 100万"],["10.000.000","<u>いっ</u>せんまん","10 triệu = 1000万",1],["3.000.000","さん<u>びゃく</u>まん","biến âm như 300",1],["80.000.000","<u>はっ</u>せんまん","biến âm như 8000",1],["100.000.000","<u>いち</u>おく","100 triệu = 1億",1]],
+  g:"Ghép: tách 4 chữ số từ bên phải. Phần bên trái đọc như số thường + まん, phần bên phải đọc như số thường.",
+  ex:[["この パソコンは 128,000えんです。","この パソコンは じゅうにまんはっせんえんです。","Máy tính này giá 128.000 yên."],["きゅうりょうは 300,000えんです。","きゅうりょうは さんじゅうまんえんです。","Lương là 300.000 yên."],["ベトナムの じんこうは やく 1おくにんです。","ベトナムの じんこうは やく いちおくにんです。","Dân số Việt Nam khoảng 100 triệu người."]]}};
+function nFormHtml(tab){const F=NFORM[tab];if(!F)return "";const ro=s=>{try{return roma(s)}catch(e){return ""}};
+  return `<div class="nform"><div class="nf-top"><span class="nf-lbl">Công thức</span><div class="nf-eq" lang="ja">${F.f}</div></div>
+  <div class="nf-rules">${F.r.map(([n,k,d,sp])=>`<div class="nf-r${sp==="w"?" w":sp?" sp":""}"><b>${n}</b><span lang="ja">${k}</span><small>${d}</small></div>`).join("")}</div>
+  <p class="nf-g">${F.g}</p>
+  <div class="nf-lbl">Mẫu câu</div><div class="nf-ex">${F.ex.map(([j,k,v])=>`<button type="button" class="nsent" data-jp="${esc(k)}" data-vi="${esc(v)}" data-r="${esc(k)}"><span class="ns-jp" lang="ja">${esc(j)}</span><span class="ns-kana" lang="ja">${esc(k)}</span><span class="ns-ro">${esc(ro(k))}</span><span class="ns-vi">${esc(v)}</span></button>`).join("")}</div></div>`}
 /* ---- bảng ---- */
 const NTABS=[["mau","Mẫu"],["sp","Đặc biệt"],["s1","0–10"],["s10","十 chục"],["s100","百 trăm"],["s1000","千 nghìn"],["sman","万・億"]];
 const NLIST={s1:[0,1,2,3,4,5,6,7,8,9,10],s10:[10,11,12,14,17,19,20,30,40,50,60,70,80,90,99],
@@ -3166,11 +3211,11 @@ function nChart(){const tab=NTABS.some(t=>t[0]===nTab)?nTab:"mau";
     h=`<p class="qnote">Ô <span class="nirr-tag">hồng</span> là cách đọc đặc biệt, ô trắng là số dễ nhầm nhưng đọc bình thường. 🔊 Chạm để nghe phát âm.</p>`+
       NSPG.map(([t,d,a,b])=>`<div class="nspg"><h3>${t}</h3><p>${d}</p><div class="qgrid ngrid${a.some(x=>x>=1e6)?" wide":""}">${a.map(n=>nCard(n)).join("")}${b.map(n=>nCard(n).replace(" irr","")).join("")}</div></div>`).join("")}
   else{const L=NLIST[tab],wide=tab==="sman";
-    h=`<p class="qnote">${tab==="sman"?"Số lớn: tách 4 chữ số từ phải. 1 triệu = 100万 (ひゃくまん), 100 triệu = 1億.":tab==="s1"?"4, 7, 9, 0 có 2 cách đọc.":"Ô hồng là cách đọc đặc biệt, dễ nhầm."} 🔊 Chạm để nghe phát âm.</p><div class="qgrid ngrid${wide?" wide":""}">${L.map(n=>nCard(n,wide)).join("")}</div>`}
+    h=`<p class="qnote">${tab==="sman"?"Số lớn: tách 4 chữ số từ phải. 1 triệu = 100万 (ひゃくまん), 100 triệu = 1億.":tab==="s1"?"4, 7, 9, 0 có 2 cách đọc.":"Ô hồng là cách đọc đặc biệt, dễ nhầm."} 🔊 Chạm để nghe phát âm.</p>${nFormHtml(tab)}<div class="nf-lbl">Bảng số</div><div class="qgrid ngrid${wide?" wide":""}">${L.map(n=>nCard(n,wide)).join("")}</div>`}
   $("nChart").innerHTML=h;try{lpUI()}catch(e){}}
 $("nCTabs").innerHTML=NTABS.map(([id,t])=>`<button class="ctab" type="button" role="tab" data-g="${id}" aria-selected="false">${t}</button>`).join("");
 $("nCTabs").addEventListener("click",e=>{const b=e.target.closest(".ctab");if(!b)return;if(LP&&LP.scope==="n")lpStop();nTab=b.dataset.g;try{localStorage.setItem("jp-ntab2",nTab)}catch(x){}nChart()});
-document.addEventListener("click",e=>{const c=e.target.closest("#nLayout .nc,#nLayout .nw,#nLayout .nc-row,#nLayout .nexr");if(c)nSpeak(c)});
+document.addEventListener("click",e=>{const c=e.target.closest("#nLayout .nc,#nLayout .nw,#nLayout .nc-row,#nLayout .nexr,#nLayout .nsent");if(c)nSpeak(c)});
 document.addEventListener("keydown",e=>{const c=e.target.closest&&e.target.closest("#nLayout .nc-row");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();nSpeak(c)}});
 [...$("nLevels").children].forEach(b=>{const on=b.dataset.g===nGroup;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
 $("nLevels").addEventListener("click",e=>{const b=e.target.closest(".qlv");if(!b)return;nGroup=b.dataset.g;try{localStorage.setItem("jp-nset",nGroup)}catch(x){}
