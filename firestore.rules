@@ -1,0 +1,31 @@
+rules_version = '2';
+// Quy tắc Firestore cho trang lịch học.
+// File này chỉ là bản lưu trong repo: muốn có hiệu lực phải dán vào
+// Firebase Console > Firestore Database > Rules rồi bấm Publish
+// (hoặc chạy `firebase deploy --only firestore:rules`).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == "taipd3110@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+
+    // Lịch, học phí, ghi chú: ai có link cũng xem được (để theo dõi cùng cô giáo),
+    // chỉ chủ lịch được sửa.
+    match /lich/tai {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // Bản riêng cũ, chỉ còn dùng cho bước chuyển dữ liệu một lần khi chủ đăng nhập.
+    match /rieng/tai {
+      allow read, write: if isOwner();
+    }
+
+    // Mọi tài liệu khác: không ai đọc hay ghi.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
