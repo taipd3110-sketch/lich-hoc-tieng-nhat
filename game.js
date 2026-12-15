@@ -360,7 +360,7 @@ const CSS=`
 .g3-arw-r svg{position:absolute;left:-10px;top:-10px;overflow:visible;filter:drop-shadow(0 2px 3px rgba(40,30,60,.4))}
 .g3-arw i{position:absolute;inset:4px;border-radius:50%;background:#2f6fd6;color:#fff;display:grid;place-items:center;font:800 1.05rem/1 ${JPF};font-style:normal;box-shadow:0 0 0 3px rgba(255,253,248,.95),0 6px 14px -6px rgba(40,30,60,.6)}
 .g3-arw.npc i{background:#c23b2a}
-.g3-arw b{font-size:.72rem;font-weight:800;color:#2b2540;background:rgba(255,253,248,.94);border-radius:999px;padding:1px 8px;white-space:nowrap;box-shadow:0 4px 10px -6px rgba(40,30,60,.5)}
+.g3-arw b{position:absolute;left:20px;top:20px;font-size:.72rem;font-weight:800;color:#2b2540;background:rgba(255,253,248,.94);border-radius:999px;padding:1px 8px;white-space:nowrap;box-shadow:0 4px 10px -6px rgba(40,30,60,.5)}
 @keyframes g3arw{50%{scale:1.1}}
 .g3-zoom .g3-snd{display:grid;place-items:center}.g3-zoom .g3-snd.off{color:#9a90a8}
 @media (prefers-reduced-motion:reduce){.g3-arw-r,.g3-pop{animation:none}}
@@ -676,8 +676,8 @@ export async function start(root,n,api){
   function burst(p){const N=42,pos=new Float32Array(N*3),col=new Float32Array(N*3),vel=[];
     for(let i=0;i<N;i++){pos[i*3]=p.x;pos[i*3+1]=p.y;pos[i*3+2]=p.z;const a=Math.random()*TAU,e=Math.random()*1.3-.25,sp=2+Math.random()*2.8;vel.push([Math.cos(a)*Math.cos(e)*sp,Math.sin(e)*sp+1.8,Math.sin(a)*Math.cos(e)*sp]);const c=FXC[i%FXC.length];col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}
     const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));g.setAttribute("color",new THREE.BufferAttribute(col,3));
-    const m=new THREE.PointsMaterial({size:.38,map:dotTex,vertexColors:true,transparent:true,depthWrite:false,depthTest:false,fog:false});const pt=new THREE.Points(g,m);pt.renderOrder=12;pt.frustumCulled=false;scene.add(pt);let life=0;
-    fx.push(dt=>{life+=dt;for(let i=0;i<N;i++){const v=vel[i];v[1]-=5.5*dt;v[0]*=.97;v[2]*=.97;pos[i*3]+=v[0]*dt;pos[i*3+1]+=v[1]*dt;pos[i*3+2]+=v[2]*dt}g.attributes.position.needsUpdate=true;m.opacity=Math.max(0,1-life/.95);m.size=.38*(1+life*.8);
+    const m=new THREE.PointsMaterial({size:.5,map:dotTex,vertexColors:true,transparent:true,depthWrite:false,depthTest:false,fog:false});const pt=new THREE.Points(g,m);pt.renderOrder=12;pt.frustumCulled=false;scene.add(pt);let life=0;
+    fx.push(dt=>{life+=dt;for(let i=0;i<N;i++){const v=vel[i];v[1]-=5.5*dt;v[0]*=.97;v[2]*=.97;pos[i*3]+=v[0]*dt;pos[i*3+1]+=v[1]*dt;pos[i*3+2]+=v[2]*dt}g.attributes.position.needsUpdate=true;m.opacity=Math.max(0,1-life/.95);m.size=.5*(1+life*.8);
       if(life>=.95){scene.remove(pt);g.dispose();m.dispose();return false}})}
   function flyChip(p,txt){const bk=$("g3Book");if(!bk)return;const pulse=()=>{bk.classList.remove("g3-pop");void bk.offsetWidth;bk.classList.add("g3-pop")};
     if(RM||!p||!bk.animate){pulse();return}
@@ -686,7 +686,7 @@ export async function start(root,n,api){
     const el=document.createElement("div");el.className="g3-fly";el.lang="ja";el.textContent=txt;root.appendChild(el);const w=el.offsetWidth/2,h=el.offsetHeight/2;
     const a=el.animate([{transform:`translate(${x-w}px,${y-h}px) scale(.5)`,opacity:0},{transform:`translate(${x-w}px,${y-h-46}px) scale(1.15)`,opacity:1,offset:.28},{transform:`translate(${tx-w}px,${ty-h}px) scale(.4)`,opacity:.5}],{duration:950,easing:"cubic-bezier(.45,0,.55,1)"});
     a.onfinish=()=>{el.remove();pulse()}}
-  function celebrate(k){SND.ting();const p=WM.pos(k,player.position);if(!RM&&p)burst(p);flyChip(p,"+1 "+plain(L.words[k][0]));if(!RM)pa.hop=.55}
+  function celebrate(k){SND.ting();const p=WM.pos(k,player.position);if(!RM){if(p)burst(p);const h=player.position.clone();h.y+=2.3;if(!p||p.distanceTo(h)>2.5)burst(h)}flyChip(p,"+1 "+plain(L.words[k][0]));if(!RM)pa.hop=.55}
   /* ---------- hoạt cảnh: vẫy tay, nhảy, ngó quanh ---------- */
   const armSide=a=>Math.sign(a.position.x)||1, z0=a=>a.userData.z0??(a.userData.z0=a.rotation.z);
   function waveArm(c,s,dur){const a=c.userData.armR,b=z0(a);if(s>=dur){a.rotation.z=b;return true}const e=Math.min(1,s/.25,(dur-s)/.25);a.rotation.z=b+(armSide(a)*(2.5+Math.sin(s*15)*.3)-b)*e;a.rotation.x*=1-e;return false}
@@ -705,14 +705,14 @@ export async function start(root,n,api){
   function greet(o){if(!greetTex)greetTex=canvasTex(256,108,(g,W,H)=>{g.fillStyle="rgba(255,253,248,.97)";g.shadowColor="rgba(40,30,60,.35)";g.shadowBlur=8;g.shadowOffsetY=3;g.beginPath();const x=8,y=6,w=W-16,h=70,r=32;g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.lineTo(142,y+h);g.lineTo(128,98);g.lineTo(114,y+h);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fill();
       g.shadowColor="transparent";g.fillStyle="#2b2540";g.textAlign="center";g.textBaseline="middle";g.font=`700 38px ${JPF}`;g.fillText(greetTxt,128,42)});
     if(o.bub){o.c.remove(o.bub);o.bub.material.dispose()}
-    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:greetTex,depthTest:false,transparent:true,opacity:0}));s.scale.set(1.3,.55,1);s.renderOrder=11;s.position.y=2.95;o.c.add(s);o.bub=s;o.bl=0}
+    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:greetTex,depthTest:false,transparent:true,opacity:0}));s.scale.set(1.9,.8,1);s.renderOrder=11;s.position.y=3.3;o.c.add(s);o.bub=s;o.bl=0}
   function npcLive(o,dt,t){const c=o.c,u=c.userData,p=player.position,dx=p.x-c.position.x,dz=p.z-c.position.z,d=Math.hypot(dx,dz);
     let want=0;if(d<5.5){let a=Math.atan2(dx,dz)-c.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));want=Math.max(-1,Math.min(1,a))}
     u.head.rotation.y+=(want-u.head.rotation.y)*Math.min(1,dt*5);
     if(o.away===undefined)o.away=d>4.2;if(d>6.5)o.away=true;
     if(o.away&&d<4.2&&!panelOpen&&t-(o.gt||-1e9)>20000){o.away=false;o.gt=t;if(o.wave==null)o.wave=0;greet(o);SND.pop()}
     if(o.wave!=null){o.wave+=dt;if(waveArm(c,o.wave,1.5))o.wave=null}
-    if(o.bub){o.bl+=dt;o.bub.material.opacity=o.bl<.2?o.bl/.2:o.bl>2.2?Math.max(0,1-(o.bl-2.2)/.4):1;o.bub.position.y=2.95+Math.min(1,o.bl/.25)*.12;if(o.bl>2.6){c.remove(o.bub);o.bub.material.dispose();o.bub=null}}}
+    if(o.bub){o.bl+=dt;o.bub.material.opacity=o.bl<.2?o.bl/.2:o.bl>2.2?Math.max(0,1-(o.bl-2.2)/.4):1;o.bub.position.y=3.3+Math.min(1,o.bl/.25)*.15;if(o.bl>2.6){c.remove(o.bub);o.bub.material.dispose();o.bub=null}}}
   /* ---------- mũi tên chỉ đường ở mép màn hình ---------- */
   const arw=$("g3Arw"),arwI=arw.querySelector("i"),arwS=arw.querySelector("svg"),arwB=arw.querySelector("b"),pv=new THREE.Vector3(),cv=new THREE.Vector3();let arwK="",arwF=0,arwD=-1;
   function guide(){if(++arwF%2)return;let best=null,bd=Infinity,kind="";const p=player.position;
@@ -724,7 +724,7 @@ export async function start(root,n,api){
     if(behind){x=-x;y=-y;if(Math.abs(x)<.05&&Math.abs(y)<.05)y=-1}
     else if(Math.abs(x)<.9&&Math.abs(y)<.85)return hide();
     const W=root.clientWidth,H=root.clientHeight,dx=x*W/2,dy=-y*H/2,hx=W/2-(dx>0?76:40),hy=H/2-(dy>0?132:128),k=Math.max(0,Math.min(hx/Math.max(1,Math.abs(dx)),hy/Math.max(1,Math.abs(dy))));
-    arw.style.transform=`translate(${Math.round(W/2+dx*k-20)}px,${Math.round(H/2+dy*k-20)}px)`;arwS.style.transform=`rotate(${Math.atan2(dy,dx).toFixed(3)}rad)`;
+    arw.style.transform=`translate(${Math.round(W/2+dx*k-20)}px,${Math.round(H/2+dy*k-20)}px)`;const ang=Math.atan2(dy,dx);arwS.style.transform=`rotate(${ang.toFixed(3)}rad)`;arwB.style.transform=`translate(calc(-50% + ${Math.round(-Math.cos(ang)*36)}px),calc(-50% + ${Math.round(-Math.sin(ang)*34)}px))`;
     if(arwK!==kind){arwK=kind;arwI.textContent=kind==="w"?"あ":"!";arw.classList.toggle("npc",kind==="n")}const dm=Math.round(bd);if(dm!==arwD){arwD=dm;arwB.textContent=`${dm} m`}if(arw.hidden)arw.hidden=false}
   /* camera */
   let yaw=.62,dist=mobile?15:17,pitch=.78,lookOff=0;const camT=new THREE.Vector3();
@@ -839,9 +839,9 @@ export async function start(root,n,api){
   if(!localStorage.getItem("g3-avatar")){root.classList.add("g3-av");dist=6.5;pitch=.45;lookOff=mobile?1.9:0;yaw=0;avatarPanel()}
   /* vòng lặp */
   const occ=occluder(scene,camera,()=>{const a=[player.position];if(near)a.push(near.c.position);return a});
-  let near=null,raf=0,last=performance.now(),alive=true,duckOn=false;
+  let near=null,raf=0,last=performance.now(),alive=true,duckOn=false;const DBG=location.search.includes("g3debug");
   const fwd=new THREE.Vector3(),right=new THREE.Vector3();
-  function loop(t){if(!alive)return;raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;
+  function loop(t){if(!alive)return;raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000)*(DBG&&window.__g3slow||1);last=t;
     let moving=false;const sp=5.2*dt,p=player.position;
     if(keys.size){fwd.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(-fwd.z,0,fwd.x);let mx=0,mz=0;
       if(keys.has("w")||keys.has("arrowup")){mx+=fwd.x;mz+=fwd.z}if(keys.has("s")||keys.has("arrowdown")){mx-=fwd.x;mz-=fwd.z}if(keys.has("d")||keys.has("arrowright")){mx+=right.x;mz+=right.z}if(keys.has("a")||keys.has("arrowleft")){mx-=right.x;mz-=right.z}
@@ -861,7 +861,7 @@ export async function start(root,n,api){
   const vis=()=>{SND.pause(document.hidden);if(document.hidden){cancelAnimationFrame(raf)}else if(alive){last=performance.now();raf=requestAnimationFrame(loop)}};
   document.addEventListener("visibilitychange",vis);
   raf=requestAnimationFrame(loop);renderer.domElement.focus({preventScroll:true});
-  if(location.search.includes("g3debug"))window.__g3={bake:BK,info:()=>({...renderer.info.render,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures}),talk,wordCard,bookPanel,checkDone,prog,setPos:(x,z)=>{player.position.set(x,0,z);placeCam(true)},setYaw:v=>{yaw=v},setPitch:v=>{pitch=v},setDist:v=>{dist=v},scene,THREE};
+  if(location.search.includes("g3debug"))window.__g3={bake:BK,info:()=>({...renderer.info.render,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures}),talk,wordCard,bookPanel,checkDone,prog,setPos:(x,z)=>{player.position.set(x,0,z);placeCam(true)},setYaw:v=>{yaw=v},setPitch:v=>{pitch=v},setDist:v=>{dist=v},scene,THREE,L,npcs,get player(){return player},pa};
   return {stop(){alive=false;cancelAnimationFrame(raf);clearTimeout(hintT);removeEventListener("resize",resize);removeEventListener("keydown",kd);removeEventListener("keyup",ku);document.removeEventListener("visibilitychange",vis);root.removeEventListener("pointerdown",unlock,true);SND.close();try{speechSynthesis.cancel()}catch(e){}
     dotTex.dispose();if(greetTex)greetTex.dispose();scene.traverse(o=>{if(o.geometry)o.geometry.dispose()});renderer.dispose();try{renderer.forceContextLoss()}catch(e){}root.innerHTML="";root.className=""}};
 }
