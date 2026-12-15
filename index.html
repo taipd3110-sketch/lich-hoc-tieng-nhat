@@ -575,7 +575,8 @@ body{background:linear-gradient(180deg,var(--bg) 0%,color-mix(in srgb,var(--sky)
 .qpet svg{width:100%;height:100%;display:block;overflow:visible}
 .qfbrow{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 6px}
 .qfbrow .qfb{margin:0;flex:0 1 auto;min-width:0}
-.qbuddy{width:56px;height:56px;flex:none}
+.qbuddy{width:88px;height:88px;flex:none;margin:-10px 0 -8px}
+@media (max-width:700px){.qbuddy{width:72px;height:72px;margin:-8px 0 -6px}}
 .qbuddy span{display:block;width:100%;height:100%;transform-origin:50% 90%;animation:bob 2.6s ease-in-out infinite}
 .qbuddy span.hop{animation:bhop .6s cubic-bezier(.3,1.6,.5,1)}
 .qbuddy span.wow{animation:bwow .7s cubic-bezier(.3,1.6,.5,1)}
