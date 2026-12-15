@@ -308,6 +308,9 @@ const CSS=`
 .g3-who .g3-x{margin-left:auto;border:0;background:#f4ede2;border-radius:50%;width:40px;height:40px;font-size:1.1rem}
 .g3-line{font-family:${JPF};font-size:1.25rem;line-height:1.9;margin:2px 0}
 .g3-line rt{font-size:.55em;color:#6b604f}
+.g3-ptw{color:var(--c);font-weight:800;text-decoration:underline 3px;text-underline-offset:5px}
+.g3-ptc{display:inline-block;margin:4px 0 2px;padding:3px 10px;border-radius:999px;background:var(--c);color:#fff;font-size:.86rem;font-weight:600}
+.g3-ptc b{font-family:${JPF};font-weight:800}
 .g3-sub{font-size:.88rem;color:#4a4560;margin:2px 0}
 .g3-roma{font-size:.85rem;color:#766a86;font-style:italic}
 .g3-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
@@ -713,34 +716,84 @@ export async function start(root,n,api){
     if(o.away&&d<4.2&&!panelOpen&&t-(o.gt||-1e9)>20000){o.away=false;o.gt=t;if(o.wave==null)o.wave=0;greet(o);SND.pop()}
     if(o.wave!=null){o.wave+=dt;if(waveArm(c,o.wave,1.5))o.wave=null}
     if(o.bub){o.bl+=dt;o.bub.material.opacity=o.bl<.2?o.bl/.2:o.bl>2.2?Math.max(0,1-(o.bl-2.2)/.4):1;o.bub.position.y=3.3+Math.min(1,o.bl/.25)*.15;if(o.bl>2.6){c.remove(o.bub);o.bub.material.dispose();o.bub=null}}}
-  /* ---------- chỉ tay: あの人 / あの方, và Tài chỉ vào đồ vật ---------- */
-  const PT=new Map(),_pv=new THREE.Vector3(),_pq=new THREE.Quaternion(),_pr=new THREE.Quaternion(),_dn=new THREE.Vector3(0,-1,0);let ptTex={};
-  function ptLabel(txt){if(!ptTex[txt])ptTex[txt]=canvasTex(256,112,(g,W,H)=>{g.fillStyle="#2f6fd6";g.shadowColor="rgba(40,30,60,.35)";g.shadowBlur=8;g.shadowOffsetY=3;g.beginPath();const x=10,y=8,w=W-20,h=68,r=34;g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.lineTo(142,y+h);g.lineTo(128,102);g.lineTo(114,y+h);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fill();
-      g.shadowColor="transparent";g.fillStyle="#fff";g.textAlign="center";g.textBaseline="middle";g.font=`700 40px ${JPF}`;g.fillText(txt,128,43)});
-    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:ptTex[txt],depthTest:false,transparent:true,opacity:0}));s.scale.set(1.9,.83,1);s.renderOrder=12;return s}
+  /* ---------- chỉ tay theo こ・そ・あ: こ gần người nói, そ gần người nghe, あ xa cả hai ---------- */
+  const PT=new Map(),_pv=new THREE.Vector3(),_pq=new THREE.Quaternion(),_pr=new THREE.Quaternion(),_dn=new THREE.Vector3(0,-1,0),_ps2=new THREE.Vector3(),_pd=new THREE.Vector3(),_pb=new THREE.Box3();let ptTex={},ptDot=null;const ptOff=new THREE.Vector3(),_pw=new THREE.Vector3();let ptZ=1,ptZw=1;
+  const PTC={ko:["#23945a","gần người nói"],so:["#e0701c","gần người nghe"],a:["#2f6fd6","ở xa cả hai người"],w:["#e8a317",""]};
+  const PT_R1=/(あそこ|あちら|あっち|あれ|あの|こちら|こっち|これ|この|ここ|そちら|そっち|それ|その|そこ)/,PT_RE=/(あそこ|あちら|あっち|あれ|あの|こちら|こっち|これ|この|ここ|そちら|そっち|それ|その|そこ)/g,PT_NO=/^(これから|これまで|それから|それで|それに|それとも|あれから|あのう|あの、|ここの|その後|そのまま|そこで)/;
+  const ptPlain=t=>(t||"").replace(/\{[^}]*\}/g,"");
+  /* tìm từ こそあ đầu tiên trong câu: {w,k,i,person,place} */
+  function ptFind(t){const s=ptPlain(t);PT_RE.lastIndex=0;let m;while((m=PT_RE.exec(s))){const w=m[1],rest=s.slice(m.index);if(PT_NO.test(rest))continue;
+      const k=w[0]==="こ"?"ko":w[0]==="そ"?"so":"a",place=/こ$|ちら$|っち$/.test(w),after=s.slice(m.index+w.length);
+      const person=(/^の/.test(w.slice(1))&&/^\s*(人|方|ひと|かた)/.test(after))||(place&&/^[\s\S]{0,18}(いる|いらっしゃる)\s*(人|方)/.test(after));
+      return {w,k,i:m.index,person,place,s}}return null}
+  /* tô màu từ こそあ trong dòng chữ (bỏ qua phần trong thẻ và chữ phiên âm) */
+  function ptMark(html,f){if(!f)return html;let done=false,inRt=0;return html.split(/(<[^>]+>)/).map(seg=>{if(seg[0]==="<"){if(/^<rt/i.test(seg))inRt++;else if(/^<\/rt/i.test(seg))inRt--;return seg}
+      if(done||inRt)return seg;const j=seg.indexOf(f.w);if(j<0)return seg;done=true;return seg.slice(0,j)+`<b class="g3-ptw" style="--c:${PTC[f.k][0]}">${f.w}</b>`+seg.slice(j+f.w.length)}).join("")}
+  const ptChip=f=>f?`<div class="g3-ptc" style="--c:${PTC[f.k][0]}"><span aria-hidden="true">👉</span> <b lang="ja">${f.w}</b> · ${f.person?"người ":f.place?"chỗ ":"vật "}${PTC[f.k][1]}</div>`:"";
+  function ptLabel(txt,col){const key=txt+col;if(!ptTex[key])ptTex[key]=canvasTex(256,112,(g,W,H)=>{g.fillStyle=col;g.shadowColor="rgba(40,30,60,.35)";g.shadowBlur=8;g.shadowOffsetY=3;g.beginPath();const x=10,y=8,w=W-20,h=68,r=34;g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.lineTo(142,y+h);g.lineTo(128,102);g.lineTo(114,y+h);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fill();
+      g.shadowColor="transparent";g.fillStyle="#fff";g.textAlign="center";g.textBaseline="middle";g.font=`700 ${txt.length>3?34:40}px ${JPF}`;g.fillText(txt,128,43)});
+    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:ptTex[key],depthTest:false,transparent:true,opacity:0}));s.scale.set(1.9,.83,1);s.renderOrder=12;return s}
+  function ptBeam(col){if(!ptDot)ptDot=canvasTex(64,64,(g)=>{const r=g.createRadialGradient(32,32,4,32,32,30);r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(.45,"rgba(255,255,255,.95)");r.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=r;g.fillRect(0,0,64,64)});
+    const N=16,geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(new Float32Array(N*3),3));
+    const p=new THREE.Points(geo,new THREE.PointsMaterial({color:col,map:ptDot,size:.34,transparent:true,opacity:0,depthTest:false,depthWrite:false}));p.renderOrder=11;p.frustumCulled=false;scene.add(p);return p}
   function ptTarget(id){if(id==="@extra")return extra;const o=npcs.find(x=>x.d.id===id);return o?o.c:null}
-  /* c chỉ vào tg (nhân vật hoặc toạ độ); dur giây (Infinity = tới khi gọi ptStop) */
-  function ptStart(c,tg,dur=Infinity,lbl,busy){ptStop(c);if(!tg)return;const st={tg,dur,t:0,e:0,busy,ry:c.rotation.y};
-    if(lbl&&tg.isObject3D){st.cam=true;st.lbl=ptLabel(lbl);scene.add(st.lbl);const r=new THREE.Mesh(new THREE.RingGeometry(.62,.8,32),new THREE.MeshBasicMaterial({color:0x2f6fd6,transparent:true,opacity:0,depthWrite:false}));r.rotation.x=-Math.PI/2;r.renderOrder=3;scene.add(r);st.ring=r}
+  /* chọn chỗ để chỉ theo câu nói: người nói c, người nghe l */
+  function ptPick(f,c,l){const cp=c.position,fw=_pd.set(l.position.x-cp.x,0,l.position.z-cp.z);if(fw.lengthSq()<.01)fw.set(Math.sin(c.rotation.y),0,Math.cos(c.rotation.y));fw.normalize();
+    if(f.k==="so")return {tg:l,ay:f.place?.25:.95};
+    if(f.k==="ko"){const me=c===player,sd=armSide(c.userData.armR),side=new THREE.Vector3(fw.z,0,-fw.x).multiplyScalar(sd*(me?.75:.55));const v=cp.clone().addScaledVector(fw,f.place?.9:(me?.8:1.05)).add(side.multiplyScalar(f.place?.6:1));v.y=f.place?.05:.85;return f.place?{tg:v,rc:c,rs:1.7}:{tg:v,prop:true}}
+    if(f.person){const cand=[...npcs.map(o=>o.c),...(L.gen?[]:[extra])].filter(x=>x!==c&&x!==l);let best=null,bs=Infinity;cand.forEach(x=>{const d=x.position.distanceTo(cp),sc=Math.abs(d-11);if(sc<bs){bs=sc;best=x}});if(best)return {tg:best,ay:1.25}}
+    /* あれ/あそこ: ưu tiên vật có tên trong câu, rồi vật ở xa phía trước camera */
+    let best=null,bl=0,bs=Infinity;const WK=Object.keys(L.words);WK.forEach(k=>{const w=L.words[k];const jp=ptPlain(w[0]).replace(/[～〜\s]/g,"");if(!jp||PT_R1.test(jp)||(jp.length<2&&!/[一-鿿]/.test(jp)))return;
+      const at=f.s.indexOf(jp);if(at<0)return;const p=WM.pos(k,cp);if(!p||p.distanceTo(cp)<4)return;if(jp.length>bl){bl=jp.length;best=p}});
+    if(!best)WK.forEach(k=>{const p=WM.pos(k,cp);if(!p)return;const d=Math.hypot(p.x-cp.x,p.z-cp.z);if(d<8||d>34)return;const sc=Math.abs(d-16)+(onScr(p)?0:12);if(sc<bs){bs=sc;best=p}});
+    if(best){best.y=Math.max(1.2,best.y-1.2);return {tg:best}}
+    const a=Math.atan2(fw.x,fw.z)+Math.PI*.75;return {tg:new THREE.Vector3(cp.x+Math.sin(a)*16,2.5,cp.z+Math.cos(a)*16)}}
+  /* c chỉ vào tg (nhân vật hoặc toạ độ); dur giây (Infinity = tới khi gọi ptStop). o: {lbl, k (ko/so/a/w), busy, ay} */
+  function ptStart(c,tg,dur=Infinity,o={}){ptStop(c);if(!tg)return;const k=o.k||"w",col=PTC[k][0];const st={tg,dur,t:0,e:0,busy:o.busy,ry:c.rotation.y,ay:o.ay??1.25,rs:o.rs||1,rc:o.rc||null,bp:new THREE.Vector3()};
+    c.updateMatrixWorld(true);if(!c.userData.ptAl){_pb.setFromObject(c.userData.armR);let h=_pb.isEmpty()?0:_pb.max.y-_pb.min.y;if(h<.3){_pb.setFromObject(c);h=(_pb.max.y-_pb.min.y)*.34}c.userData.ptAl=h*.95}st.al=c.userData.ptAl;
+    st.beam=ptBeam(col);
+    if(o.lbl){st.lbl=ptLabel(o.lbl,col);scene.add(st.lbl);const r=new THREE.Mesh(new THREE.RingGeometry(.62,.8,32),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0,depthWrite:false,depthTest:false}));r.rotation.x=-Math.PI/2;r.renderOrder=3;scene.add(r);st.ring=r;
+      const r2=r.clone();r2.material=r.material.clone();scene.add(r2);st.ring2=r2}
+    /* これ・この: một món đồ nhỏ phát sáng ngay cạnh người nói để biết “cái này” là cái nào */
+    if(o.prop&&!tg.isObject3D){const m=new THREE.Mesh(new THREE.BoxGeometry(.34,.26,.34),new THREE.MeshToonMaterial({color:col,emissive:col,emissiveIntensity:.35,gradientMap:toonGrad(),transparent:true,opacity:0}));m.position.copy(tg);m.castShadow=true;scene.add(m);st.prop=m}
+    /* ẩn dấu ! trên đầu người được chỉ để nhãn あの人 nằm gọn ngay trên đầu */
+    {const bt=st.rc||tg;if(o.lbl&&bt.isObject3D&&bt.userData.badge&&(bt!==c||st.rc)){st.bdg=bt.userData.badge;st.bdg.visible=false}}
+    const tp=tg.isObject3D?tg.position:tg;st.cam=Math.hypot(tp.x-c.position.x,tp.z-c.position.z)>5;
     PT.set(c,st)}
-  function ptStop(c){const st=PT.get(c);if(!st)return;PT.delete(c);const u=c.userData;[u.armL,u.armR].forEach(a=>{a.rotation.y=0;a.rotation.z=z0(a)});if(c!==player)c.rotation.y=st.ry;
-    if(st.lbl){scene.remove(st.lbl);st.lbl.material.dispose()}if(st.ring){scene.remove(st.ring);st.ring.geometry.dispose();st.ring.material.dispose()}}
+  function ptStop(c){const st=PT.get(c);if(!st)return;PT.delete(c);const u=c.userData;[u.armL,u.armR].forEach(a=>{a.rotation.y=0;a.rotation.z=z0(a)});if(c!==player)c.rotation.y=st.ry;if(st.bdg)st.bdg.visible=true;
+    [st.lbl,st.ring,st.ring2,st.beam,st.prop].forEach(m=>{if(!m)return;scene.remove(m);if(m.geometry&&m!==st.lbl)m.geometry.dispose();m.material.dispose()})}
   function ptStopNpcs(){[...PT.keys()].forEach(c=>{if(c!==player||PT.get(c).dur===Infinity)ptStop(c)})}
-  const _ps=new THREE.Vector3();const onScr=tp=>{_ps.set(tp.x,tp.y+1.2,tp.z).project(camera);return _ps.z<1&&Math.abs(_ps.x)<(camera.aspect<1?.45:.8)&&_ps.y>-.3&&_ps.y<.75};
-  function ptTick(dt){PT.forEach((st,c)=>{const u=c.userData,busy=st.busy&&st.busy();st.t+=dt;
+  const _ps=new THREE.Vector3();const onScr=tp=>{_ps.set(tp.x,(tp.y||0)+1.2,tp.z).project(camera);return _ps.z<1&&Math.abs(_ps.x)<(camera.aspect<1?.45:.8)&&_ps.y>-.3&&_ps.y<.75};
+  function ptTick(dt){_pw.set(0,0,0);ptZw=1;PT.forEach((st,c)=>{const u=c.userData,busy=st.busy&&st.busy();st.t+=dt;
       const out=st.t>st.dur;st.e=Math.max(0,Math.min(1,st.e+(busy||out?-dt:dt)/.3));if(out&&st.e<=0){ptStop(c);return}
-      const T=st.tg.isObject3D?_pv.copy(st.tg.position).setY(st.tg.position.y+1.25):_pv.copy(st.tg);const e=st.e*st.e*(3-2*st.e);
-      /* quay người vừa đủ để vật nằm trong tầm tay (không quá 70° sang bên) */
-      let a=Math.atan2(T.x-c.position.x,T.z-c.position.z)-st.ry;a=Math.atan2(Math.sin(a),Math.cos(a));const lim=1.2,turn=Math.abs(a)>lim?(a-Math.sign(a)*lim):0;c.rotation.y=st.ry+turn*e;
+      const isO=st.tg.isObject3D;st.bp.copy(isO?st.tg.position:st.tg);if(!isO)st.bp.y=0;
+      const T=isO?_pv.copy(st.tg.position).setY(st.tg.position.y+st.ay):_pv.copy(st.tg);const e=st.e*st.e*(3-2*st.e);
+      /* quay hẳn người về phía được chỉ (chỉ chừa 25°) để nhìn dáng là biết hướng */
+      let a=Math.atan2(T.x-c.position.x,T.z-c.position.z)-st.ry;a=Math.atan2(Math.sin(a),Math.cos(a));const lim=.45,turn=Math.abs(a)>lim?(a-Math.sign(a)*lim):0;c.rotation.y=st.ry+turn*e;
       const ha=Math.max(-1,Math.min(1,a-turn));u.head.rotation.y+=(ha-u.head.rotation.y)*e;
       c.updateMatrixWorld(true);const P=u.armR.parent,lt=P.worldToLocal(T.clone());
       const arm=Math.sign(lt.x-u.armR.position.x)===armSide(u.armR)||!u.armL?u.armR:u.armL,other=arm===u.armR?u.armL:u.armR;other.rotation.y=0;other.rotation.z=z0(other);
       lt.sub(arm.position).normalize();arm.rotation.y=0;arm.rotation.z=z0(arm);_pr.copy(arm.quaternion);_pq.setFromUnitVectors(_dn,lt);arm.quaternion.copy(_pr).slerp(_pq,e);
+      /* vệt chấm sáng chạy từ đầu ngón tay tới chỗ được chỉ: xoay lưng lại camera vẫn thấy hướng */
+      if(st.beam){arm.updateMatrixWorld(true);arm.getWorldPosition(_ps2);_pd.copy(T).sub(_ps2);const L0=_pd.length();_pd.normalize();const H=_ps2.addScaledVector(_pd,Math.min(st.al,L0*.5));
+        const D=T.distanceTo(H),lift=Math.min(1.1,D*.08),arr=st.beam.geometry.attributes.position.array,N=arr.length/3,ph=RM?0:(st.t*1.6)%1;
+        for(let j=0;j<N;j++){const s=(j+ph)/N;arr[j*3]=H.x+(T.x-H.x)*s;arr[j*3+1]=H.y+(T.y-H.y)*s+Math.sin(s*Math.PI)*lift;arr[j*3+2]=H.z+(T.z-H.z)*s}
+        st.beam.geometry.attributes.position.needsUpdate=true;const show=Math.max(0,Math.min(1,(st.e-.55)/.45));st.beam.material.opacity=.95*show;st.beam.material.size=.2+Math.min(.22,D*.012)}
       /* xoay camera nhẹ để thấy cả người nói lẫn người/vật được chỉ (nhất là trên điện thoại) */
-      if(st.cam&&st.pan===undefined)st.pan=!onScr(st.tg.position);
-      if(st.pan&&st.t<1.6&&!dragging&&!down){const tp=st.tg.position,mx=tp.x*.7+c.position.x*.3-player.position.x,mz=tp.z*.7+c.position.z*.3-player.position.z;if(Math.hypot(mx,mz)>1){let w=Math.atan2(-mx,-mz)-yaw;w=Math.atan2(Math.sin(w),Math.cos(w));yaw+=w*Math.min(1,dt*3)}}
-      if(st.lbl){const tp=st.tg.position;st.lbl.position.set(tp.x,tp.y+4.05+(RM?0:Math.sin(st.t*4)*.08),tp.z);st.lbl.material.opacity=e;
-        st.ring.position.set(tp.x,tp.y+.21,tp.z);st.ring.material.opacity=.8*e;st.ring.scale.setScalar(RM?1:1+Math.sin(st.t*5)*.08)}})}
+      if(st.cam&&st.pan===undefined)st.pan=!onScr(st.bp);
+      if(st.pan&&st.t<1.6&&!dragging&&!down){const tp=st.bp,mx=tp.x*.7+c.position.x*.3-player.position.x,mz=tp.z*.7+c.position.z*.3-player.position.z;if(Math.hypot(mx,mz)>1){let w=Math.atan2(-mx,-mz)-yaw;w=Math.atan2(Math.sin(w),Math.cos(w));yaw+=w*Math.min(1,dt*3)}}
+      /* dời tâm camera về giữa người nói và chỗ được chỉ để chỗ đó không bị đẩy lên mép trên màn hình */
+      if(st.pan&&st.e>.05){if(!st.off){st.off=new THREE.Vector3();st.z=1}const tp=st.bp;
+        /* chỉnh dần: chỗ được chỉ quá cao thì dời tâm về phía đó, người nói tụt xuống dưới khung thoại thì dời lại, cả hai cùng lọt khung thì thôi; vẫn chật thì lùi camera */
+        if(!dragging&&!down&&st.t>.25){const hi=camera.aspect<1?.6:.68,lo=camera.aspect<1?-.26:-.24;_ps.set(tp.x,tp.y+1.6,tp.z).project(camera);const ty=_ps.z<1?_ps.y:2,tx=_ps.x;_ps.set(c.position.x,c.position.y+1.6,c.position.z).project(camera);const sy=_ps.y,sx=_ps.x;
+          _pd.set(tp.x-c.position.x,0,tp.z-c.position.z);const span=_pd.length();_pd.normalize();const up=ty>hi,dn=sy<lo,wide=Math.abs(tx)>.85||Math.abs(sx)>.85;
+          if(up&&!dn)st.off.addScaledVector(_pd,dt*Math.min(8,span*.5));else if(dn&&!up)st.off.addScaledVector(_pd,-dt*4);
+          if((up&&dn)||wide)st.z=Math.min(1.9,st.z+dt*.7);if(st.off.length()>span*.7)st.off.setLength(span*.7)}
+        _pw.addScaledVector(st.off,st.e);ptZw=Math.max(ptZw,1+(st.z-1)*st.e)}
+      if(st.lbl){const tp=st.rc?st.rc.position:st.bp,top=st.rc?(st.rc===player?2.8:3.05):isO?(st.tg===player?2.8:3.05):Math.max(1.6,st.tg.y+1.5);st.lbl.position.set(tp.x,tp.y+top+(RM?0:Math.sin(st.t*4)*.08),tp.z);st.lbl.material.opacity=e;const ks=Math.max(1,camera.position.distanceTo(st.lbl.position)/14);st.lbl.scale.set(1.9*ks,.83*ks,1);
+        st.ring.position.set(tp.x,tp.y+.21,tp.z);st.ring.material.opacity=.85*e;st.ring.scale.setScalar(st.rs*(RM?1:1+Math.sin(st.t*5)*.08));
+        const q=RM?0:(st.t*.9)%1;st.ring2.position.copy(st.ring.position);st.ring2.scale.setScalar(st.rs*(1+q*1.4));st.ring2.material.opacity=.6*e*(1-q)}
+      if(st.prop){st.prop.material.opacity=e;st.prop.scale.setScalar(.4+.6*e);st.prop.rotation.y=RM?.6:st.t*1.2;st.prop.position.y=st.tg.y+(RM?0:Math.sin(st.t*3)*.05)}});ptOff.lerp(_pw,Math.min(1,dt*2.5));ptZ+=(ptZw-ptZ)*Math.min(1,dt*2.5)}
   /* ---------- mũi tên chỉ đường ở mép màn hình ---------- */
   const arw=$("g3Arw"),arwI=arw.querySelector("i"),arwS=arw.querySelector("svg"),arwB=arw.querySelector("b"),pv=new THREE.Vector3(),cv=new THREE.Vector3();let arwK="",arwF=0,arwD=-1;
   function guide(){if(++arwF%2)return;let best=null,bd=Infinity,kind="";const p=player.position;
@@ -757,7 +810,7 @@ export async function start(root,n,api){
   /* camera */
   let yaw=.62,dist=mobile?15:17,pitch=.78,lookOff=0;const camT=new THREE.Vector3();
   let shR=22,pano=false,panoSave=null;const pT=new THREE.Vector3(0,0,0),DMAX=()=>pano?(LD?400:110):58,DMIN=()=>pano?(LD?50:30):6;
-  function placeCam(snap){const p=pano?pT:player.position,zf=pano?1:Math.min(1,Math.max(0,(dist-18)/40)),pe=pano?pitch:pitch+zf*(1.2-pitch)*.8;camT.set(p.x+Math.sin(yaw)*dist*Math.cos(pe),p.y+dist*Math.sin(pe),p.z+Math.cos(yaw)*dist*Math.cos(pe));if(snap)camera.position.copy(camT);else camera.position.lerp(camT,.12);camera.lookAt(p.x,p.y+(pano?0:1.1-lookOff),p.z);
+  const _pc=new THREE.Vector3();function placeCam(snap){const p=pano?pT:_pc.copy(player.position).add(ptOff),zf=pano?1:Math.min(1,Math.max(0,(dist-18)/40)),pe=pano?pitch:pitch+zf*(1.2-pitch)*.8,dd=pano?dist:dist*ptZ;camT.set(p.x+Math.sin(yaw)*dd*Math.cos(pe),p.y+dd*Math.sin(pe),p.z+Math.cos(yaw)*dd*Math.cos(pe));if(snap)camera.position.copy(camT);else camera.position.lerp(camT,.12);camera.lookAt(p.x,p.y+(pano?0:1.1-lookOff),p.z);
     const nn=pano?Math.max(2,dist*.04):Math.max(.1,dist*.012);if(Math.abs(camera.near-nn)>.03){camera.near=nn;camera.updateProjectionMatrix()}
     const want=Math.round(Math.min(pano?150:90,Math.max(22,dist*1.2))/8)*8;if(want!==shR){shR=want;Object.assign(sun.shadow.camera,{left:-shR,right:shR,top:shR,bottom:-shR,far:60+shR*2});sun.shadow.normalBias=shR*.0012;sun.shadow.camera.updateProjectionMatrix()}
     sun.position.set(p.x+18,30+shR*.3,p.z+14);sun.target.position.set(p.x,0,p.z)}
@@ -803,7 +856,7 @@ export async function start(root,n,api){
       <div class="big" lang="ja">${R(j)}</div>${showRd?`<div class="g3-roma" lang="ja" style="font-size:1.05em">${esc(rd)}</div>`:""}<div class="g3-roma">${esc(romaW(k))}</div><div class="vi">${esc(v)}</div>${ex?`<div class="ex" lang="ja">${R(ex)}</div>`:""}
       <div class="g3-row" style="justify-content:center"><button class="g3-small" type="button" data-say>🔊 Nghe lại</button><button class="g3-next" type="button" data-x data-focus style="margin-left:0">Tiếp tục dạo</button></div></div>`);
     panel.querySelectorAll("[data-x]").forEach(b=>b.onclick=closePanel);panel.querySelector("[data-say]").onclick=()=>sayJ(rdOf(k));sayJ(rdOf(k));
-    {const wp=WM.pos(k,player.position);if(wp){wp.y=Math.max(1,wp.y-1.2);ptStart(player,wp,2.4,null,()=>pa.wave!=null||pa.hop>0)}}
+    {const wp=WM.pos(k,player.position);if(wp){wp.y=Math.max(1,wp.y-1.2);ptStart(player,wp,2.4,{busy:()=>pa.wave!=null||pa.hop>0})}}
     if(isNew){hud();celebrate(k)}checkDone()}
   function bookPanel(){const ks=Object.keys(L.words);
     openPanel(`<div class="g3-who"><b>Sổ từ</b><span>${prog.words.length}/${ks.length} từ</span><button class="g3-x" type="button" aria-label="Đóng" data-x>✕</button></div>
@@ -817,14 +870,19 @@ export async function start(root,n,api){
     const head=`<div class="g3-who"><b lang="ja">${esc(d.name)}</b><span>${esc(d.vn)} · ${esc(d.job)}</span><button class="g3-x" type="button" aria-label="Kết thúc cuộc trò chuyện" data-x>✕</button></div>`;
     function show(){const s=d.steps[i];ptStop(o.c);ptStop(player);
       if(!s){finish();return}
-      if(s.n&&s.pt)ptStart(o.c,ptTarget(s.pt),Infinity,s.ptl,()=>o.wave!=null);
-      if(s.n){openPanel(`${head}<div class="g3-line" lang="ja">${R(s.n)}</div><div class="g3-row"><button class="g3-small" type="button" data-say>🔊 Nghe</button><button class="g3-small" type="button" data-tr>Dịch</button><button class="g3-next" type="button" data-nx data-focus>Tiếp ›</button></div><div class="g3-sub" data-v hidden>${esc(s.v)}<div class="g3-roma">${esc(roma(s.n))}</div></div>`);
+      const f=s.n?ptFind(s.n):ptFind(s.full||s.o[0][0]);
+      /* người nói c chỉ cho người nghe l thấy: こ gần mình, そ gần người nghe, あ ở xa */
+      const point=(c,l,dur,busy)=>{if(!f&&!s.pt)return;let tg,ay;
+        let prop=false,rs=1,rc=null;if(s.pt){tg=ptTarget(s.pt);ay=1.25}else{const r=ptPick(f,c,l);tg=r.tg;ay=r.ay;prop=r.prop;rs=r.rs;rc=r.rc}
+        const lbl=s.ptl||(f.person&&/の$/.test(f.w)?f.w+f.s.slice(f.i+f.w.length).trim()[0]:f.w);ptStart(c,tg,dur,{lbl,k:f?f.k:"a",busy,ay,prop,rs,rc})};
+      if(s.n)point(o.c,player,Infinity,()=>o.wave!=null);
+      if(s.n){openPanel(`${head}<div class="g3-line" lang="ja">${ptMark(R(s.n),f)}</div>${ptChip(f)}<div class="g3-row"><button class="g3-small" type="button" data-say>🔊 Nghe</button><button class="g3-small" type="button" data-tr>Dịch</button><button class="g3-next" type="button" data-nx data-focus>Tiếp ›</button></div><div class="g3-sub" data-v hidden>${esc(s.v)}<div class="g3-roma">${esc(roma(s.n))}</div></div>`);
         sayJ(s.n);panel.querySelector("[data-say]").onclick=()=>sayJ(s.n);panel.querySelector("[data-tr]").onclick=()=>{panel.querySelector("[data-v]").hidden=false};panel.querySelector("[data-nx]").onclick=()=>{i++;show()};
       }else{const order=s.o.map((_,k)=>k).sort(()=>Math.random()-.5);
         openPanel(`${head}<div class="g3-q">${s.qj?esc(s.q):"Bạn trả lời: "+esc(s.q)}</div>${s.qj?`<div class="g3-line" lang="ja">${R(s.qj)}</div>${s.qv?`<div class="g3-sub">${esc(s.qv)}</div>`:""}`:""}<div class="g3-opts">${order.map(k=>`<button type="button" class="g3-opt" data-k="${k}" lang="ja">${R(s.o[k][0])}<span class="mk" aria-hidden="true"></span></button>`).join("")}</div><div id="g3Fb" aria-live="polite"></div>`);
         panel.querySelectorAll(".g3-opt").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,fb=panel.querySelector("#g3Fb");
-          if(k===0){if(s.pt)ptStart(player,ptTarget(s.pt),2.6,s.ptl,()=>pa.wave!=null||pa.hop>0);b.classList.add("ok");b.querySelector(".mk").textContent="○";panel.querySelectorAll(".g3-opt").forEach(x=>x.disabled=true);const fu=s.full||s.o[0][0];sayJ(fu);
-            fb.innerHTML=`<div class="g3-good"><b>正解！ Đúng rồi.</b>${s.full?`<div lang="ja">${R(s.full)}</div>`:""} ${esc(s.o[0][1])}<div class="g3-roma">${esc(roma(fu))}</div></div><div class="g3-row"><button class="g3-next" type="button" data-nx>Tiếp ›</button></div>`;
+          if(k===0){point(player,o.c,3.4,()=>pa.wave!=null||pa.hop>0);b.classList.add("ok");b.querySelector(".mk").textContent="○";panel.querySelectorAll(".g3-opt").forEach(x=>x.disabled=true);const fu=s.full||s.o[0][0];sayJ(fu);
+            fb.innerHTML=`<div class="g3-good"><b>正解！ Đúng rồi.</b>${s.full?`<div lang="ja">${ptMark(R(s.full),f)}</div>`:""} ${esc(s.o[0][1])}<div class="g3-roma">${esc(roma(fu))}</div>${ptChip(f)}</div><div class="g3-row"><button class="g3-next" type="button" data-nx>Tiếp ›</button></div>`;
             const nx=fb.querySelector("[data-nx]");nx.onclick=()=>{i++;show()};nx.focus({preventScroll:true});
           }else{b.classList.add("no");b.disabled=true;b.querySelector(".mk").textContent="×";fb.innerHTML=`<div class="g3-why"><b>Chưa đúng.</b> ${esc(s.o[k][2])}<div class="g3-roma">${esc(roma(s.o[k][0]))}</div></div>`}})}
       panel.querySelector("[data-x]").onclick=closePanel}
@@ -893,7 +951,7 @@ export async function start(root,n,api){
   raf=requestAnimationFrame(loop);renderer.domElement.focus({preventScroll:true});
   if(location.search.includes("g3debug"))window.__g3={ptStart,ptTarget,PT,bake:BK,info:()=>({...renderer.info.render,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures}),talk,wordCard,bookPanel,checkDone,prog,setPos:(x,z)=>{player.position.set(x,0,z);placeCam(true)},setYaw:v=>{yaw=v},setPitch:v=>{pitch=v},setDist:v=>{dist=v},scene,THREE,L,npcs,get player(){return player},pa};
   return {stop(){alive=false;cancelAnimationFrame(raf);clearTimeout(hintT);removeEventListener("resize",resize);removeEventListener("keydown",kd);removeEventListener("keyup",ku);document.removeEventListener("visibilitychange",vis);root.removeEventListener("pointerdown",unlock,true);SND.close();try{speechSynthesis.cancel()}catch(e){}
-    dotTex.dispose();if(greetTex)greetTex.dispose();scene.traverse(o=>{if(o.geometry)o.geometry.dispose()});renderer.dispose();try{renderer.forceContextLoss()}catch(e){}root.innerHTML="";root.className=""}};
+    dotTex.dispose();if(ptDot)ptDot.dispose();Object.values(ptTex).forEach(t=>t.dispose());if(greetTex)greetTex.dispose();scene.traverse(o=>{if(o.geometry)o.geometry.dispose()});renderer.dispose();try{renderer.forceContextLoss()}catch(e){}root.innerHTML="";root.className=""}};
 }
 
 /* =====================================================================
