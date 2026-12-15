@@ -177,7 +177,7 @@ function faceTex(o,ex="open"){const key=[o.eye,o.fem,o.kid,o.brow,ex].join();if(
 function facePt(u,v,r){const phi=FU0+u*FUL,th=FV0+v*FVL;return new THREE.Vector3(-r*Math.cos(phi)*Math.sin(th),r*Math.cos(th),r*Math.sin(phi)*Math.sin(th))}
 /* lọn tóc nhọn: gốc ở trên, đầu nhọn chĩa xuống (trục -y), xoay theo thứ tự Y rồi X */
 let SPK=null;const spikeGeo=()=>{if(!SPK){SPK=new THREE.ConeGeometry(.5,1,10,1);SPK.rotateX(Math.PI);SPK.translate(0,-.5,0)}return SPK};
-function spike(H,x,y,z,w,len,d,rx=0,ry=0,rz=0){const m=new THREE.Mesh(spikeGeo(),MK(H));m.scale.set(w,len,d);m.position.set(x,y,z);m.rotation.order="YXZ";m.rotation.set(rx,ry,rz);m.castShadow=true;outline(m,1.1);return m}
+function spike(H,x,y,z,w,len,d,rx=0,ry=0,rz=0,ol=1.1){const m=new THREE.Mesh(spikeGeo(),MK(H));m.scale.set(w,len,d);m.position.set(x,y,z);m.rotation.order="YXZ";m.rotation.set(rx,ry,rz);m.castShadow=true;outline(m,ol);return m}
 /* mái tóc: n lọn xếp theo cung trước trán */
 function fringe(head,H,n,{len=.3,w=.24,sweep=0,y0=.4,r=.49,span=1.0,var:vr=.05}={}){for(let i=0;i<n;i++){const t=n>1?i/(n-1)*2-1:0,a=t*span;
   head.add(spike(H,Math.sin(a)*r,y0-Math.abs(t)*.05,Math.cos(a)*r-.02,w,len+(i%2?vr:-vr)+Math.abs(t)*.06,.12,-.38,a,sweep+t*.12))}}
@@ -225,8 +225,12 @@ function makeChar0(o){
   /* gáy và hai bên: lọn nhọn để không còn như mũ úp */
   const nape=(n,len,y=-.02,w=.2)=>{for(let i=0;i<n;i++){const a=Math.PI*.5+i/(n-1)*Math.PI;head.add(spike(H,Math.sin(a)*.47,y,Math.cos(a)*.44-.08,w,len+(i%2?.04:0),.14,.3,a,0))}};
   const sides=(len,w=.13)=>[-1,1].forEach(sx=>head.add(spike(H,sx*.47,.18,.16,w,len,.12,-.12,sx*1.35,sx*.05)));
-  if(st==="side"){fringe(head,H,7,{sweep:.32});nape(6,.22);sides(.32);
-    head.add(spike(H,.04,.5,-.04,.1,.2,.08,Math.PI-.9,0,-.5));hairRing(head,hi,.36,.42)}
+  if(st==="side"){back.position.y=.03;back.scale.y=.84;/* rẽ ngôi lệch trái, mái to bản vuốt sang phải, gáy và mai gọn: mượt như mẫu cũ */
+    const vol=outline(ksph(.3,H,.16,.34,.2,18,12),1.04);vol.scale.set(1.25,.62,1);vol.rotation.z=-.35;head.add(vol);
+    [[-.2,.4,.3,.42,-.12],[-.02,.39,.31,.46,.18],[.16,.36,.3,.44,.45],[.31,.3,.25,.38,.72],[-.34,.32,.2,.3,-.5]].forEach(([x,y,w,len,a])=>{const z=Math.sqrt(Math.max(.02,.25-x*x))-.03;head.add(spike(H,x,y,z,w,len,.075,-.42,Math.asin(x/.5),.62,1.06))});
+    [-1,1].forEach(sx=>head.add(spike(H,sx*.48,.14,.12,.17,sx<0?.26:.22,.07,-.1,sx*1.4,sx*.12,1.06)));
+    for(let i=0;i<5;i++){const a=Math.PI*.62+i/4*Math.PI*.76;head.add(spike(H,Math.sin(a)*.46,-.04,Math.cos(a)*.42-.08,.28,.15+(i%2?.03:0),.1,.32,a,0,1.06))}
+    head.add(outline(kbox(.012,.012,.2,tint(H,-.4),-.22,.535,.05),1));}
   else if(st==="long"){fringe(head,H,7,{len:.24,w:.18,var:.03});hairRing(head,hi,.36,.42);
     const bk=outline(kbox(.86,.7,.26,H,0,-.32,-.24),1.035);head.add(bk);for(let i=0;i<6;i++){const x=-.36+i*.144;head.add(spike(H,x,-.62,-.24+Math.abs(x)*.1,.2,.26,.2,0,0,0))}
     [-1,1].forEach(sx=>{head.add(spike(H,sx*.46,.16,.14,.17,.82,.12,-.04,sx*1.4,sx*.04))})}
@@ -405,7 +409,7 @@ const CSS=`
 @media (max-width:520px){#g3Me{padding:0 12px;font-size:.85rem}.g3-title span{display:none}.g3-line{font-size:1.12rem}.g3-opt{font-size:.98rem}.g3-title b{font-size:.95rem}}
 `;
 
-const TAI={model:true,hair:"#2e2420",style:"side",outfit:"coat",top:"#d8d2cb",inner:"#6e5f57",bottom:"#d3cdc6",shoes:"#f6f4f0",skin:"#fbe3cf",eye:"#4a3426",glasses:true};
+const TAI={model:true,hair:"#3a2a23",style:"side",outfit:"coat",top:"#d8d2cb",inner:"#6e5f57",bottom:"#d3cdc6",shoes:"#f6f4f0",skin:"#fbe3cf",eye:"#4a3426",glasses:true};
 const makePlayer=av=>{const p=makeChar(av.model!==false?TAI:av);p.userData.isPlayer=true;return p};
 /* =====================================================================
    BẢN ĐỒ THẬT (OpenStreetMap) CHO CẢNH NGẮM CẢNH
