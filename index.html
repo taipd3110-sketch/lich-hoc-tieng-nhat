@@ -269,6 +269,8 @@ textarea{min-height:130px;resize:vertical;line-height:1.5}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(150%);
   background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:.88rem;font-weight:500;z-index:40;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);max-width:calc(100% - 32px);text-align:center}
 .toast.show{transform:translateX(-50%) translateY(0)}
+.toast:not(.show){opacity:0;visibility:hidden}
+.toast{transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .25s,visibility .25s}
 
 /* ---------- month theme (con giáp of the month sets --mc fur color and --md accent) ---------- */
 :root{--mc:#ec9e55;--md:#d9772b;--pat:none}
@@ -571,6 +573,18 @@ body{background:linear-gradient(180deg,var(--bg) 0%,color-mix(in srgb,var(--sky)
 .qpet span{display:block;width:100%;height:100%;transform-origin:50% 90%;animation:bob 2.6s ease-in-out infinite}
 .qpet span.qdance{animation:dance .9s ease-in-out infinite}
 .qpet svg{width:100%;height:100%;display:block;overflow:visible}
+.qfbrow{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 6px}
+.qfbrow .qfb{margin:0;flex:0 1 auto;min-width:0}
+.qbuddy{width:56px;height:56px;flex:none}
+.qbuddy span{display:block;width:100%;height:100%;transform-origin:50% 90%;animation:bob 2.6s ease-in-out infinite}
+.qbuddy span.hop{animation:bhop .6s cubic-bezier(.3,1.6,.5,1)}
+.qbuddy span.wow{animation:bwow .7s cubic-bezier(.3,1.6,.5,1)}
+.qbuddy span.droop{animation:bdroop .8s ease}
+.qbuddy svg{width:100%;height:100%;display:block;overflow:visible}
+@keyframes bhop{40%{transform:translateY(-12px) scale(1.06)}}
+@keyframes bwow{30%{transform:scale(1.22) rotate(-6deg)}60%{transform:scale(.96) rotate(3deg)}}
+@keyframes bdroop{30%{transform:rotate(-9deg) translateY(2px)}65%{transform:rotate(5deg)}}
+@media (prefers-reduced-motion: reduce){.qbuddy span{animation:none!important}}
 .qscore{font-size:1rem;color:var(--muted)}
 .qscore b{font-size:2.2rem;color:var(--md-ink);font-variant-numeric:tabular-nums}
 .qstars{font-size:1.6rem;letter-spacing:.1em;line-height:1.2}
@@ -1879,7 +1893,7 @@ body.sceneview #bokashi{opacity:1}
         <div class="qcombo" id="qCombo"></div>
       </div>
       <div class="qopts" id="qOpts"></div>
-      <div class="qfb" id="qFb" aria-live="polite"></div>
+      <div class="qfbrow"><div class="qbuddy" id="qBuddy" aria-hidden="true"></div><div class="qfb" id="qFb" aria-live="polite"></div></div>
       <div class="qfoot">
         <button class="chip" id="qQuit" type="button">Dừng bài</button>
         <button class="btn blue" id="qNext" type="button" hidden>Câu tiếp ›</button>
@@ -1949,7 +1963,7 @@ body.sceneview #bokashi{opacity:1}
         <div class="qcombo" id="nCombo"></div>
       </div>
       <div class="qopts" id="nOpts"></div>
-      <div class="qfb" id="nFb" aria-live="polite"></div>
+      <div class="qfbrow"><div class="qbuddy" id="nBuddy" aria-hidden="true"></div><div class="qfb" id="nFb" aria-live="polite"></div></div>
       <div class="qfoot">
         <button class="chip" id="nQuit" type="button">Dừng bài</button>
         <button class="btn blue" id="nNext" type="button" hidden>Câu tiếp ›</button>
@@ -2103,7 +2117,7 @@ body.sceneview #bokashi{opacity:1}
         <div class="qbar"><div class="qprog" aria-hidden="true"><i id="lqProg"></i></div><span class="qnum" id="lqNum"></span></div>
         <div class="qcard" id="lqCard"><div class="qask" id="lqAsk"></div><div class="lq-q" id="lqQ"></div></div>
         <div class="qopts" id="lqOpts"></div>
-        <div class="qfb" id="lqFb" aria-live="polite"></div>
+        <div class="qfbrow"><div class="qbuddy" id="lqBuddy" aria-hidden="true"></div><div class="qfb" id="lqFb" aria-live="polite"></div></div>
         <div class="qfoot"><button class="chip" id="lqQuit" type="button">Dừng bài</button><button class="btn blue" id="lqNext" type="button" hidden>Câu tiếp ›</button></div>
       </div>
       <div id="lqEnd" hidden>
@@ -2532,7 +2546,7 @@ function chibi(i,lv,g){
   let s=`<svg viewBox="0 0 120 120" aria-hidden="true">`;
   if(g>=5)s+=`<path d="M60 8a52 52 0 1 1 -47 30" fill="none" stroke="#f0c75e" stroke-width="4" stroke-linecap="round" opacity=".8"/><g fill="#ffb3c7"><ellipse cx="14" cy="30" rx="4" ry="6" transform="rotate(-30 14 30)"/><ellipse cx="106" cy="86" rx="4" ry="6" transform="rotate(40 106 86)"/><ellipse cx="100" cy="18" rx="3" ry="5" transform="rotate(20 100 18)"/></g>`;
   s+=`<g transform="translate(60 112) scale(${GSC[g]}) translate(-60 -112)">`;
-  if(lv>=2)s+=`<path d="M102 26 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#ffcf4a"/><path d="M15 66 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" fill="#ff8fab"/>`;
+  if(lv===2||lv===3||lv===5)s+=`<path d="M102 26 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#ffcf4a"/><path d="M15 66 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" fill="#ff8fab"/>`;
   s+=a.tail||"";
   s+=a.coil||`<ellipse cx="60" cy="90" rx="21" ry="17" fill="${a.c}" class="ol"/>${a.belly||""}<ellipse cx="48" cy="106" rx="8" ry="5" fill="${a.feet||a.c}" class="ol"/><ellipse cx="72" cy="106" rx="8" ry="5" fill="${a.feet||a.c}" class="ol"/>`;
   s+=a.wings||"";
@@ -2544,11 +2558,15 @@ function chibi(i,lv,g){
   const st=`stroke="${INK}" stroke-width="2.8" fill="none" stroke-linecap="round"`;
   if(lv===0)s+=`<path d="M42 53 q5 4 10 0M68 53 q5 4 10 0" ${st}/>`;
   else if(lv===1)s+=`<ellipse cx="47" cy="52" rx="4.6" ry="5.6" fill="${INK}"/><ellipse cx="73" cy="52" rx="4.6" ry="5.6" fill="${INK}"/><circle cx="48.6" cy="49.8" r="1.7" fill="#fff"/><circle cx="74.6" cy="49.8" r="1.7" fill="#fff"/>`;
+  else if(lv===4)s+=`<path d="M40 44 L51 40.5M80 44 L69 40.5" ${st} stroke-width="2.4"/><ellipse cx="47" cy="53" rx="4" ry="4.8" fill="${INK}"/><ellipse cx="73" cy="53" rx="4" ry="4.8" fill="${INK}"/><circle cx="48.4" cy="51" r="1.5" fill="#fff"/><circle cx="74.4" cy="51" r="1.5" fill="#fff"/><path d="M93 34 q-5 8 0 11 q5 -3 0 -11Z" fill="#9fd4f5" stroke="#4a9fd8" stroke-width="1.4" stroke-linejoin="round"/>`;
+  else if(lv===5)s+=`<circle cx="47" cy="51" r="7" fill="${INK}"/><circle cx="73" cy="51" r="7" fill="${INK}"/><circle cx="49.3" cy="48.3" r="2.6" fill="#fff"/><circle cx="75.3" cy="48.3" r="2.6" fill="#fff"/><circle cx="44.6" cy="54" r="1.2" fill="#fff"/><circle cx="70.6" cy="54" r="1.2" fill="#fff"/><g stroke="#ff8fab" stroke-width="3" stroke-linecap="round"><path d="M15 23 l5 7M23 15 l2 8M8 33 l7 4"/></g>`;
   else s+=`<path d="M42 55 q5 -7 10 0M68 55 q5 -7 10 0" ${st}/>`;
   s+=`<ellipse cx="37" cy="62" rx="6" ry="3.5" fill="#ff8fab" opacity=".55"/><ellipse cx="83" cy="62" rx="6" ry="3.5" fill="#ff8fab" opacity=".55"/>`;
   if(a.mouth){const y=a.mouth;
     if(lv===0)s+=`<path d="M57.5 ${y+1} h5" ${st} stroke-width="2.2"/>`;
     else if(lv===1)s+=`<path d="M55 ${y} q2.5 3 5 0 q2.5 3 5 0" ${st} stroke-width="2.2"/>`;
+    else if(lv===4)s+=`<path d="M55.5 ${y+0.5} q4.5 3.5 9 0" ${st} stroke-width="2.2"/>`;
+    else if(lv===5)s+=`<ellipse cx="60" cy="${y+4.5}" rx="3.4" ry="4" fill="#ef6f86" stroke="${INK}" stroke-width="1.8"/>`;
     else s+=`<path d="M54 ${y-1} q6 8 12 0Z" fill="#ef6f86" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`;}
   s+=a.top||"";
   if(g===2||g===3)s+=`<path d="M91 40 q10 -2 15 -10 M91 42 q11 3 16 -2" stroke="${INK}" stroke-width="6.5" stroke-linecap="round" fill="none"/><path d="M91 40 q10 -2 15 -10 M91 42 q11 3 16 -2" stroke="#fff" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M27.5 37 Q60 25 92.5 37 L92 44 Q60 33 28 44Z" fill="#fff" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="60" cy="35.5" r="3.6" fill="#e5484d"/>`;
@@ -2943,8 +2961,9 @@ function qShow(){
   const qq=$("qQ");qq.textContent=k2r?q.it.k:q.it.r;qq.className="qq "+(k2r?"kana":"roma");
   $("qOpts").innerHTML=q.opts.map((o,j)=>`<button type="button" class="qo ${k2r?"roma":"kana"}" data-j="${j}"><span class="qk">${j+1}</span><span class="qt">${k2r?o.r:o.k}</span></button>`).join("");
   const c=$("qCard");c.classList.remove("qin");void c.offsetWidth;c.classList.add("qin");
-  $("qFb").textContent="";$("qFb").className="qfb";$("qNext").hidden=true;Q.answered=false;
+  $("qFb").textContent="";$("qFb").className="qfb";$("qNext").hidden=true;Q.answered=false;buddy("qBuddy",1);
 }
+function buddy(id,lv,cls){const b=$(id);if(b)b.innerHTML=`<span class="${cls||""}">${chibi(themeM??now.getMonth(),lv)}</span>`}
 const RIGHT=["正解! Chính xác!","すごい! Giỏi quá!","いいね! Đúng rồi!","その調子! Cứ thế nhé!","完璧! Hoàn hảo!"];
 function qAnswer(j){
   if(!Q||Q.answered)return;Q.answered=true;
@@ -2956,12 +2975,13 @@ function qAnswer(j){
     Q.score++;Q.combo++;
     fb.className="qfb ok";fb.textContent=RIGHT[Math.floor(Math.random()*RIGHT.length)];
     $("qCombo").textContent=Q.combo>=3?`🔥 ${Q.combo} câu đúng liên tiếp`:"";
+    buddy("qBuddy",Q.combo>=3?5:2,Q.combo>=3?"wow":"hop");
     const r=btns[j].getBoundingClientRect(),qr=$("quiz").getBoundingClientRect();
     if(Q.combo>=3)burst($("quiz"),r.left-qr.left+r.width/2,r.top-qr.top+r.height/2);
     setTimeout(qNextQ,RM?500:850);
   }else{
     Q.combo=0;Q.wrong.push(q.it);$("qCombo").textContent="";
-    btns[j].classList.add("wrong");
+    btns[j].classList.add("wrong");buddy("qBuddy",4,"droop");
     fb.className="qfb no";fb.innerHTML=`Chưa đúng. <b class="jk">${q.it.k}</b> đọc là <b>${q.it.r}</b>`;
     $("qNext").hidden=false;$("qNext").focus({preventScroll:true});
   }
@@ -2981,7 +3001,7 @@ function qFinish(){
   $("qStars").innerHTML=[0,1,2].map(i=>`<span class="${i<stars?"on":""}" style="animation-delay:${i*.18}s">★</span>`).join("");
   $("qMsg").textContent=pct===1?"満点! Tài thuộc hết rồi, quá đỉnh!":pct>=.8?"すごい! Gần thuộc hết rồi, ôn thêm vài chữ là xong!":pct>=.5?"頑張って! Tài đang tiến bộ, làm thêm bài nữa nhé!":"大丈夫! Mới bắt đầu thì sai là bình thường, ôn lại bảng chữ rồi thử tiếp nào!";
   const m=themeM??now.getMonth();
-  $("qPet").innerHTML=`<span class="${pct>=.75?"qdance":""}">${chibi(m,2)}</span>`;
+  $("qPet").innerHTML=`<span class="${pct>=.75?"qdance":""}">${chibi(m,pct===1?5:pct>=.5?2:4)}</span>`;
   const uniq=[...new Map(Q.wrong.map(it=>[it.k,it])).values()];
   $("qWrongWrap").hidden=!uniq.length;$("qRetry").hidden=!uniq.length;
   $("qWrong").innerHTML=uniq.map(it=>`<span class="qw"><b>${it.k}</b>${it.r}</span>`).join("");
@@ -3122,7 +3142,7 @@ function nQShow(){const q=NQ.list[NQ.i],n=q.n;
   const long=q.type==="read"&&q.opts.some(o=>o.t.length>12);
   $("nOpts").innerHTML=q.opts.map((o,j)=>`<button type="button" class="qo ${q.type==="read"?"kana nk"+(long?" long":""):"nd"}" data-j="${j}"><span class="qk">${j+1}</span><span class="qt" lang="ja">${esc(q.type==="read"?nShow(o.t):o.t)}</span></button>`).join("");
   const c=$("nCard");c.classList.remove("qin");void c.offsetWidth;c.classList.add("qin");
-  $("nFb").textContent="";$("nFb").className="qfb";$("nNext").hidden=true;NQ.answered=false}
+  $("nFb").textContent="";$("nFb").className="qfb";$("nNext").hidden=true;NQ.answered=false;buddy("nBuddy",1)}
 function nExplain(n){const nt=nNotes(n),acc=nAccept(n);
   return `<b>${nFmt(n)}</b>${n>=1e4?` <span class="njp">= ${nJp(n)}</span>`:""} đọc là <b lang="ja">${acc.map(x=>esc(nShow(x))).join(" / ")}</b> <span class="nro-i">(${esc(nRoAll(n))})</span>`+
    (nt.length?`<span class="nnote">Lưu ý: ${nt.map(esc).join(" · ")}</span>`:"")}
@@ -3132,11 +3152,11 @@ function nAnswer(j){if(!NQ||NQ.answered)return;const q=NQ.list[NQ.i];if(!q.opts[
   NQ.hits[key]=(NQ.hits[key]||0)+(ok?-1:2);
   const fb=$("nFb"),ex=nExplain(n);
   if(ok){NQ.score++;NQ.combo++;fb.className="qfb ok";fb.innerHTML=RIGHT[Math.floor(Math.random()*RIGHT.length)]+" · "+ex;
-    $("nCombo").textContent=NQ.combo>=3?`🔥 ${NQ.combo} câu đúng liên tiếp`:"";
+    $("nCombo").textContent=NQ.combo>=3?`🔥 ${NQ.combo} câu đúng liên tiếp`:"";buddy("nBuddy",NQ.combo>=3?5:2,NQ.combo>=3?"wow":"hop");
     if(q.type!=="listen")say(nJa(n));
     const r=btns[j].getBoundingClientRect(),qr=$("nquiz").getBoundingClientRect();if(NQ.combo>=3)burst($("nquiz"),r.left-qr.left+r.width/2,r.top-qr.top+r.height/2);
     setTimeout(nNextQ,RM?1100:nNotes(n).length?2400:1700)}
-  else{NQ.combo=0;NQ.wrong.push(n);$("nCombo").textContent="";btns[j].classList.add("wrong");fb.className="qfb no";fb.innerHTML="Chưa đúng. "+ex;say(nJa(n));$("nNext").hidden=false;$("nNext").focus({preventScroll:true})}}
+  else{NQ.combo=0;NQ.wrong.push(n);$("nCombo").textContent="";btns[j].classList.add("wrong");buddy("nBuddy",4,"droop");fb.className="qfb no";fb.innerHTML="Chưa đúng. "+ex;say(nJa(n));$("nNext").hidden=false;$("nNext").focus({preventScroll:true})}}
 function nNextQ(){if(!NQ)return;NQ.i++;if(NQ.i>=NQ.list.length)nFinish();else nQShow()}
 const nChip=n=>`<button type="button" class="nw" ${nData(n)}><b>${nFmt(n)}</b><i lang="ja">${esc(nShow(nRead(n)))}</i><em class="nro">${esc(nRo(n))}</em></button>`;
 function nFinish(){const n=NQ.list.length,sc=NQ.score;$("nProg").style.width="100%";
@@ -3148,7 +3168,7 @@ function nFinish(){const n=NQ.list.length,sc=NQ.score;$("nProg").style.width="10
   nPane("nEnd");const pct=sc/n,s3=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;
   $("nScore").innerHTML=`${sc}<small>/${n}</small>`;$("nStars").textContent="★".repeat(s3)+"☆".repeat(3-s3);
   $("nMsg").textContent=pct===1?"完璧! Đếm số không sai câu nào!":pct>=.8?"すごい! Gần như thuộc hết rồi!":pct>=.5?"がんばって! Xem lại tab Đặc biệt nhé.":"ゆっくり! Xem lại tab Mẫu và Đặc biệt rồi thử lại nhé.";
-  try{$("nPet").innerHTML=$("qHeroPet").innerHTML}catch(e){}
+  try{$("nPet").innerHTML=`<span class="${pct>=.7?"qdance":""}">${chibi(themeM??now.getMonth(),pct===1?5:pct>=.4?2:4)}</span>`}catch(e){}
   const uniq=[...new Set(NQ.wrong)];$("nWrongWrap").hidden=!uniq.length;$("nRetry").hidden=!uniq.length;
   $("nWrong").innerHTML=uniq.map(nChip).join("")}
 function nStats(){const st=state.num||{};$("nmPlayed").textContent=st.played||0;$("nmBest").textContent=st.best!=null?st.best+"/20":"–";$("nmLast").textContent=st.last||"–";
@@ -4149,7 +4169,7 @@ function lqShow(){
   $("lqOpts").classList.toggle("long",q.kind==="sv");
   $("lqOpts").innerHTML=q.opts.map((o,j)=>`<button type="button" class="qo ${q.kind==="jv"?"vn":"jp"}" data-j="${j}"><span class="qk">${j+1}</span><span class="qt">${o.rb?rb(o.t):esc(o.t)}${o.sub?`<small>${esc(o.sub)}</small>`:""}${q.kind==="jv"?"":`<small class="rmo rmx" hidden>${esc(o.rb?roma(kanaOf(o.t)):q.kind==="gr"?romaOne(o.t):romaWord(o.sub||o.t))}</small>`}</span></button>`).join("");
   const c=$("lqCard");c.classList.remove("qin");void c.offsetWidth;c.classList.add("qin");
-  $("lqFb").textContent="";$("lqFb").className="qfb";$("lqNext").hidden=true;LQ.answered=false;
+  $("lqFb").textContent="";$("lqFb").className="qfb";$("lqNext").hidden=true;LQ.answered=false;LQ.cb=LQ.cb||0;buddy("lqBuddy",1);
 }
 function lqAnswer(j){
   if(!LQ||LQ.answered||$("lqPlay").hidden)return;LQ.answered=true;
@@ -4158,8 +4178,8 @@ function lqAnswer(j){
   const bl=document.querySelector("#lqQ .blank");if(bl){bl.textContent=(q.opts.find(o=>o.ok)||{}).t||"";bl.classList.add("filled")}
   btns.forEach((b,x)=>{b.disabled=true;if(q.opts[x].ok){b.classList.add("right");b.insertAdjacentHTML("beforeend",'<svg class="mark maru" viewBox="0 0 100 100" aria-hidden="true"><path d="M52 12c22 1 38 17 38 38 0 22-18 39-40 39S10 72 10 50c0-19 13-34 32-37" pathLength="100"/></svg>')}});
   if(!ok)btns[j].insertAdjacentHTML("beforeend",'<svg class="mark batsu" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 22L78 78" pathLength="100"/><path d="M78 22L22 78" pathLength="100" style="animation-delay:.18s"/></svg>');
-  if(ok){LQ.score++;$("lqFb").className="qfb ok";$("lqFb").textContent=RIGHT[Math.floor(Math.random()*RIGHT.length)];const at=LQ.i;setTimeout(()=>{if(LQ&&LQ.i===at)lqNext()},RM?900:1600)}
-  else{btns[j].classList.add("wrong");LQ.wrong.push(q);$("lqFb").className="qfb no";$("lqFb").textContent="Chưa đúng. "+q.why;$("lqNext").hidden=false;$("lqNext").focus({preventScroll:true})}
+  if(ok){LQ.score++;LQ.cb=(LQ.cb||0)+1;buddy("lqBuddy",LQ.cb>=3?5:2,LQ.cb>=3?"wow":"hop");$("lqFb").className="qfb ok";$("lqFb").textContent=RIGHT[Math.floor(Math.random()*RIGHT.length)];const at=LQ.i;setTimeout(()=>{if(LQ&&LQ.i===at)lqNext()},RM?900:1600)}
+  else{btns[j].classList.add("wrong");LQ.cb=0;buddy("lqBuddy",4,"droop");LQ.wrong.push(q);$("lqFb").className="qfb no";$("lqFb").textContent="Chưa đúng. "+q.why;$("lqNext").hidden=false;$("lqNext").focus({preventScroll:true})}
 }
 function lqNext(){if(!LQ)return;LQ.i++;if(LQ.i>=LQ.list.length)lqFinish();else lqShow()}
 function lqFinish(){
@@ -4175,13 +4195,13 @@ function lqFinish(){
   $("lqNextStep").hidden=!nx;if(nx)$("lqNextStep").textContent=nx==="g"?"Tiếp: Ôn ngữ pháp ›":hasEx?"Tiếp: Bài tập vận dụng ›":"Tiếp: Bài kiểm tra tổng ›";
   if(mode!=="all"){
     $("lqMsg").textContent=pass?(mode==="v"?"Từ vựng ổn rồi! Sang phần ngữ pháp nhé 💪":"Ngữ pháp vững rồi! Làm thêm bài tập vận dụng nhé ✍️"):(mode==="v"?"Ôn lại các từ sai bên dưới rồi làm lại nhé!":"Xem lại phần giải thích ngữ pháp rồi thử lại nhé!");
-    $("lqStamp").hidden=true;$("lqPet").innerHTML=`<span class="${pass?"qdance":""}">${chibi(themeM??now.getMonth(),2)}</span>`;
+    $("lqStamp").hidden=true;$("lqPet").innerHTML=`<span class="${pass?"qdance":""}">${chibi(themeM??now.getMonth(),pass?(sc===n?5:2):4)}</span>`;
     $("lqWrong").innerHTML=LQ.wrong.map(q=>`<li>${esc(q.why)}</li>`).join("");$("lqWrongWrap").hidden=!LQ.wrong.length;
     return;
   }
   $("lqMsg").textContent=pass?(lsN<50?`合格！Bài ${lsN+1} đã được mở khóa. Tài giỏi lắm!`:"合格！Tài đã hoàn thành cả 50 bài!"):`Cần đúng từ ${Math.ceil(n*LS_PASS)} câu để qua bài. Ôn lại từ vựng rồi thử lần nữa nhé!`;
   $("lqStamp").hidden=!pass;if(pass){const s=$("lqStamp");s.innerHTML=seal(lsN,tkPerfect(lsN)||sc===n);s.classList.add("seal-on");s.setAttribute("aria-label","Con dấu trạm "+tkSt(lsN)[1]);s.classList.remove("go");void s.offsetWidth;s.classList.add("go")}
-  $("lqPet").innerHTML=`<span class="${pass?"qdance":""}">${chibi(themeM??now.getMonth(),2)}</span>`;
+  $("lqPet").innerHTML=`<span class="${pass?"qdance":""}">${chibi(themeM??now.getMonth(),pass?(sc===n?5:2):4)}</span>`;
   $("lqWrong").innerHTML=LQ.wrong.map(q=>`<li>${esc(q.why)}</li>`).join("");$("lqWrongWrap").hidden=!LQ.wrong.length;
   $("lkSeal").hidden=!lsDone(lsN);$("lkNext").classList.toggle("locked",!lsOpen(lsN+1));$("lkMark").textContent=lsDone(lsN)?"↺ Bỏ đánh dấu hoàn thành":"✓ Đánh dấu đã học xong";
   if(pass){const r=$("lqEnd").getBoundingClientRect(),c=$("lkCard").getBoundingClientRect();setTimeout(()=>burst($("lkCard"),r.left-c.left+r.width/2,r.top-c.top+60),250);if(first)setTimeout(()=>toast("Đã mở khóa bài tiếp theo 🎉"),700)}
