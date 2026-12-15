@@ -225,7 +225,9 @@ function wordMarkers(scene,targets,isGot,pk){const list=[];const bb=new THREE.Bo
   targets.forEach(([key,obj,extraY,sc])=>{obj.updateMatrixWorld(true);bb.setFromObject(obj);let top;if(bb.isEmpty()){top=obj.getWorldPosition(new THREE.Vector3());top.y+=(extraY||0)}else{bb.getCenter(c);top=new THREE.Vector3(c.x,bb.max.y+(extraY||.9),c.z)}
     const b=badge(isGot(key)?"got":"word");b.position.copy(top);if(pk)b.userData.pick=pk(key);const k=sc||1;b.scale.set((isGot(key)?.55:1.05)*k,(isGot(key)?.55:1.05)*k,1);scene.add(b);list.push({key,b,base:top.y,k,got:isGot(key)})});
   return {tick(t,f=1){list.forEach((m,i)=>{m.b.position.y=m.base+Math.sin(t/320+i)*.15*m.k;const s=(m.got?.55:1.05)*m.k*f;m.b.scale.set(s,s,1)})},
-    refresh(){list.forEach(m=>{const g=isGot(m.key);if(g===m.got)return;m.got=g;const nb=badge(g?"got":"word");m.b.material.map=nb.material.map;m.b.material.needsUpdate=true;const s=(g?.55:1.05)*m.k;m.b.scale.set(s,s,1)})}}}
+    refresh(){list.forEach(m=>{const g=isGot(m.key);if(g===m.got)return;m.got=g;const nb=badge(g?"got":"word");m.b.material.map=nb.material.map;m.b.material.needsUpdate=true;const s=(g?.55:1.05)*m.k;m.b.scale.set(s,s,1)})},
+    pos(k,p){let best=null,bd=Infinity;list.forEach(m=>{if(m.key!==k)return;const d=p?m.b.position.distanceToSquared(p):0;if(d<bd){bd=d;best=m}});return best?best.b.position.clone():null},
+    todo(){return list.filter(m=>!m.got)}}}
 
 /* ---------------- dựng khu phố bài 1 ---------------- */
 function sakura(x,z,s=1){const g=new THREE.Group();g.add(cyl(.14,.2,1.6,"#7d5140",0,.8,0,8));[[0,2.1,0,.95],[.6,1.9,.3,.7],[-.6,1.95,-.2,.75],[.2,2.5,-.3,.6],[-.3,1.8,.5,.6]].forEach(([a,b,c,r],i)=>g.add(sph(r,i%2?"#f7b8cc":"#f29ab8",a,b,c,10,8)));g.position.set(x,0,z);g.scale.setScalar(s);return g}
@@ -348,6 +350,20 @@ const CSS=`
 .g3-av .g3-panel{max-height:min(56vh,560px)}
 @media (min-width:821px){.g3-av .g3-panel{left:auto;right:4vw;bottom:50%;transform:translateY(50%);width:400px;max-height:86vh;animation:none}}
 .g3 :focus-visible{outline:3px solid rgba(61,155,224,.7);outline-offset:2px}
+.g3-fly{position:absolute;left:0;top:0;z-index:6;pointer-events:none;white-space:nowrap;font-family:${JPF};font-weight:700;font-size:1.15rem;color:#fff;background:#2f6fd6;border:3px solid #fff;border-radius:999px;padding:3px 14px;box-shadow:0 8px 20px -8px rgba(30,60,140,.8);will-change:transform,opacity}
+.g3-pop{animation:g3pop .55s cubic-bezier(.3,1.7,.5,1)}
+@keyframes g3pop{35%{transform:scale(1.2);background:#fff1c4}}
+.g3-arw{position:absolute;left:0;top:0;z-index:2;width:40px;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;color:#2f6fd6;will-change:transform}
+.g3-arw[hidden]{display:none}
+.g3-arw.npc{color:#c23b2a}
+.g3-arw-r{position:relative;width:40px;height:40px;animation:g3arw 1.4s ease-in-out infinite}
+.g3-arw-r svg{position:absolute;left:-10px;top:-10px;overflow:visible;filter:drop-shadow(0 2px 3px rgba(40,30,60,.4))}
+.g3-arw i{position:absolute;inset:4px;border-radius:50%;background:#2f6fd6;color:#fff;display:grid;place-items:center;font:800 1.05rem/1 ${JPF};font-style:normal;box-shadow:0 0 0 3px rgba(255,253,248,.95),0 6px 14px -6px rgba(40,30,60,.6)}
+.g3-arw.npc i{background:#c23b2a}
+.g3-arw b{font-size:.72rem;font-weight:800;color:#2b2540;background:rgba(255,253,248,.94);border-radius:999px;padding:1px 8px;white-space:nowrap;box-shadow:0 4px 10px -6px rgba(40,30,60,.5)}
+@keyframes g3arw{50%{scale:1.1}}
+.g3-zoom .g3-snd{display:grid;place-items:center}.g3-zoom .g3-snd.off{color:#9a90a8}
+@media (prefers-reduced-motion:reduce){.g3-arw-r,.g3-pop{animation:none}}
 @media (max-width:520px){#g3Me{padding:0 12px;font-size:.85rem}.g3-title span{display:none}.g3-line{font-size:1.12rem}.g3-opt{font-size:.98rem}.g3-title b{font-size:.95rem}}
 `;
 
@@ -616,7 +632,8 @@ export async function start(root,n,api){
       <div class="g3-title"><b lang="ja">${esc(L.title)}</b><span>${esc(L.sub)}</span></div>
       <button class="g3-btn" id="g3Me" type="button" aria-label="Đổi nhân vật">Nhân vật</button><button class="g3-btn" id="g3Book" type="button">Sổ từ <b id="g3Wc"></b></button></div>
     <div class="g3-stats"><span>Đã gặp <b id="g3Nc"></b></span></div>${LD?'<div class="g3-osm">Bản đồ thật: © OpenStreetMap contributors</div>':''}
-    <div class="g3-zoom"><button type="button" id="g3Zin" aria-label="Phóng to">+</button><button type="button" id="g3Zout" aria-label="Thu nhỏ">−</button><button type="button" id="g3Pano" class="g3-pano" aria-pressed="false" aria-label="Xem toàn cảnh từ trên cao" title="Toàn cảnh"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 19l6-9 4 6 3-4 5 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="17" cy="6" r="2" fill="currentColor"/></svg></button></div>
+    <div class="g3-zoom"><button type="button" id="g3Zin" aria-label="Phóng to">+</button><button type="button" id="g3Zout" aria-label="Thu nhỏ">−</button><button type="button" id="g3Pano" class="g3-pano" aria-pressed="false" aria-label="Xem toàn cảnh từ trên cao" title="Toàn cảnh"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 19l6-9 4 6 3-4 5 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="17" cy="6" r="2" fill="currentColor"/></svg></button><button type="button" id="g3Snd" class="g3-snd" aria-pressed="true" aria-label="Tắt âm thanh" title="Âm thanh"></button></div>
+    <div class="g3-arw" id="g3Arw" hidden aria-hidden="true"><div class="g3-arw-r"><svg viewBox="-30 -30 60 60" width="60" height="60"><path d="M19 -8 L30 0 L19 8 Z" fill="currentColor" stroke="#fffdf8" stroke-width="2.5" stroke-linejoin="round"/></svg><i>あ</i></div><b></b></div>
     <div class="g3-hint" id="g3Hint">${mobile?"Chạm vào đường để đi · chạm người có dấu ! để nói chuyện · chạm chỗ có dấu あ để học từ mới · kéo để xoay, chụm 2 ngón để thu phóng":"Bấm vào đường hoặc W A S D để đi · bấm người có dấu ! để nói chuyện · bấm chỗ có dấu あ để học từ mới · kéo chuột để xoay, lăn chuột để thu phóng"}</div>
     <button class="g3-talk" id="g3Talk" type="button" hidden></button>
     <div id="g3Panel"></div>`);
@@ -624,6 +641,91 @@ export async function start(root,n,api){
   scene.updateMatrixWorld(true);const WM=wordMarkers(scene,wt,k=>prog.words.includes(k),k=>({w:k}));ticks.push(()=>WM.tick(performance.now(),pano?2.6:Math.max(1,dist/17)));
   const hud=()=>{WM&&WM.refresh();$("g3Wc").textContent=`${prog.words.length}/${tot}`;$("g3Nc").textContent=`${prog.npc.length}/${L.npcs.length}`};hud();
   $("g3Load").remove();
+  /* ---------- âm thanh tự tạo bằng WebAudio (không cần tệp) ---------- */
+  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const SND=(()=>{let ctx=null,out=null,amb=null,noise=null,tm=0,on=true;try{on=localStorage.getItem("g3-sound")!=="0"}catch(e){}
+    const indoor=!!(T&&T.indoor),day=!night&&!indoor;
+    function env(g,t0,a,peak,d){g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(peak,t0+a);g.gain.exponentialRampToValueAtTime(.0001,t0+a+d)}
+    function tone(f,at,dur,o={}){if(!ctx)return;const t0=ctx.currentTime+(at||0),os=ctx.createOscillator(),g=ctx.createGain();os.type=o.type||"sine";os.frequency.setValueAtTime(f,t0);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t0+dur*.8);env(g,t0,o.a||.008,o.v||.18,dur);os.connect(g);g.connect(o.dst||out);os.start(t0);os.stop(t0+dur+.1)}
+    function hiss(at,dur,o={}){if(!ctx)return;const t0=ctx.currentTime+(at||0),src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=noise;f.type=o.type||"lowpass";f.frequency.value=o.f||500;env(g,t0,.004,o.v||.08,dur);src.connect(f);f.connect(g);g.connect(o.dst||out);src.start(t0,Math.random()*1.5);src.stop(t0+dur+.1)}
+    function critter(){tm=0;if(!ctx||!amb)return;
+      if(day){const k=2+Math.floor(Math.random()*3),b=2300+Math.random()*1500;for(let i=0;i<k;i++)tone(b*(1+Math.random()*.15),i*.14,.09,{to:b*1.4,v:.03,dst:amb.g})}
+      else if(night){for(let i=0;i<6;i++)tone(4200,i*.06,.035,{type:"triangle",v:.018,dst:amb.g})}
+      tm=setTimeout(critter,(day?2600:1500)+Math.random()*4500)}
+    function startAmb(){const g=ctx.createGain();g.connect(out);const src=ctx.createBufferSource();src.buffer=noise;src.loop=true;const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=indoor?260:420;const hg=ctx.createGain();hg.gain.value=.035;src.connect(f);f.connect(hg);hg.connect(g);src.start();amb={g};if(!indoor)tm=setTimeout(critter,1500)}
+    function init(){if(!on)return;if(ctx){if(ctx.state==="suspended")ctx.resume().catch(()=>{});return}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{ctx=new AC()}catch(e){ctx=null;return}
+      out=ctx.createGain();out.gain.value=.8;out.connect(ctx.destination);noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;startAmb();if(ctx.state==="suspended")ctx.resume().catch(()=>{})}
+    function close(){clearTimeout(tm);tm=0;amb=null;if(ctx){try{ctx.close().catch(()=>{})}catch(e){}}ctx=null}
+    return {init,close,get on(){return on},
+      set(v){on=v;try{localStorage.setItem("g3-sound",v?"1":"0")}catch(e){}if(v)init();else close()},
+      duck(d){if(amb&&ctx)amb.g.gain.setTargetAtTime(d?.3:1,ctx.currentTime,.25)},
+      pause(h){if(!ctx)return;(h?ctx.suspend():ctx.resume()).catch(()=>{})},
+      ting(){tone(1318.5,0,.35,{v:.16});tone(1975.5,.09,.5,{v:.12})},
+      pop(){tone(520,0,.12,{to:880,v:.13})},
+      chime(){tone(784,0,.3,{type:"triangle",v:.12});tone(1046.5,.12,.45,{type:"triangle",v:.12})},
+      step(){hiss(0,.07,{f:indoor?900:600,v:.045})},
+      fanfare(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.13,i===3?.8:.22,{type:"triangle",v:.15}));tone(1568,.52,.8,{v:.06})}}})();
+  const SPK=`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>`;
+  const sndUi=()=>{const b=$("g3Snd");b.innerHTML=SPK+(SND.on?`<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`:`<path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`);b.classList.toggle("off",!SND.on);b.setAttribute("aria-pressed",String(SND.on));b.setAttribute("aria-label",SND.on?"Tắt âm thanh":"Bật âm thanh")};
+  sndUi();$("g3Snd").onclick=()=>{SND.set(!SND.on);sndUi()};
+  const unlock=()=>SND.init();root.addEventListener("pointerdown",unlock,true);
+  /* ---------- hiệu ứng khi nhặt được từ ---------- */
+  const fx=[];
+  const dotTex=canvasTex(32,32,(g,W,H)=>{const r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(.45,"rgba(255,255,255,.9)");r.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=r;g.fillRect(0,0,W,H)});
+  const FXC=["#ffd54a","#ff8fb8","#7fc4ff","#ffffff","#8ee0a8"].map(c=>new THREE.Color(c));
+  function burst(p){const N=42,pos=new Float32Array(N*3),col=new Float32Array(N*3),vel=[];
+    for(let i=0;i<N;i++){pos[i*3]=p.x;pos[i*3+1]=p.y;pos[i*3+2]=p.z;const a=Math.random()*TAU,e=Math.random()*1.3-.25,sp=2+Math.random()*2.8;vel.push([Math.cos(a)*Math.cos(e)*sp,Math.sin(e)*sp+1.8,Math.sin(a)*Math.cos(e)*sp]);const c=FXC[i%FXC.length];col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}
+    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));g.setAttribute("color",new THREE.BufferAttribute(col,3));
+    const m=new THREE.PointsMaterial({size:.38,map:dotTex,vertexColors:true,transparent:true,depthWrite:false,depthTest:false,fog:false});const pt=new THREE.Points(g,m);pt.renderOrder=12;pt.frustumCulled=false;scene.add(pt);let life=0;
+    fx.push(dt=>{life+=dt;for(let i=0;i<N;i++){const v=vel[i];v[1]-=5.5*dt;v[0]*=.97;v[2]*=.97;pos[i*3]+=v[0]*dt;pos[i*3+1]+=v[1]*dt;pos[i*3+2]+=v[2]*dt}g.attributes.position.needsUpdate=true;m.opacity=Math.max(0,1-life/.95);m.size=.38*(1+life*.8);
+      if(life>=.95){scene.remove(pt);g.dispose();m.dispose();return false}})}
+  function flyChip(p,txt){const bk=$("g3Book");if(!bk)return;const pulse=()=>{bk.classList.remove("g3-pop");void bk.offsetWidth;bk.classList.add("g3-pop")};
+    if(RM||!p||!bk.animate){pulse();return}
+    const r=root.getBoundingClientRect(),v=p.clone().project(camera);if(v.z>1){pulse();return}
+    const x=Math.min(r.width-30,Math.max(30,(v.x+1)/2*r.width)),y=Math.min(r.height-30,Math.max(90,(1-v.y)/2*r.height)),b=bk.getBoundingClientRect(),tx=b.left-r.left+b.width/2,ty=b.top-r.top+b.height/2;
+    const el=document.createElement("div");el.className="g3-fly";el.lang="ja";el.textContent=txt;root.appendChild(el);const w=el.offsetWidth/2,h=el.offsetHeight/2;
+    const a=el.animate([{transform:`translate(${x-w}px,${y-h}px) scale(.5)`,opacity:0},{transform:`translate(${x-w}px,${y-h-46}px) scale(1.15)`,opacity:1,offset:.28},{transform:`translate(${tx-w}px,${ty-h}px) scale(.4)`,opacity:.5}],{duration:950,easing:"cubic-bezier(.45,0,.55,1)"});
+    a.onfinish=()=>{el.remove();pulse()}}
+  function celebrate(k){SND.ting();const p=WM.pos(k,player.position);if(!RM&&p)burst(p);flyChip(p,"+1 "+plain(L.words[k][0]));if(!RM)pa.hop=.55}
+  /* ---------- hoạt cảnh: vẫy tay, nhảy, ngó quanh ---------- */
+  const armSide=a=>Math.sign(a.position.x)||1, z0=a=>a.userData.z0??(a.userData.z0=a.rotation.z);
+  function waveArm(c,s,dur){const a=c.userData.armR,b=z0(a);if(s>=dur){a.rotation.z=b;return true}const e=Math.min(1,s/.25,(dur-s)/.25);a.rotation.z=b+(armSide(a)*(2.5+Math.sin(s*15)*.3)-b)*e;a.rotation.x*=1-e;return false}
+  const pa={lean:0,idle:0,look:-1,hop:0,wave:null,lastStep:0};
+  function animTai(dt,moving){const u=player.userData;
+    pa.lean+=((moving?.1:0)-pa.lean)*Math.min(1,dt*8);u.body.rotation.x=pa.lean;
+    if(moving){pa.idle=0;pa.look=-1}else pa.idle+=dt;
+    if(!moving&&!panelOpen&&pa.idle>5&&pa.look<0&&Math.random()<dt/3)pa.look=0;
+    let hy=0;if(pa.look>=0){pa.look+=dt;const s=pa.look/2.6;hy=Math.sin(s*TAU)*.55;if(s>=1){pa.look=-1;pa.idle=2}}
+    u.head.rotation.y+=(hy-u.head.rotation.y)*Math.min(1,dt*6);
+    if(pa.hop>0){pa.hop=Math.max(0,pa.hop-dt);const e=Math.sin(Math.PI*(1-pa.hop/.55));u.body.position.y+=e*.32;[u.armL,u.armR].forEach(a=>{const b=z0(a);a.rotation.z=pa.hop?b+(armSide(a)*1.9-b)*e:b;a.rotation.x*=1-e})}
+    else if(pa.wave!=null){pa.wave+=dt;if(waveArm(player,pa.wave,1.4))pa.wave=null}
+    if(moving){const k=Math.floor(u.t/Math.PI);if(k!==pa.lastStep){pa.lastStep=k;SND.step()}}}
+  /* ---------- NPC: quay đầu nhìn, vẫy tay, chào ---------- */
+  const greetTxt=night?"こんばんは！":"こんにちは！";let greetTex=null;
+  function greet(o){if(!greetTex)greetTex=canvasTex(256,108,(g,W,H)=>{g.fillStyle="rgba(255,253,248,.97)";g.shadowColor="rgba(40,30,60,.35)";g.shadowBlur=8;g.shadowOffsetY=3;g.beginPath();const x=8,y=6,w=W-16,h=70,r=32;g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.lineTo(142,y+h);g.lineTo(128,98);g.lineTo(114,y+h);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fill();
+      g.shadowColor="transparent";g.fillStyle="#2b2540";g.textAlign="center";g.textBaseline="middle";g.font=`700 38px ${JPF}`;g.fillText(greetTxt,128,42)});
+    if(o.bub){o.c.remove(o.bub);o.bub.material.dispose()}
+    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:greetTex,depthTest:false,transparent:true,opacity:0}));s.scale.set(1.3,.55,1);s.renderOrder=11;s.position.y=2.95;o.c.add(s);o.bub=s;o.bl=0}
+  function npcLive(o,dt,t){const c=o.c,u=c.userData,p=player.position,dx=p.x-c.position.x,dz=p.z-c.position.z,d=Math.hypot(dx,dz);
+    let want=0;if(d<5.5){let a=Math.atan2(dx,dz)-c.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));want=Math.max(-1,Math.min(1,a))}
+    u.head.rotation.y+=(want-u.head.rotation.y)*Math.min(1,dt*5);
+    if(o.away===undefined)o.away=d>4.2;if(d>6.5)o.away=true;
+    if(o.away&&d<4.2&&!panelOpen&&t-(o.gt||-1e9)>20000){o.away=false;o.gt=t;if(o.wave==null)o.wave=0;greet(o);SND.pop()}
+    if(o.wave!=null){o.wave+=dt;if(waveArm(c,o.wave,1.5))o.wave=null}
+    if(o.bub){o.bl+=dt;o.bub.material.opacity=o.bl<.2?o.bl/.2:o.bl>2.2?Math.max(0,1-(o.bl-2.2)/.4):1;o.bub.position.y=2.95+Math.min(1,o.bl/.25)*.12;if(o.bl>2.6){c.remove(o.bub);o.bub.material.dispose();o.bub=null}}}
+  /* ---------- mũi tên chỉ đường ở mép màn hình ---------- */
+  const arw=$("g3Arw"),arwI=arw.querySelector("i"),arwS=arw.querySelector("svg"),arwB=arw.querySelector("b"),pv=new THREE.Vector3(),cv=new THREE.Vector3();let arwK="",arwF=0,arwD=-1;
+  function guide(){if(++arwF%2)return;let best=null,bd=Infinity,kind="";const p=player.position;
+    if(!panelOpen&&!pano&&!root.classList.contains("g3-av")){WM.todo().forEach(m=>{const d=Math.hypot(m.b.position.x-p.x,m.b.position.z-p.z);if(d<bd){bd=d;best=m.b.position;kind="w"}});
+      npcs.forEach(o=>{if(prog.npc.includes(o.d.id))return;const d=Math.hypot(o.c.position.x-p.x,o.c.position.z-p.z);if(d<bd){bd=d;best=o.c.position;kind="n"}})}
+    const hide=()=>{if(!arw.hidden)arw.hidden=true};if(!best)return hide();
+    cv.copy(best);if(kind==="n")cv.y=2.6;
+    pv.copy(cv).applyMatrix4(camera.matrixWorldInverse);const behind=pv.z>0;pv.copy(cv).project(camera);let x=pv.x,y=pv.y;
+    if(behind){x=-x;y=-y;if(Math.abs(x)<.05&&Math.abs(y)<.05)y=-1}
+    else if(Math.abs(x)<.9&&Math.abs(y)<.85)return hide();
+    const W=root.clientWidth,H=root.clientHeight,dx=x*W/2,dy=-y*H/2,hx=W/2-(dx>0?76:40),hy=H/2-(dy>0?132:128),k=Math.max(0,Math.min(hx/Math.max(1,Math.abs(dx)),hy/Math.max(1,Math.abs(dy))));
+    arw.style.transform=`translate(${Math.round(W/2+dx*k-20)}px,${Math.round(H/2+dy*k-20)}px)`;arwS.style.transform=`rotate(${Math.atan2(dy,dx).toFixed(3)}rad)`;
+    if(arwK!==kind){arwK=kind;arwI.textContent=kind==="w"?"あ":"!";arw.classList.toggle("npc",kind==="n")}const dm=Math.round(bd);if(dm!==arwD){arwD=dm;arwB.textContent=`${dm} m`}if(arw.hidden)arw.hidden=false}
   /* camera */
   let yaw=.62,dist=mobile?15:17,pitch=.78,lookOff=0;const camT=new THREE.Vector3();
   let shR=22,pano=false,panoSave=null;const pT=new THREE.Vector3(0,0,0),DMAX=()=>pano?(LD?400:110):58,DMIN=()=>pano?(LD?50:30):6;
@@ -656,7 +758,7 @@ export async function start(root,n,api){
     if(h.pick){goal=h.pick;const p=h.pick.npc?npcs.find(o=>o.d.id===h.pick.npc).c.position:h.point;target=new THREE.Vector3(p.x,0,p.z);hintOff()}
     else{goal=null;target=new THREE.Vector3(h.point.x,0,h.point.z);hintOff()}});
   renderer.domElement.addEventListener("wheel",e=>{e.preventDefault();dist=Math.min(DMAX(),Math.max(DMIN(),dist*(1+e.deltaY*.0012)))},{passive:false});
-  const kd=e=>{if(e.key==="Escape"){if(panelOpen)closePanel();return}if(panelOpen)return;const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){keys.add(k);target=null;goal=null;hintOff();e.preventDefault();if(pano)setPano(false)}
+  const kd=e=>{SND.init();if(e.key==="Escape"){if(panelOpen)closePanel();return}if(panelOpen)return;const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){keys.add(k);target=null;goal=null;hintOff();e.preventDefault();if(pano)setPano(false)}
     if((k==="e"||k==="enter")&&near&&e.target===renderer.domElement){talk(near.d.id);e.preventDefault()}};
   const ku=e=>keys.delete(e.key.toLowerCase());
   addEventListener("keydown",kd);addEventListener("keyup",ku);
@@ -673,7 +775,7 @@ export async function start(root,n,api){
       <div class="big" lang="ja">${R(j)}</div>${showRd?`<div class="g3-roma" lang="ja" style="font-size:1.05em">${esc(rd)}</div>`:""}<div class="g3-roma">${esc(romaW(k))}</div><div class="vi">${esc(v)}</div>${ex?`<div class="ex" lang="ja">${R(ex)}</div>`:""}
       <div class="g3-row" style="justify-content:center"><button class="g3-small" type="button" data-say>🔊 Nghe lại</button><button class="g3-next" type="button" data-x data-focus style="margin-left:0">Tiếp tục dạo</button></div></div>`);
     panel.querySelectorAll("[data-x]").forEach(b=>b.onclick=closePanel);panel.querySelector("[data-say]").onclick=()=>sayJ(rdOf(k));sayJ(rdOf(k));
-    if(isNew)hud();checkDone()}
+    if(isNew){hud();celebrate(k)}checkDone()}
   function bookPanel(){const ks=Object.keys(L.words);
     openPanel(`<div class="g3-who"><b>Sổ từ</b><span>${prog.words.length}/${ks.length} từ</span><button class="g3-x" type="button" aria-label="Đóng" data-x>✕</button></div>
       <div class="g3-book">${ks.map(k=>{const got=prog.words.includes(k),[j,v]=L.words[k];return got?`<button type="button" class="g3-w" data-k="${k}"><b lang="ja">${R(j)}</b><span>${esc(v)}</span></button>`:`<div class="g3-w no"><b>？</b><span>Chưa tìm thấy</span></div>`}).join("")}</div>`);
@@ -681,6 +783,7 @@ export async function start(root,n,api){
   $("g3Book").onclick=bookPanel;
   function talk(id){const o=npcs.find(x=>x.d.id===id);if(!o)return;const d=o.d;
     o.c.rotation.y=Math.atan2(player.position.x-o.c.position.x,player.position.z-o.c.position.z);player.rotation.y=Math.atan2(o.c.position.x-player.position.x,o.c.position.z-player.position.z);
+    if(pa.wave==null&&!pa.hop)pa.wave=0;if(o.wave==null)o.wave=0;o.away=false;o.gt=performance.now();
     let i=0;
     const head=`<div class="g3-who"><b lang="ja">${esc(d.name)}</b><span>${esc(d.vn)} · ${esc(d.job)}</span><button class="g3-x" type="button" aria-label="Kết thúc cuộc trò chuyện" data-x>✕</button></div>`;
     function show(){const s=d.steps[i];
@@ -695,7 +798,7 @@ export async function start(root,n,api){
             const nx=fb.querySelector("[data-nx]");nx.onclick=()=>{i++;show()};nx.focus({preventScroll:true});
           }else{b.classList.add("no");b.disabled=true;b.querySelector(".mk").textContent="×";fb.innerHTML=`<div class="g3-why"><b>Chưa đúng.</b> ${esc(s.o[k][2])}<div class="g3-roma">${esc(roma(s.o[k][0]))}</div></div>`}})}
       panel.querySelector("[data-x]").onclick=closePanel}
-    function finish(){const first=!prog.npc.includes(d.id);if(first){prog.npc.push(d.id);save()}d.learn.forEach(k=>learn(k,true));hud();
+    function finish(){const first=!prog.npc.includes(d.id);if(first){prog.npc.push(d.id);save();SND.chime()}d.learn.forEach(k=>learn(k,true));hud();
       o.c.remove(o.c.userData.badge);const b=badge("done");b.position.y=2.3;o.c.add(b);o.c.userData.badge=b;
       openPanel(`${head}<div class="g3-good"><b>${first?"Đã làm quen với "+esc(d.vn)+"!":"Đã nói chuyện lại với "+esc(d.vn)+"."}</b>${d.learn.length?` Từ mới vào sổ: <span lang="ja">${d.learn.map(k=>R(L.words[k][0])).join("、")}</span>`:""}</div><div class="g3-row"><button class="g3-next" type="button" data-x data-focus>Tiếp tục dạo</button></div>`);
       panel.querySelectorAll("[data-x]").forEach(b=>b.onclick=closePanel);checkDone()}
@@ -703,7 +806,7 @@ export async function start(root,n,api){
   let finished=prog.npc.length>=L.npcs.length&&prog.words.length>=tot;
   function checkDone(){if(finished||prog.npc.length<L.npcs.length)return;finished=true;
     try{api.markReview()}catch(e){}
-    setTimeout(()=>{openPanel(`<div class="g3-done"><h3 lang="ja">おめでとう！</h3><p>Bạn đã làm quen với cả ${L.npcs.length} người ở <b lang="ja">${esc(L.title)}</b>${prog.words.length<tot?` và nhặt được ${prog.words.length}/${tot} từ. ${L.gen?"Còn vài từ quanh đây, đi tìm các dấu あ nhé.":"Còn vài từ quanh phố, đi tìm tiếp nhé (gợi ý: cột cờ, đèn đường)."}`:` và nhặt đủ ${tot}/${tot} từ mới!`}</p><p>Hôm nay được tính là một ngày ôn bài cho con giáp của bạn.</p>
+    setTimeout(()=>{SND.fanfare();openPanel(`<div class="g3-done"><h3 lang="ja">おめでとう！</h3><p>Bạn đã làm quen với cả ${L.npcs.length} người ở <b lang="ja">${esc(L.title)}</b>${prog.words.length<tot?` và nhặt được ${prog.words.length}/${tot} từ. ${L.gen?"Còn vài từ quanh đây, đi tìm các dấu あ nhé.":"Còn vài từ quanh phố, đi tìm tiếp nhé (gợi ý: cột cờ, đèn đường)."}`:` và nhặt đủ ${tot}/${tot} từ mới!`}</p><p>Hôm nay được tính là một ngày ôn bài cho con giáp của bạn.</p>
       <div class="g3-row" style="justify-content:center"><button class="g3-small" type="button" data-x>Dạo tiếp</button><button class="g3-next" type="button" data-out data-focus style="margin-left:0">Về bài học</button></div></div>`);
       panel.querySelector("[data-x]").onclick=closePanel;panel.querySelector("[data-out]").onclick=()=>api.exit()},400)}
   $("g3Exit").onclick=()=>api.exit();
@@ -736,7 +839,7 @@ export async function start(root,n,api){
   if(!localStorage.getItem("g3-avatar")){root.classList.add("g3-av");dist=6.5;pitch=.45;lookOff=mobile?1.9:0;yaw=0;avatarPanel()}
   /* vòng lặp */
   const occ=occluder(scene,camera,()=>{const a=[player.position];if(near)a.push(near.c.position);return a});
-  let near=null,raf=0,last=performance.now(),alive=true;
+  let near=null,raf=0,last=performance.now(),alive=true,duckOn=false;
   const fwd=new THREE.Vector3(),right=new THREE.Vector3();
   function loop(t){if(!alive)return;raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;
     let moving=false;const sp=5.2*dt,p=player.position;
@@ -746,19 +849,21 @@ export async function start(root,n,api){
     else if(target){const dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz),stop=goal?(goal.npc?1.7:2.6):.15;
       if(d>stop){const k=Math.min(sp,d-stop+.001)/d;moving=step(dx*k,dz*k);player.rotation.y=Math.atan2(dx,dz);if(!moving){if(goal&&d<5)arrive();target=null}}
       else{if(goal)arrive();target=null}}
-    animChar(player,dt,moving);npcs.forEach(o=>{animChar(o.c,dt,false);o.c.userData.badge.position.y=2.3+Math.sin(t/300)*.06});animChar(extra,dt,false);ticks.forEach(f=>f(dt));
+    animChar(player,dt,moving);animTai(dt,moving);npcs.forEach(o=>{animChar(o.c,dt,false);o.c.userData.badge.position.y=2.3+Math.sin(t/300)*.06;npcLive(o,dt,t)});animChar(extra,dt,false);ticks.forEach(f=>f(dt));
+    for(let i=fx.length-1;i>=0;i--)if(fx[i](dt)===false)fx.splice(i,1);
+    if(panelOpen!==duckOn){duckOn=panelOpen;SND.duck(panelOpen)}
     let nn=null,best=2.6;npcs.forEach(o=>{const d=o.c.position.distanceTo(p);if(d<best){best=d;nn=o}});
     if(nn!==near){near=nn;const b=$("g3Talk");if(near&&!panelOpen){b.hidden=false;b.textContent=`Nói chuyện với ${near.d.vn}`}else b.hidden=true}
     else if(near&&!panelOpen&&$("g3Talk").hidden)$("g3Talk").hidden=false;
     if(pano&&!dragging&&!down&&!window.__g3still)yaw+=dt*.05;
-    placeCam(false);if(!pano)occ();else occ.clear&&occ.clear();renderer.render(scene,camera)}
+    placeCam(false);if(!pano)occ();else occ.clear&&occ.clear();camera.updateMatrixWorld();guide();renderer.render(scene,camera)}
   function arrive(){const g=goal;goal=null;if(!g)return;if(g.npc)talk(g.npc);else if(g.w)wordCard(g.w)}
-  const vis=()=>{if(document.hidden){cancelAnimationFrame(raf)}else if(alive){last=performance.now();raf=requestAnimationFrame(loop)}};
+  const vis=()=>{SND.pause(document.hidden);if(document.hidden){cancelAnimationFrame(raf)}else if(alive){last=performance.now();raf=requestAnimationFrame(loop)}};
   document.addEventListener("visibilitychange",vis);
   raf=requestAnimationFrame(loop);renderer.domElement.focus({preventScroll:true});
   if(location.search.includes("g3debug"))window.__g3={bake:BK,info:()=>({...renderer.info.render,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures}),talk,wordCard,bookPanel,checkDone,prog,setPos:(x,z)=>{player.position.set(x,0,z);placeCam(true)},setYaw:v=>{yaw=v},setPitch:v=>{pitch=v},setDist:v=>{dist=v},scene,THREE};
-  return {stop(){alive=false;cancelAnimationFrame(raf);clearTimeout(hintT);removeEventListener("resize",resize);removeEventListener("keydown",kd);removeEventListener("keyup",ku);document.removeEventListener("visibilitychange",vis);try{speechSynthesis.cancel()}catch(e){}
-    scene.traverse(o=>{if(o.geometry)o.geometry.dispose()});renderer.dispose();try{renderer.forceContextLoss()}catch(e){}root.innerHTML="";root.className=""}};
+  return {stop(){alive=false;cancelAnimationFrame(raf);clearTimeout(hintT);removeEventListener("resize",resize);removeEventListener("keydown",kd);removeEventListener("keyup",ku);document.removeEventListener("visibilitychange",vis);root.removeEventListener("pointerdown",unlock,true);SND.close();try{speechSynthesis.cancel()}catch(e){}
+    dotTex.dispose();if(greetTex)greetTex.dispose();scene.traverse(o=>{if(o.geometry)o.geometry.dispose()});renderer.dispose();try{renderer.forceContextLoss()}catch(e){}root.innerHTML="";root.className=""}};
 }
 
 /* =====================================================================
