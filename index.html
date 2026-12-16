@@ -1680,6 +1680,83 @@ body.sceneview #bokashi{opacity:1}
 .loginbar .chip{font-weight:700}
 @media (prefers-reduced-motion:reduce){.lnc.talk .lnc-head,.lnc.talk .lnc-arm,.lnc-eyes{animation:none}}
 .ln-src{font-size:.75rem;color:var(--muted);text-align:center}.ln-none{text-align:center;color:var(--muted)}
+
+/* ===== 16/12: tô màu mẫu ngữ pháp, sơ đồ こそあど, hội thoại có hình, ô trống, nét bút kana, gọn trên điện thoại ===== */
+.gpk{background:linear-gradient(transparent 55%,rgba(232,85,127,.26) 0);color:#b8325e;font-weight:700;border-radius:3px;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.gpk.ko{background:linear-gradient(transparent 55%,rgba(35,148,90,.24) 0);color:#1b7a49}
+.gpk.so{background:linear-gradient(transparent 55%,rgba(224,112,28,.24) 0);color:#b25510}
+.gpk.a{background:linear-gradient(transparent 55%,rgba(47,111,214,.22) 0);color:#2459b0}
+.gpk.do{background:linear-gradient(transparent 55%,rgba(138,79,199,.22) 0);color:#7340ad}
+:root[data-theme="dark"] .gpk{color:#ff9dbb}:root[data-theme="dark"] .gpk.ko{color:#7fd8a6}:root[data-theme="dark"] .gpk.so{color:#ffb37a}:root[data-theme="dark"] .gpk.a{color:#9cc0ff}:root[data-theme="dark"] .gpk.do{color:#d3b0ff}
+.gkeys{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 8px}
+.gkeys .gpk{font-family:var(--f-kana);font-size:.95rem;padding:1px 8px;border-radius:8px;background:#fff0f5;border:1px solid #f6c9d8}
+.gkeys .gpk.ko{background:#e8f6ee;border-color:#bfe3cd}.gkeys .gpk.so{background:#fdf0e5;border-color:#f6d2b3}.gkeys .gpk.a{background:#eaf1fd;border-color:#c5d7f5}.gkeys .gpk.do{background:#f3ecfb;border-color:#dccbf1}
+.gkeys small{color:var(--muted);font-size:.75rem}
+.gcard .gmd>ul{list-style:none;padding-left:0;margin:6px 0 8px}
+.gcard .gmd>ul>li{position:relative;padding-left:18px;margin:7px 0}
+.gcard .gmd>ul>li::before{content:"";position:absolute;left:3px;top:.5em;width:7px;height:7px;border-radius:2px;background:var(--shu);transform:rotate(45deg)}
+.gcard .gmd li ul{list-style:none;padding-left:6px;margin:5px 0 6px 2px;border-left:2px solid #f6dbe6}
+.gcard .gmd li ul>li{position:relative;padding-left:16px;margin:4px 0}
+.gcard .gmd li ul>li::before{content:"";position:absolute;left:5px;top:.55em;width:5px;height:5px;border-radius:50%;border:1.5px solid var(--md)}
+.gcard .gmd li ul ul>li::before{width:6px;height:2px;border:0;border-radius:1px;background:#c9a5b4;top:.72em}
+.koso{margin:4px 0 10px;padding:8px 8px 6px;border-radius:14px;background:#fffafc;border:1px dashed #f3c2d4}
+.koso svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+.koso .kz{fill-opacity:.12;stroke-width:1.5;stroke-dasharray:4 3}
+.koso text{font-family:var(--f-kana);font-weight:700;text-anchor:middle}
+.koso .kc{font-family:var(--f-body);font-weight:600;font-size:10px;fill:#7a6b73}
+.kosoleg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:.75rem;color:var(--muted);margin-top:2px}
+.kosoleg b{font-family:var(--f-kana)}
+.dl-who{display:block;padding:0;overflow:hidden;border-width:2px;background:#fff}
+.dl-who svg,.dl-who img{display:block;width:100%;height:100%;object-fit:cover}
+.dl.me .dl-who{background:#ffe3ec;border:2px solid #f3a5c0}
+.dl-name{font-family:var(--f-body);font-size:.75rem;font-weight:800;color:var(--md-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
+.dl.me .dl-name{text-align:right}
+@media (max-width:520px){.dl-who{width:42px;height:42px}}
+li.es,.es{display:flex!important;align-items:center;gap:12px;padding:12px 14px!important;border:1.5px dashed #f3c2d4!important;border-radius:16px;background:#fffafc!important;list-style:none}
+.es-pet{width:62px;height:62px;flex:none}
+.es-pet svg{width:100%;height:100%;display:block;overflow:visible}
+.es-t{display:grid;gap:2px;min-width:0;text-align:left}
+.es-t b{color:var(--ink);font-size:.9rem}
+.es-t small{color:var(--muted);font-size:.8rem;line-height:1.4}
+.kstroke{position:sticky;top:8px;z-index:3;display:flex;align-items:center;gap:14px;margin:0 0 12px;padding:10px 12px;border-radius:16px;background:#fff;border:1.5px solid #f3c2d4;box-shadow:0 10px 24px -18px rgba(200,80,120,.7)}
+.ks-glyphs{display:flex;align-items:flex-end;gap:2px;flex:none}
+.ks-svg{width:118px;height:118px;border-radius:12px;background:#fffafc;border:1px solid #f6dbe6}
+.ks-svg.small{width:84px;height:84px}
+.ks-grid path{stroke:#f3d3df;stroke-width:.8;stroke-dasharray:3 3;fill:none}
+.ks-shadow path{fill:none;stroke:#f1e4ea;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.ks-ink path{fill:none;stroke:var(--ink);stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:ksDraw .6s ease-in-out forwards;animation-delay:calc(var(--i)*.72s + .15s)}
+.ks-ink path:last-child{stroke:var(--ink)}
+.ks-num text{font-family:var(--f-body);font-size:8.5px;font-weight:800;fill:var(--md);opacity:0;animation:ksNum .25s ease forwards;animation-delay:calc(var(--i)*.72s + .1s)}
+@keyframes ksDraw{to{stroke-dashoffset:0}}
+@keyframes ksNum{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ks-ink path{stroke-dashoffset:0!important}.ks-num text{opacity:1!important}}
+.ks-side{display:grid;gap:6px;min-width:0;flex:1;justify-items:start;position:relative}
+.ks-k{font-family:var(--f-kana);font-size:1.5rem;font-weight:700;color:var(--ink);line-height:1}
+.ks-k i{font-family:var(--f-body);font-style:normal;font-size:.9rem;color:var(--md-ink);margin-left:4px}
+.ks-n{font-size:.8rem;color:var(--muted)}
+.ks-side .chip{font-size:.8rem}
+.ks-x{position:absolute;top:-4px;right:-4px;width:32px;height:32px;border-radius:50%;border:1px solid #f3c2d4;background:#fff;color:var(--muted);cursor:pointer;font-size:.85rem}
+.ks-src{font-size:.68rem;color:var(--muted)}
+#qChart .qc.picked{outline:2px solid var(--md);outline-offset:1px}
+.scenebtn-nav{display:none}
+.lm-s{display:none}
+@media (max-width:700px){
+  .loginbar{flex-wrap:nowrap;padding:8px 10px 8px 12px;font-size:.8rem;gap:8px;border-width:1.5px}
+  .loginbar .chip{padding:6px 11px;font-size:.75rem;white-space:nowrap;min-height:34px}
+  .lm-l{display:none}.lm-s{display:inline}
+  .installbtn{padding:7px 10px}.installbtn.and span,.installbtn.ios span:not(.apl){display:none}.installbtn .ico{margin-right:0}
+  .scenebtn{display:none}
+  .scenebtn-nav{display:inline-grid;place-items:center;width:38px;height:38px;flex:none;border-radius:50%;border:1.5px solid #f3c2d4;background:#fff;color:var(--md-ink);cursor:pointer;padding:0}
+  .scenebtn-nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+  #viewQuiz .qhero:not(.lshero) .qhero-pet,#viewQuiz .qhero:not(.lshero) .qhero-sub{display:none}
+  .kstroke{gap:10px;padding:8px 10px}.ks-svg{width:96px;height:96px}.ks-svg.small{width:68px;height:68px}.ks-k{font-size:1.3rem}
+}
+@media (max-width:520px){
+  .gcomp{grid-template-columns:76px minmax(0,1fr)!important;justify-items:stretch!important;text-align:left!important;gap:8px 12px}
+  .gcomp .gc-pet{width:76px!important;height:76px!important;align-self:start}
+  .gcomp .gc-top,.gcomp .gc-week{justify-content:flex-start!important}
+  .gcomp .gc-steps{grid-column:1/-1}
+}
 </style>
 
 <div class="scenery" id="scenery" aria-hidden="true"></div>
@@ -1696,6 +1773,7 @@ body.sceneview #bokashi{opacity:1}
   <a class="skip" href="#" id="skipLink">Bỏ qua, tới nội dung chính</a>
   <nav class="topnav" aria-label="Menu chính">
     <a class="brand" href="#"><span class="bmark" aria-hidden="true">日</span><span class="bname">Tài · 日本語</span></a>
+    <button class="scenebtn-nav" id="sceneBtn2" type="button" aria-label="Ngắm cảnh: ẩn giao diện để ngắm phong cảnh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg></button>
     <div class="instgrp" id="installBtn" hidden>
       <button class="installbtn and" id="instAndroid" type="button" aria-label="Cài app cho Android"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg><span>Android</span></button>
       <button class="installbtn ios" id="instIOS" type="button" aria-label="Cài app cho iOS"><span class="apl" aria-hidden="true"></span><span>iOS</span></button>
@@ -1706,7 +1784,7 @@ body.sceneview #bokashi{opacity:1}
       <a class="tab" href="#on-tap" data-view="quiz"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg><span>Ôn tập</span></a>
     </div>
   </nav>
-  <div class="loginbar" id="loginBar" hidden><span id="loginMsg"></span><button class="chip" id="loginBtn2" type="button">Tài đăng nhập để sửa</button></div>
+  <div class="loginbar" id="loginBar" hidden><span id="loginMsg"></span><button class="chip" id="loginBtn2" type="button"><span class="lm-l">Tài đăng nhập để sửa</span><span class="lm-s">Đăng nhập</span></button></div>
 <div class="view" id="viewHome">
   <section class="hero" id="hero" aria-label="Tổng quan tháng">
     <div class="branch" id="branch" aria-hidden="true"></div>
@@ -1930,6 +2008,7 @@ body.sceneview #bokashi{opacity:1}
           <button class="ctab" type="button" role="tab" data-c="2" aria-selected="false">Âm ghép</button>
         </div>
       </div>
+      <div class="kstroke" id="kStroke" hidden aria-live="polite"></div>
       <div class="qchart" id="qChart"></div>
     </section>
   </div>
@@ -2282,7 +2361,7 @@ function showAcct(){
   canEdit=owner||!FIREBASE_CONFIG;applyRO();
   $("btnLogin").hidden=on||!FIREBASE_CONFIG;$("btnLogout").hidden=!on;
   $("loginBar").hidden=owner||!FIREBASE_CONFIG;
-  $("loginMsg").textContent=on?"Tài khoản này chỉ được xem lịch. Chỉ Tài mới chỉnh sửa được.":"👀 Bạn đang xem lịch học tiếng Nhật của Tài. Chỉ Tài mới chỉnh sửa được.";
+  $("loginMsg").textContent=on?"Tài khoản này chỉ được xem lịch. Chỉ Tài mới chỉnh sửa được.":"👀 Bạn đang xem lịch học tiếng Nhật của Tài. Chỉ Tài mới chỉnh sửa được.";$("loginMsg").innerHTML=`<span class="lm-l">${esc($("loginMsg").textContent)}</span><span class="lm-s">${on?"Tài khoản này chỉ được xem":"👀 Đang xem lịch của Tài (chỉ xem)"}</span>`;
   $("loginBtn2").hidden=on;
   $("acctWho").textContent=on?`Đang đăng nhập: ${fbUser.email||fbUser.displayName||"tài khoản Google"}${owner?" (chủ lịch, được chỉnh sửa)":" (chỉ xem)"}`:"";
 }
@@ -2445,11 +2524,11 @@ function render(dir){
     const dt=new Date(k+"T00:00");
     const tag=(state.days[k]?(paidSet.has(k)?'<span class="ntag p">済 Đã học · đã trả</span>':'<span class="ntag">Đã học</span>'):'<span class="ntag" style="color:var(--muted)">Không tính buổi</span>')+(isFined(k)?' <span class="ntag p">· 罰 Bị phạt BTVN</span>':"");
     return `<li><button data-k="${k}"><span class="ndate"><b>${dt.getDate()}</b><span>${WD[dt.getDay()].replace("Thứ ","T.").replace("Chủ nhật","CN")}</span></span><span style="min-width:0">${tag}<div class="ntext">${esc(state.notes[k])}</div></span></button></li>`;
-  }).join(""):`<li class="empty">Chưa có ghi chú trong tháng này. Chạm vào một ngày trên lịch để ghi lại bài đã học.</li>`;
+  }).join(""):esCard(1,"Tháng này chưa có ghi chú",canEdit?"Chạm vào một ngày trên lịch để ghi lại bài đã học.":"Khi Tài ghi lại bài đã học, nhật ký sẽ hiện ở đây.");
 
   /* payments */
   const ps=state.payments.map((p,i)=>({...p,i})).sort((a,b)=>b.date.localeCompare(a.date));
-  $("plist").innerHTML=ps.length?ps.map(p=>`<li><div><div class="a">${fmt(p.amount)}</div><div class="d">Nộp ngày ${p.date.split("-").reverse().join("/")}</div></div><button class="del" data-i="${p.i}" aria-label="Xoá khoản này">Xoá</button></li>`).join(""):`<li class="empty" style="background:none">Chưa có khoản nào. Nhập số tiền đã nộp ở trên.</li>`;
+  $("plist").innerHTML=ps.length?ps.map(p=>`<li><div><div class="a">${fmt(p.amount)}</div><div class="d">Nộp ngày ${p.date.split("-").reverse().join("/")}</div></div><button class="del" data-i="${p.i}" aria-label="Xoá khoản này">Xoá</button></li>`).join(""):esCard(1,"Chưa có khoản nào",canEdit?"Nhập số tiền đã nộp ở trên.":"Khoản đã nộp sẽ hiện ở đây.");
 
   const due=Math.max(0,-bal), opts=[];
   if(mDue>0)opts.push(["Trả tháng này",mDue]);
@@ -2542,6 +2621,7 @@ let gYM=null;
 const gYear=i=>gYM&&gYM.m===i?gYM.y:(i<=new Date().getMonth()?new Date().getFullYear():new Date().getFullYear()-1);
 const gNow=i=>gStageOf(rdaysIn(gYear(i),i));
 const GSC=[.76,.83,.89,.94,.98,1];
+function esCard(lv,t,sub){return `<li class="empty es"><span class="es-pet">${chibi((()=>{try{return themeM??now.getMonth()}catch(e){return new Date().getMonth()}})(),lv)}</span><span class="es-t"><b>${t}</b>${sub?`<small>${sub}</small>`:""}</span></li>`}
 function chibi(i,lv,g){
   const a=Z[i];if(g==null)g=gNow(i);
   let s=`<svg viewBox="0 0 120 120" aria-hidden="true">`;
@@ -2892,7 +2972,7 @@ function renderFines(studied,allFined,mStudied,mFined){
     const lines=f.items.map((i,ix)=>i.type==="money"?`<span class="fit"><b>💰 Phạt tiền</b><span class="fa">+${fmt(i.amount)}</span></span>`
       :`<span class="fit"><b>${ficon(i.type)} ${esc(i.type)}</b>${i.detail?`<span class="fdt">${esc(i.detail)}</span>`:""}<span class="fdone-b${i.done?" on":""}" role="button" tabindex="0" data-done="${k}|${ix}">${i.done?"✓ Đã làm":"Chưa làm"}</span></span>`).join("");
     return `<li><button type="button" data-k="${k}"><span class="fd"><b>${dt.getDate()}/${dt.getMonth()+1}</b><span>${WD[dt.getDay()].replace("Thứ ","T.").replace("Chủ nhật","CN")}</span></span><span class="fr">${lines}${f.reason?`<i>Lý do: ${esc(f.reason)}</i>`:""}</span></button></li>`}).join("")
-    :`<li class="empty">${mStudied.length?"Tháng này chưa bị phạt buổi nào, tuyệt vời! 🎉":"Tháng này chưa có buổi học nào."}</li>`;
+    :(mStudied.length?esCard(5,"Tháng này chưa bị phạt buổi nào","Tuyệt vời! Giữ vững nhé 🎉"):esCard(1,"Tháng này chưa có buổi học nào","Ngày bị phạt BTVN sẽ hiện ở đây."));
 }
 $("fList").addEventListener("click",e=>{
   const d=e.target.closest("[data-done]");
@@ -3018,7 +3098,7 @@ function qChart(){
   const dak=["がぎぐげご","ざじずぜぞ","だ  でど","ばびぶべぼ","ぱぴぷぺぽ"].map(r=>[...r].map(c=>c===" "?"":cv(c)));
   const KYc=qScript==="k"?KY2:KY,yo=[];for(let i=0;i<KYc.length;i+=3)yo.push(KYc.slice(i,i+3).map(x=>x.k));
   const anyWeak=Object.keys(miss).length;
-  $("qChart").innerHTML=`<p class="qnote">🔊 Chạm vào chữ để nghe cách đọc</p>`+(anyWeak?`<p class="qnote"><span class="qdot"></span> Chấm hồng là chữ Tài hay sai</p>`:"")+[()=>sec("46 chữ cơ bản",basic,5),()=>sec("Âm đục (thêm dấu ゛ ゜)",dak,5),()=>sec("Âm ghép (ゃ ゅ ょ nhỏ)",yo,3)][chartTab]();
+  $("qChart").innerHTML=`<p class="qnote">🔊 Chạm vào chữ để nghe cách đọc và xem thứ tự nét viết</p>`+(anyWeak?`<p class="qnote"><span class="qdot"></span> Chấm hồng là chữ Tài hay sai</p>`:"")+[()=>sec("46 chữ cơ bản",basic,5),()=>sec("Âm đục (thêm dấu ゛ ゜)",dak,5),()=>sec("Âm ghép (ゃ ゅ ょ nhỏ)",yo,3)][chartTab]();
 }
 $("qLevels").addEventListener("click",e=>{const b=e.target.closest(".qlv");if(!b)return;qLevel=Number(b.dataset.l);
   [...$("qLevels").children].forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});
@@ -3275,7 +3355,19 @@ $("qQuit").onclick=()=>{Q=null;qPane("qStart")};
 $("qNext").onclick=qNextQ;
 $("qOpts").addEventListener("click",e=>{const b=e.target.closest(".qo");if(b)qAnswer(Number(b.dataset.j))});
 let chartTab=0;
-$("qChart").addEventListener("click",e=>{const c=e.target.closest(".qc:not(.blank)");if(!c)return;const k=c.querySelector("b").textContent;c.classList.remove("saying");void c.offsetWidth;c.classList.add("saying");say(k)});
+/* ---------- thứ tự nét viết kana (dữ liệu KanjiVG) ---------- */
+let KSD=null,ksCur="";
+async function ksLoad(){if(KSD)return KSD;try{KSD=await (await fetch("kana-strokes.json")).json()}catch(e){KSD=null;return {}}return KSD}
+async function ksShow(k){const d=await ksLoad(),chars=[...k].filter(c=>d[c]),box=$("kStroke");ksCur=k;
+  if(!chars.length){box.hidden=true;return}
+  let i=0,tot=0;chars.forEach(c=>tot+=d[c][0].length);
+  const it=KMAP[k];
+  box.innerHTML=`<div class="ks-glyphs">${chars.map((c,ci)=>`<svg class="ks-svg${ci&&/[ぁぃぅぇぉゃゅょっァィゥェォャュョッ]/.test(c)?" small":""}" viewBox="0 0 109 109" role="img" aria-label="Thứ tự nét chữ ${c}"><g class="ks-grid"><path d="M54.5 6v97M6 54.5h97"/></g><g class="ks-shadow">${d[c][0].map(p=>`<path d="${p}"/>`).join("")}</g><g class="ks-ink">${d[c][0].map(p=>`<path d="${p}" pathLength="1" style="--i:${i++}"/>`).join("")}</g><g class="ks-num">${d[c][1].map(([x,y],j)=>`<text x="${x}" y="${y}" style="--i:${i-d[c][0].length+j}">${j+1}</text>`).join("")}</g></svg>`).join("")}</div>
+  <div class="ks-side"><div class="ks-k" lang="ja">${esc(k)}<i>${esc(it?it.r:"")}</i></div><div class="ks-n">${tot} nét · viết theo số thứ tự</div><button class="chip" type="button" id="ksAgain">▶ Viết lại</button><small class="ks-src">Nét chữ: KanjiVG (CC BY-SA 3.0)</small><button class="ks-x" type="button" id="ksClose" aria-label="Đóng thứ tự nét viết">✕</button></div>`;
+  box.hidden=false;
+  $("ksAgain").onclick=()=>ksShow(ksCur);$("ksClose").onclick=()=>{box.hidden=true;ksCur="";document.querySelectorAll("#qChart .qc.picked").forEach(x=>x.classList.remove("picked"))};
+  const r=box.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.6)box.scrollIntoView({block:"nearest",behavior:"smooth"})}
+$("qChart").addEventListener("click",e=>{const c=e.target.closest(".qc:not(.blank)");if(!c)return;const k=c.querySelector("b").textContent;c.classList.remove("saying");void c.offsetWidth;c.classList.add("saying");say(k);document.querySelectorAll("#qChart .qc.picked").forEach(x=>x.classList.remove("picked"));c.classList.add("picked");ksShow(k)});
 $("qCTabs").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;chartTab=Number(b.dataset.c);
   [...$("qCTabs").children].forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-selected",on)});qChart()});
 
@@ -3629,7 +3721,7 @@ const gKey=t=>t.replace(/^[^\p{L}\p{N}]+/u,"").trim().toLowerCase();
 /* gom từ theo nhóm: nhóm có sẵn của bài, từ tự nhập vào nhóm bạn ghi (hoặc "Từ của tôi") */
 function lsGrouped(n){
   const base=lsOnlyMine&&lsMine(n).length?[]:((LS_DATA[n]||{}).v||[]), defs=LS_GROUPS[n]||[], used=new Set(), out=[];
-  for(const [name,ws,compact] of defs){const items=ws.map(w=>{const x=base.find(y=>y[0]===w&&!used.has(y));if(x)used.add(x);return x}).filter(Boolean);out.push({name,compact:!!compact,items})}
+  for(const [name,ws,compact] of defs){const items=ws.map(w=>{const x=base.find(y=>y[0]===w&&!used.has(y));if(x)used.add(x);return x}).filter(Boolean);out.push({name,compact:false,items})}
   const rest=base.filter(x=>!used.has(x));if(rest.length)out.push({name:"📚 Từ khác",compact:false,items:rest});
   for(const it of lsMine(n)){
     const g=it[5]?out.find(o=>gKey(o.name)===gKey(it[5])):null;
@@ -3822,6 +3914,60 @@ function lsOpenLesson(n){
   if(!lsOpen(n)){toast(`Hoàn thành bài ${n-1} để mở khóa bài ${n} nhé 🔒`);const b=document.querySelector(`.lt[data-n="${n}"]`);if(b){b.classList.remove("nope");void b.offsetWidth;b.classList.add("nope")}return}
   location.hash="bai-"+n;
 }
+
+/* ---------- ngữ pháp: tô màu mẫu câu trong câu ví dụ, sơ đồ こ・そ・あ・ど ---------- */
+const GK_JP=/[ぁ-ゖァ-ヺー一-龯々]+/g,KOSO_W=new Set("これ それ あれ どれ この その あの どの ここ そこ あそこ どこ こちら そちら あちら どちら".split(" "));
+const kosoCls=k=>KOSO_W.has(k)?({"こ":"ko","そ":"so","あ":"a","ど":"do"})[k[0]]:"";
+function gKeys(title,ex){const s=new Set(),a=title.indexOf("["),b=title.lastIndexOf("]");
+  if(a>=0&&b>a)(title.slice(a,b+1).match(GK_JP)||[]).forEach(x=>s.add(x));
+  const h=typeof ex==="string"?ex:(ex&&ex.html)||"";
+  for(const m of h.matchAll(/<b class="gk">([\s\S]*?)<\/b>/g))(m[1].replace(/<rt>[\s\S]*?<\/rt>/g,"").replace(/<[^>]+>/g," ").match(GK_JP)||[]).forEach(x=>s.add(x));
+  return [...s].filter(x=>x!=="ー").sort((x,y)=>y.length-x.length)}
+const GK_AFTER=/^(?:[\s　。、，,.？！?!」』）)…〜~]|です|じゃ|では|は|も|を|に|が|か|よ|ね|の|と|へ|で)/;
+function gMark(root){root.querySelectorAll(".gcard[data-k]").forEach(card=>{const keys=card.dataset.k.split("|").filter(Boolean);if(!keys.length)return;
+  const re=new RegExp(keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g");
+  card.querySelectorAll(".geg .gj").forEach(gj=>{const nodes=[];const w=document.createTreeWalker(gj,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest("rt,rp,.glbl")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    let s="",n;while((n=w.nextNode())){nodes.push([n,s.length]);s+=n.data}
+    const hits=[];let m;re.lastIndex=0;
+    while((m=re.exec(s))){const k=m[0],e=m.index+k.length;if(k.length===1&&/[ぁ-ゖ]/.test(k)&&e<s.length&&!GK_AFTER.test(s.slice(e)))continue;hits.push([m.index,e,kosoCls(k)])}
+    for(const [a,b,c] of hits.reverse())for(const [node,off] of [...nodes].reverse()){const x=Math.max(a,off),y=Math.min(b,off+node.data.length);if(x>=y)continue;
+      try{const r=document.createRange();r.setStart(node,x-off);r.setEnd(node,y-off);const mk=document.createElement("mark");mk.className="gpk"+(c?" "+c:"");r.surroundContents(mk)}catch(e){}}
+  })})}
+function kosoSvg(kind){
+  const W={thing:["これ","それ","あれ","どれ"],det:["この〜","その〜","あの〜","どの〜"],place:["ここ","そこ","あそこ","どこ"],dir:["こちら","そちら","あちら","どちら"]}[kind];
+  const C=["#23945a","#e0701c","#2f6fd6","#8a4fc7"],obj=kind==="place"||kind==="dir";
+  const thing=(x,y,c)=>obj?`<path d="M${x} ${y+12}c-7-9-11-14-11-19a11 11 0 0 1 22 0c0 5-4 10-11 19z" fill="${c}"/><circle cx="${x}" cy="${y-7}" r="4" fill="#fff"/>`:`<rect x="${x-11}" y="${y-8}" width="22" height="18" rx="3" fill="${c}"/><path d="M${x-11} ${y-2}h22M${x} ${y-8}v18" stroke="#fff" stroke-width="2"/>`;
+  const person=(x,col,lb)=>`<circle cx="${x}" cy="94" r="12" fill="#ffe0c8" stroke="#e7b99a"/><path d="M${x-12} 90a12 12 0 0 1 24 0c-4-6-20-6-24 0z" fill="#3a2b2b"/><circle cx="${x-4}" cy="95" r="1.6" fill="#3a2b2b"/><circle cx="${x+4}" cy="95" r="1.6" fill="#3a2b2b"/><path d="M${x-16} 136c0-16 6-24 16-24s16 8 16 24z" fill="${col}"/><text class="kc" x="${x}" y="152">${lb}</text>`;
+  return `<div class="koso"><svg viewBox="0 0 360 160" role="img" aria-label="Sơ đồ ${W.join(", ")}: こ gần người nói, そ gần người nghe, あ xa cả hai, ど để hỏi">
+  <ellipse class="kz" cx="98" cy="112" rx="70" ry="42" fill="${C[0]}" stroke="${C[0]}"/><ellipse class="kz" cx="244" cy="112" rx="70" ry="42" fill="${C[1]}" stroke="${C[1]}"/>
+  <path d="M120 60 Q230 14 316 34" fill="none" stroke="${C[2]}" stroke-width="1.5" stroke-dasharray="4 3"/>
+  ${person(118,"#e85d8c","Tôi · người nói")}${person(224,"#5a9bd8","Bạn · người nghe")}
+  ${thing(66,108,C[0])}<text x="66" y="80" font-size="17" fill="${C[0]}">${W[0]}</text>
+  ${thing(276,108,C[1])}<text x="276" y="80" font-size="17" fill="${C[1]}">${W[1]}</text>
+  ${thing(330,40,C[2])}<text x="330" y="18" font-size="17" fill="${C[2]}">${W[2]}</text>
+  <path d="M22 16h64a8 8 0 0 1 8 8v18a8 8 0 0 1-8 8H52l-10 9 2-9H22a8 8 0 0 1-8-8V24a8 8 0 0 1 8-8z" fill="#f3ecfb" stroke="${C[3]}" stroke-width="1.5"/><text x="54" y="39" font-size="16" fill="${C[3]}">${W[3]}？</text>
+  </svg><div class="kosoleg"><span><b style="color:${C[0]}">こ</b> gần người nói</span><span><b style="color:${C[1]}">そ</b> gần người nghe</span><span><b style="color:${C[2]}">あ</b> xa cả hai</span><span><b style="color:${C[3]}">ど</b> để hỏi</span></div></div>`}
+function kosoKind(t){return /これ・それ・あれ/.test(t)?"thing":/この.{0,3}・その/.test(t)?"det":/ここ・そこ・あそこ|Ko-So-A-Do/.test(t)?"place":/こちら・そ/.test(t)?"dir":""}
+/* ---------- hội thoại: hình nhỏ cho từng người nói ---------- */
+function dlAva(who){
+  if(who==="タイ")return `<img src="tai-icon.webp" alt="">`;
+  const w=who.toLowerCase(),h=[...who].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);
+  const BG=["#ffe3ec","#e3f0ff","#e8f6ee","#fdf0e5","#f3ecfb","#fff5d6"];
+  let hair="#2e2629",style="short",acc="",shirt=["#e85d8c","#5a9bd8","#3aa66e","#e0701c","#8a4fc7"][h%5];
+  if(/sato/.test(w)){hair="#3b2a20";acc="glasses";shirt="#5a7fb8"}
+  else if(/tanaka/.test(w)){hair="#4a2e22";style="long";shirt="#e0709a"}
+  else if(/alex/.test(w)){hair="#e2b04a";shirt="#3aa66e"}
+  else if(/^nam/.test(w)){hair="#22202a";shirt="#e85d8c"}
+  else if(/bác sĩ/.test(w)){hair="#2e2629";acc="doctor";shirt="#f4f6f8"}
+  else if(/tài xế|bảo vệ/.test(w)){hair=/bác/.test(w)?"#9a9a9a":"#2e2629";acc="cap";shirt="#33507a"}
+  else if(/bác/.test(w)){hair="#a9a9a9";acc=/quản lý/.test(w)?"glasses":"";shirt="#7a6a5a"}
+  else if(/nhân viên|thu ngân|môi giới|lễ tân/.test(w)){acc="tie";shirt="#33507a";if(h%2)style="long",hair="#3a2620"}
+  const hairP=style==="long"?`<path d="M12 24c0-9 5-15 12-15s12 6 12 15v12h-4V25c-3-2-10-3-16 1v10h-4z" fill="${hair}"/>`:`<path d="M12.5 23c0-8 5-13.5 11.5-13.5S35.5 15 35.5 23c-3-4-6-5.5-11.5-5.5S15.5 19 12.5 23z" fill="${hair}"/>`;
+  const accP=acc==="glasses"?`<g fill="none" stroke="#2e2629" stroke-width="1.2"><circle cx="20" cy="24.5" r="3.2"/><circle cx="28" cy="24.5" r="3.2"/><path d="M23.2 24.5h1.6"/></g>`
+    :acc==="cap"?`<path d="M12 19c1-6 6-9 12-9s11 3 12 9z" fill="#2c3f60"/><path d="M11 19h26v2.5H11z" fill="#1d2c45"/><circle cx="24" cy="14" r="1.6" fill="#f0c75e"/>`
+    :acc==="doctor"?`<path d="M14 17c1-5 5-8 10-8s9 3 10 8z" fill="#fff" stroke="#d9dde2"/><path d="M24 11v5M21.5 13.5h5" stroke="#e24c5a" stroke-width="1.6"/>`
+    :acc==="tie"?`<path d="M24 38l-2 3 2 7 2-7z" fill="#e24c5a"/>`:"";
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="${BG[h%BG.length]}"/><path d="M8 50c0-10 7-14 16-14s16 4 16 14z" fill="${shirt}"/><rect x="21" y="31" width="6" height="6" fill="#f6cfb4"/><circle cx="24" cy="24" r="10.5" fill="#ffe0c8"/>${hairP}<circle cx="20.5" cy="25" r="1.3" fill="#2e2629"/><circle cx="27.5" cy="25" r="1.3" fill="#2e2629"/><circle cx="18.5" cy="28.5" r="1.6" fill="#ffb3c7" opacity=".7"/><circle cx="29.5" cy="28.5" r="1.6" fill="#ffb3c7" opacity=".7"/><path d="M22 29.5q2 1.6 4 0" fill="none" stroke="#b35a5a" stroke-width="1.1" stroke-linecap="round"/>${accP}</svg>`}
 function lsRenderLesson(n){
   lpStop();lpUI();try{lnStop()}catch(e){}
   lsN=n;LQ=null;fcI=0;fcFlip=false;fcOrder=null;
@@ -3845,18 +3991,18 @@ function lsRenderLesson(n){
   $("lkGc").textContent=G.length;
   const egHtml=eg=>eg.map(([j0,v])=>{const [lb,j]=egSplit(j0);return `<div class="geg" data-jp="${esc(j)}" data-vi="${esc(v)}"><div class="gj">${lb?`<span class="glbl">${esc(lb)}</span>`:""}${rb(j)}</div><div class="rmj">${esc(j.split("\n").map(x=>roma(kanaOf(x))).join("\n"))}</div><div class="gv">${esc(v)}</div>${sayBtnHtml(j,"Nghe câu ví dụ")}</div>`}).join("");
   const exHtml=ex=>!ex?"":typeof ex==="string"?`<p class="gex">${esc(ex)}</p>`:`<div class="gex gmd">${ex.html}</div>`;
-  let ci=0;const card=(idx,title,ex,eg,cls,th)=>`<article class="gcard ${cls||""}" style="--d:${(ci++)*60}ms"><div class="gpat"><span class="gidx">${idx}</span><span>${th||esc(title)}</span></div>${exHtml(ex)}${egHtml(eg||[])}</article>`;
+  let ci=0;const card=(idx,title,ex,eg,cls,th)=>{const ks=cls?[]:gKeys(title,ex),kk=kosoKind(title);return `<article class="gcard ${cls||""}" style="--d:${(ci++)*60}ms"${ks.length?` data-k="${esc(ks.join("|"))}"`:""}><div class="gpat"><span class="gidx">${idx}</span><span>${th||esc(title)}</span></div>${kk?kosoSvg(kk):""}${ks.length&&(eg||[]).length?`<div class="gkeys">${ks.map(k=>`<span class="gpk${kosoCls(k)?" "+kosoCls(k):""}" lang="ja">${esc(k)}</span>`).join("")}<small>tô màu trong câu ví dụ</small></div>`:""}${exHtml(ex)}${egHtml(eg||[])}</article>`};
   let html="";
   if(D&&D.p&&D.p.length)html+=card("文","Mẫu câu cơ bản (文型)",null,D.p,"gsum");
   html+=G.map(([p,ex,eg,th],i)=>card(i+1,p,ex,eg,"",th)).join("");
   if(D&&D.e&&D.e.length)html+=card("例","Ví dụ thực hành (例文)",null,D.e,"gsum");
   if(D&&D.c)html+=card("🎎","Góc văn hóa: "+D.c[0],{html:D.c[1]},[],"gcult");
   if(D&&D.hb)html+=`<p class="lk-src">Nội dung bài này theo tài liệu mở “Cẩm nang toàn diện tự học tiếng Nhật sơ cấp N5”.</p>`;
-  $("lkGram").innerHTML=html;addRomaji($("lkGram"));
+  $("lkGram").innerHTML=html;addRomaji($("lkGram"));try{gMark($("lkGram"))}catch(e){}
   if(hasD){
     $("dlgT").innerHTML=`<span class="dlg-ic">🎎</span> ${esc(D.d.t)}`+(D.d.ctx?`<small class="dlg-ctx">${esc(D.d.ctx)}</small>`:"");
     const me=who=>who==="タイ"||/^nam\b/i.test(who);
-    $("lkDlg").innerHTML=D.d.l.map(([who,j,v,ro],i)=>`<div class="dl${me(who)?" me":""}" style="--d:${i*90}ms" data-jp="${esc(j)}" data-vi="${esc(v)}"><div class="dl-who">${who==="タイ"?"Tài":rb(who)}</div><div class="dl-b"><div class="gj">${rb(j)}</div><div class="rmj">${esc(ro||roma(kanaOf(j)))}</div><div class="gv">${esc(v)}</div></div>${sayBtnHtml(plainOf(j),"Nghe câu này")}</div>`).join("");
+    $("lkDlg").innerHTML=D.d.l.map(([who,j,v,ro],i)=>`<div class="dl${me(who)?" me":""}" style="--d:${i*90}ms" data-jp="${esc(j)}" data-vi="${esc(v)}"><div class="dl-who" title="${esc(who==="タイ"?"Tài":who)}">${dlAva(who)}</div><div class="dl-b"><div class="dl-name">${who==="タイ"?"Tài":esc(who)}</div><div class="gj">${rb(j)}</div><div class="rmj">${esc(ro||roma(kanaOf(j)))}</div><div class="gv">${esc(v)}</div></div>${sayBtnHtml(plainOf(j),"Nghe câu này")}</div>`).join("");
   }
   lqIntro();
 }
@@ -4347,6 +4493,7 @@ function setSceneView(on){
 }
 $("sceneBtn").onclick=()=>{sceneFrom=/^#(pho|canh)-/.test(location.hash)?"#":(location.hash||"#");location.hash="#canh-"+((themeM??now.getMonth())+1)};
 $("sceneBack").onclick=()=>setSceneView(false);
+$("sceneBtn2").onclick=()=>$("sceneBtn").click();
 $("scPrev").onclick=()=>{$("prev").click();updSceneBar()};
 $("scNext").onclick=()=>{$("next").click();updSceneBar()};
 document.addEventListener("keydown",e=>{
