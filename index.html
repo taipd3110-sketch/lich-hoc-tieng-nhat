@@ -1598,9 +1598,10 @@ body.sceneview #bokashi{opacity:1}
 
 /* Tài + con giáp chạy trên bản đồ Tōkaidō */
 .tk-walker,.tk-pet{position:absolute;z-index:5;pointer-events:none;transform:translate(-50%,-92%)}
-.tk-walker{width:64px;height:64px}.tk-walker img{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 3px rgba(80,50,20,.3))}
+.tk-walker{width:56px;height:77px}.tk-walker>span{position:absolute;inset:0}.tk-walker svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 3px 2px rgba(80,50,20,.25))}
+.tk-walker .tkw-b,.tk-walker.f2 .tkw-a{visibility:hidden}.tk-walker.f2 .tkw-b{visibility:visible}
 .tk-pet{width:48px;height:48px}.tk-pet svg{width:48px;height:48px;overflow:visible;filter:drop-shadow(0 3px 2px rgba(80,50,20,.25))}
-.tk-walker.flip img,.tk-pet.flip svg{transform:scaleX(-1)}
+.tk-walker.flip svg,.tk-pet.flip svg{transform:scaleX(-1)}
 .tk-walker.run,.tk-pet.run{animation:tkHop .28s ease-in-out infinite alternate}
 .tk-pet.run{animation-delay:.12s}
 @keyframes tkHop{from{transform:translate(-50%,-92%)}to{transform:translate(-50%,calc(-92% - 7px))}}
@@ -3849,7 +3850,7 @@ function tkRender(){
     h+=`<button type="button" class="${cls}" data-n="${n}" style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;--lw:${lw.toFixed(0)}px" aria-label="Bài ${n}, trạm ${ro}: ${esc(t)}. ${meta}">
       <span class="tk-n"><b>${n}</b>${d?`<i aria-hidden="true">済</i>`:""}</span>
       <span class="tk-l"><span class="tk-s"><span lang="ja">${k}</span> · ${ro}</span><span class="tk-t">${esc(t)}</span><span class="tk-m">${meta}${GAME_N.includes(n)?` · <b class="tk-3d">3D</b>`:""}</span></span></button>`}
-  h+=`<div class="tk-pet" id="tkPet" aria-hidden="true"><span>${chibi(themeM??now.getMonth(),2)}</span></div><div class="tk-walker" id="tkWalker" aria-hidden="true"><img src="tai-icon.webp" alt="" width="64" height="64"></div>`;
+  h+=`<div class="tk-pet" id="tkPet" aria-hidden="true"><span>${chibi(themeM??now.getMonth(),2)}</span></div><div class="tk-walker" id="tkWalker" aria-hidden="true"><span class="tkw-a">${cbWalker(0)}</span><span class="tkw-b">${cbWalker(1)}</span></div>`;
   box.style.height=H+"px";box.innerHTML=h;
   $("tkSub").textContent=all?"Bạn đã đi hết 53 trạm Tōkaidō tới Kyoto. お疲れさま!":`Đã qua ${doneN}/50 trạm · Đang ở trạm ${tkSt(cur)[1]} (bài ${cur})`;
   let last=0;try{last=Number(sessionStorage.getItem("tk-reach")||0)}catch(e){}
@@ -3865,7 +3866,7 @@ let tkRunId=0,tkFlip=false,tkAnim=null;
 function tkRun(P,last,reach){
   const road=document.querySelector("#tkMap .tk-r0"),W=$("tkWalker"),Pt=$("tkPet");if(!road||!W)return;const id=++tkRunId;
   const lenTo=k=>{if(k<=0)return 0;const t=document.createElementNS("http://www.w3.org/2000/svg","path");t.setAttribute("d",tkPath(P,0,k));road.parentNode.appendChild(t);const v=t.getTotalLength();t.remove();return v};
-  const LEAD=30,GAP=44,img=W.querySelector("img");
+  const LEAD=30,GAP=44;
   let ran=false;try{ran=sessionStorage.getItem("tk-ran")==="1"}catch(e){}
   const now0=performance.now();let An=tkAnim&&tkAnim.toK===reach&&now0<tkAnim.t0+tkAnim.dur?tkAnim:null;
   if(!An){const fk=reach>last?last:(!ran?Math.max(0,reach-1):reach);if(fk!==reach)An=tkAnim={fromK:fk,toK:reach,t0:now0,dur:0}}
@@ -3876,8 +3877,8 @@ function tkRun(P,last,reach){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches||to-from<1){put(to);return}
   try{sessionStorage.setItem("tk-ran","1")}catch(e){}
   const dur=An.dur,t0=An.t0;W.classList.add("run");Pt.classList.add("run");
-  (function step(t){if(id!==tkRunId)return;const k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;put(from+(to-from)*e);img.src=Math.floor(t/140)%2?"tai-run.webp":"tai-icon.webp";
-    if(k<1)requestAnimationFrame(step);else{tkAnim=null;W.classList.remove("run");Pt.classList.remove("run");img.src="tai-icon.webp";put(to)}})(performance.now());
+  (function step(t){if(id!==tkRunId)return;const k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;put(from+(to-from)*e);W.classList.toggle("f2",Math.floor(t/140)%2===1);
+    if(k<1)requestAnimationFrame(step);else{tkAnim=null;W.classList.remove("run","f2");Pt.classList.remove("run");put(to)}})(performance.now());
 }
 
 $("tkMap").addEventListener("click",e=>{const b=e.target.closest(".tk-st");if(b)lsOpenLesson(Number(b.dataset.n))});
@@ -4048,7 +4049,19 @@ function cbBust(key,o){
     :`<path d="M46.5 62q3.5 2.6 7 0" fill="none" stroke="#8a3e45" stroke-width="1.6" stroke-linecap="round"/>`;
   const lines=L.old?`<path d="M26 56q2 2 4 2M74 56q-2 2-4 2" stroke="rgba(120,70,60,.35)" stroke-width="1" fill="none"/>`:"";
   const bg=o.bg===false?"":`<rect width="100" height="100" fill="${L.bg}"/>`;
+  const inner=`${bg}${back}${o.head?"":body+sh}${neck}${ears}${face}<path d="M23 38c6-6 48-6 54 0v6c-10-5-44-5-54 0z" fill="${shade}"/>${brows}${eyes}${glass}${blush}${lines}${mouth}${front}${hl}${ahoge}${cap}`;
+  if(o.raw)return inner;
   return `<svg class="cb" viewBox="${o.vb||"0 0 100 100"}" aria-hidden="true">${bg}${back}${body}${sh}${neck}${ears}${face}<path d="M23 38c6-6 48-6 54 0v6c-10-5-44-5-54 0z" fill="${shade}"/>${brows}${eyes}${glass}${blush}${lines}${mouth}${front}${hl}${ahoge}${cap}</svg>`;
+}
+/* ---------- Tài cả người (đứng / chạy) cho bản đồ bài học ---------- */
+function cbWalker(run){
+  const L=CB_LOOK.tai,ol=CB_OL,pant="#d3cdc6",shoe="#f6f4f0",sw=`stroke="${ol}" stroke-width="2" stroke-linejoin="round"`;
+  const leg=(x,r)=>`<g transform="rotate(${r} ${x+4.5} 106)"><path d="M${x} 104h9v20h-9z" fill="${pant}" ${sw}/><path d="M${x-2} 128c0-4 3-5 7-5s7 1 7 5z" fill="${shoe}" ${sw}/></g>`;
+  const arm=(x,dir,r)=>`<g transform="rotate(${r} ${x} 84)"><path d="M${x-4} 83c-1 7 ${dir*-1} 14 ${dir*-1} 19h9c0-6 -1-13 -2-19z" fill="${L.top}" ${sw}/><circle cx="${x+dir*-1+.5}" cy="105" r="4" fill="${L.skin}" stroke="${ol}" stroke-width="1.8"/></g>`;
+  const a=run?32:6,lg=run?30:0;
+  const torso=`<path d="M37 80Q50 76 63 80L68 110Q50 114 32 110Z" fill="${L.top}" ${sw}/><path d="M45 80h10l-2 20h-6z" fill="${L.inner}"/><path d="M44 80l-6 9 5 2 3 8M56 80l6 9-5 2-3 8" fill="${L.top}" stroke="${ol}" stroke-width="1.5" stroke-linejoin="round"/><circle cx="41" cy="104" r="1.2" fill="${ol}"/><circle cx="59" cy="104" r="1.2" fill="${ol}"/><path d="M33 108Q50 112 67 108" stroke="rgba(0,0,0,.1)" stroke-width="3" fill="none"/>`;
+  const shadow=`<ellipse cx="50" cy="133" rx="${run?16:19}" ry="3.2" fill="rgba(80,50,20,.18)"/>`;
+  return `<svg class="cb-walk" viewBox="0 -2 100 138" aria-hidden="true">${shadow}${arm(62,-1,run?a:-a)}${leg(41,run?lg:2)}${leg(50,run?-lg:-2)}${cbBust("tai",{bg:false,head:true,raw:true,expr:run?"joy":""})}${torso}${arm(38,1,run?-a:a)}</svg>`;
 }
 /* ---------- hội thoại: hình nhỏ cho từng người nói ---------- */
 function dlAva(who,j){return cbBust(cbWho(who),{expr:cbExpr(j)})}
