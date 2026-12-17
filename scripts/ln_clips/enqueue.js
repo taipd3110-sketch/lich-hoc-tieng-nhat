@@ -1,10 +1,19 @@
 // Xếp hàng tạo khung hình clip luyện nghe vào ComfyUI (chạy trong trang ComfyUI, vd. http://127.0.0.1:8000).
 // Mỗi câu = 1 job: khung 1 vẽ từ chữ (Z-Image Turbo), khung 2–3 vẽ lại từ khung 1 để giữ nhân vật.
 // Cách dùng: dán vào Console của trang ComfyUI rồi gọi lnEnqueue({from:1,to:25}).
+// Đổi phong cách: lnEnqueue({from:1,to:1,style:"concept"}) -> ảnh lưu riêng ở output/ln-concept/bXX (không đè bản anime).
+//   Thử 1 clip: lnEnqueue({only:["1/c1-1"],style:"concept"}). style cũng nhận một chuỗi mô tả tuỳ ý.
+const LN_STYLES = {
+  concept: "Cinematic concept art, digital painting, painterly brush strokes, rich atmospheric lighting, soft volumetric light, " +
+    "muted cinematic color palette, matte painting background, film still composition, wide shot, full body, " +
+    "characters facing each other in side view, no text, no letters, no numbers. ",
+};
 async function lnEnqueue(opt = {}) {
   const src = opt.src || "https://raw.githubusercontent.com/taipd3110-sketch/lich-hoc-tieng-nhat/main/scripts/ln_clips/jobs.json";
   const J = await (await fetch(src, { cache: "no-store" })).json();
   const pad = n => String(n).padStart(2, "0");
+  const style = opt.style ? (LN_STYLES[opt.style] || opt.style.trim() + " ") : J.style;
+  const dir = opt.style ? "ln-" + (LN_STYLES[opt.style] ? opt.style : "custom") : "ln";
   const build = (j) => {
     const W = {
       "1": { class_type: "UNETLoader", inputs: { unet_name: "z_image_turbo_bf16.safetensors", weight_dtype: "default" } },
@@ -16,12 +25,12 @@ async function lnEnqueue(opt = {}) {
     };
     j.kf.forEach((k, i) => {
       const n = i + 1;
-      W["2" + n] = { class_type: "CLIPTextEncode", inputs: { clip: ["2", 0], text: J.style + j.base + " " + k.a } };
+      W["2" + n] = { class_type: "CLIPTextEncode", inputs: { clip: ["2", 0], text: style + j.base + " " + k.a } };
       W["3" + n] = { class_type: "KSampler", inputs: { model: ["4", 0], positive: ["2" + n, 0], negative: ["5", 0],
         latent_image: n === 1 ? ["6", 0] : ["60", 0], seed: j.seed, steps: J.steps, cfg: 1, sampler_name: "res_multistep",
         scheduler: "simple", denoise: n === 1 ? 1 : J.denoise } };
       W["4" + n] = { class_type: "VAEDecode", inputs: { samples: ["3" + n, 0], vae: ["3", 0] } };
-      W["5" + n] = { class_type: "SaveImage", inputs: { images: ["4" + n, 0], filename_prefix: `ln/b${pad(j.L)}/${j.id}-k${n}` } };
+      W["5" + n] = { class_type: "SaveImage", inputs: { images: ["4" + n, 0], filename_prefix: `${dir}/b${pad(j.L)}/${j.id}-k${n}` } };
     });
     if (j.kf.length > 1) W["60"] = { class_type: "VAEEncode", inputs: { pixels: ["41", 0], vae: ["3", 0] } };
     return W;
