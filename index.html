@@ -3995,9 +3995,9 @@ function cbBust(key,o){
   else if(L.style==="bob")back=`<path d="M16 50C14 24 31 10 50 10s36 14 34 40c0 12-2 22-6 28H22c-4-6-6-16-6-28z" fill="${L.hair}" stroke="${ol}" stroke-width="2"/>`;
   else if(L.style==="bun")back=`<circle cx="50" cy="9" r="9" fill="${L.hair}" stroke="${ol}" stroke-width="2"/><path d="M45 6q5-3 9 0" stroke="${L.hl}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
   /* thân và áo */
-  const B=`M14 101C16 86 29 79 50 79s34 7 36 22Z`;
+  const B=`M17 101C17 88 27 80 40 79h20c13 1 23 9 23 22Z`;
   let body=`<path d="${B}" fill="${L.top}" stroke="${ol}" stroke-width="2"/>`;
-  const sh=`<path d="M14 101C16 92 22 86 30 83l2 18z" fill="rgba(0,0,0,.08)"/>`;
+  const sh=`<path d="M17 101C17 92 21 86 28 83l3 18z" fill="rgba(0,0,0,.08)"/><path d="M44 80q6 4 12 0" stroke="rgba(0,0,0,.12)" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
   switch(L.outfit){
     case"coat":body+=`<path d="M42 79h16l-3 22H45z" fill="${L.inner}"/><path d="M42 79l-8 11 7 2 4 9M58 79l8 11-7 2-4 9" fill="${L.top}" stroke="${ol}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="37" cy="96" r="1.3" fill="${ol}"/><circle cx="63" cy="96" r="1.3" fill="${ol}"/>`;break;
     case"sailor":body+=`<path d="M37 80l13 15 13-15" fill="${L.inner}" stroke="${ol}" stroke-width="1.6" stroke-linejoin="round"/><path d="M41 81l9 10 9-10" fill="${L.top}"/><path d="M46 93l4 6 4-6z" fill="#d9374f" stroke="${ol}" stroke-width="1.2" stroke-linejoin="round"/>`;break;
@@ -4010,10 +4010,11 @@ function cbBust(key,o){
     case"tee":body+=`<path d="M41 80q9 6 18 0" fill="none" stroke="${ol}" stroke-width="1.6"/><path d="M47 92l3-3 3 3-3 3z" fill="${L.inner}"/>`;break;
     case"uniform":body+=`<path d="M43 79l7 7 7-7z" fill="${L.inner}" stroke="${ol}" stroke-width="1.4" stroke-linejoin="round"/><path d="M50 86v15" stroke="${ol}" stroke-width="1.4"/><rect x="58" y="88" width="8" height="5" rx="1" fill="#f0c75e" stroke="${ol}" stroke-width="1"/>`;break;
   }
-  const neck=`<path d="M43 68h14v13c-4 3-10 3-14 0z" fill="${L.skin}" stroke="${ol}" stroke-width="1.8"/><path d="M43 70h14v4c-4 2-10 2-14 0z" fill="${shade}"/>`;
+  /* cổ ngắn, thon kiểu chibi: đầu hạ xuống DROP để cằm sát cổ áo */
+  const DROP=4,neck=`<path d="M44 71h12v10c-3.5 2.5-8.5 2.5-12 0z" fill="${L.skin}" stroke="${ol}" stroke-width="1.8"/><path d="M44 73h12v3.5c-3.5 2-8.5 2-12 0z" fill="${shade}"/>`;
   /* mặt */
   const ears=`<ellipse cx="20" cy="51" rx="4.5" ry="5.5" fill="${L.skin}" stroke="${ol}" stroke-width="1.8"/><ellipse cx="80" cy="51" rx="4.5" ry="5.5" fill="${L.skin}" stroke="${ol}" stroke-width="1.8"/>`;
-  const face=`<path d="M21 44C21 26 34 15 50 15s29 11 29 29c0 15-11 27-29 27S21 59 21 44z" fill="${L.skin}" stroke="${ol}" stroke-width="2.2"/>`;
+  const face=`<path d="M21 44C21 26 34 15 50 15s29 11 29 29c0 10-4 17-10 21-5 4-12 6-19 6s-14-2-19-6c-6-4-10-11-10-21z" fill="${L.skin}" stroke="${ol}" stroke-width="2.2"/>`;
   /* tóc phía trước: các lọn nhọn tách rời */
   const LK={
     tai:[[80,53],[77,39],[72,50],[67,32],[61,46],[55,29],[48,45],[42,31],[35,47],[30,35],[24,50],[22,43]],
@@ -4049,17 +4050,19 @@ function cbBust(key,o){
     :`<path d="M46.5 62q3.5 2.6 7 0" fill="none" stroke="#8a3e45" stroke-width="1.6" stroke-linecap="round"/>`;
   const lines=L.old?`<path d="M26 56q2 2 4 2M74 56q-2 2-4 2" stroke="rgba(120,70,60,.35)" stroke-width="1" fill="none"/>`:"";
   const bg=o.bg===false?"":`<rect width="100" height="100" fill="${L.bg}"/>`;
-  const inner=`${bg}${back}${o.head?"":body+sh}${neck}${ears}${face}<path d="M23 38c6-6 48-6 54 0v6c-10-5-44-5-54 0z" fill="${shade}"/>${brows}${eyes}${glass}${blush}${lines}${mouth}${front}${hl}${ahoge}${cap}`;
+  const head=`<g transform="translate(0 ${DROP})">${ears}${face}<path d="M23 38c6-6 48-6 54 0v6c-10-5-44-5-54 0z" fill="${shade}"/>${brows}${eyes}${glass}${blush}${lines}${mouth}${front}${hl}${ahoge}${cap}</g>`;
+  const backG=back?`<g transform="translate(0 ${DROP})">${back}</g>`:"";
+  const inner=`${bg}${backG}${o.head?"":body+sh}${neck}${head}`;
   if(o.raw)return inner;
-  return `<svg class="cb" viewBox="${o.vb||"0 0 100 100"}" aria-hidden="true">${bg}${back}${body}${sh}${neck}${ears}${face}<path d="M23 38c6-6 48-6 54 0v6c-10-5-44-5-54 0z" fill="${shade}"/>${brows}${eyes}${glass}${blush}${lines}${mouth}${front}${hl}${ahoge}${cap}</svg>`;
+  return `<svg class="cb" viewBox="${o.vb||"0 0 100 100"}" aria-hidden="true">${bg}${backG}${body}${sh}${neck}${head}</svg>`;
 }
 /* ---------- Tài cả người (đứng / chạy) cho bản đồ bài học ---------- */
 function cbWalker(run){
   const L=CB_LOOK.tai,ol=CB_OL,pant="#d3cdc6",shoe="#f6f4f0",sw=`stroke="${ol}" stroke-width="2" stroke-linejoin="round"`;
-  const leg=(x,r)=>`<g transform="rotate(${r} ${x+4.5} 106)"><path d="M${x} 104h9v20h-9z" fill="${pant}" ${sw}/><path d="M${x-2} 128c0-4 3-5 7-5s7 1 7 5z" fill="${shoe}" ${sw}/></g>`;
-  const arm=(x,dir,r)=>`<g transform="rotate(${r} ${x} 84)"><path d="M${x-4} 83c-1 7 ${dir*-1} 14 ${dir*-1} 19h9c0-6 -1-13 -2-19z" fill="${L.top}" ${sw}/><circle cx="${x+dir*-1+.5}" cy="105" r="4" fill="${L.skin}" stroke="${ol}" stroke-width="1.8"/></g>`;
+  const leg=(x,r)=>`<g transform="rotate(${r} ${x+4.5} 106)"><path d="M${x} 104h9.5l-.5 21h-8.5z" fill="${pant}" ${sw}/><path d="M${x-2.5} 129.5c0-4.5 3.5-5.5 7.5-5.5s7.5 1 7.5 5.5z" fill="${shoe}" ${sw}/></g>`;
+  const arm=(x,dir,r)=>`<g transform="rotate(${r} ${x} 84)"><circle cx="${x+dir*-1+.5}" cy="105.5" r="4.2" fill="${L.skin}" stroke="${ol}" stroke-width="1.8"/><path d="M${x-4.5} 84c-1 7 ${dir*-1} 13 ${dir*-1} 18h10c0-5-1-12-2-18q-4-3-8 0z" fill="${L.top}" ${sw}/><path d="M${x-4.5+dir*-1} 99.5h9.5" stroke="${ol}" stroke-width="1.3" opacity=".5"/></g>`;
   const a=run?32:6,lg=run?30:0;
-  const torso=`<path d="M37 80Q50 76 63 80L68 110Q50 114 32 110Z" fill="${L.top}" ${sw}/><path d="M45 80h10l-2 20h-6z" fill="${L.inner}"/><path d="M44 80l-6 9 5 2 3 8M56 80l6 9-5 2-3 8" fill="${L.top}" stroke="${ol}" stroke-width="1.5" stroke-linejoin="round"/><circle cx="41" cy="104" r="1.2" fill="${ol}"/><circle cx="59" cy="104" r="1.2" fill="${ol}"/><path d="M33 108Q50 112 67 108" stroke="rgba(0,0,0,.1)" stroke-width="3" fill="none"/>`;
+  const torso=`<path d="M38 79.5Q50 77 62 79.5Q67 81 67.5 87L68 109Q50 113 32 109L32.5 87Q33 81 38 79.5Z" fill="${L.top}" ${sw}/><path d="M45 80h10l-2 20h-6z" fill="${L.inner}"/><path d="M44 80l-6 9 5 2 3 8M56 80l6 9-5 2-3 8" fill="${L.top}" stroke="${ol}" stroke-width="1.5" stroke-linejoin="round"/><circle cx="41" cy="104" r="1.2" fill="${ol}"/><circle cx="59" cy="104" r="1.2" fill="${ol}"/><path d="M33 108Q50 112 67 108" stroke="rgba(0,0,0,.1)" stroke-width="3" fill="none"/>`;
   const shadow=`<ellipse cx="50" cy="133" rx="${run?16:19}" ry="3.2" fill="rgba(80,50,20,.18)"/>`;
   return `<svg class="cb-walk" viewBox="0 -2 100 138" aria-hidden="true">${shadow}${arm(62,-1,run?a:-a)}${leg(41,run?lg:2)}${leg(50,run?-lg:-2)}${cbBust("tai",{bg:false,head:true,raw:true,expr:run?"joy":""})}${torso}${arm(38,1,run?-a:a)}</svg>`;
 }
