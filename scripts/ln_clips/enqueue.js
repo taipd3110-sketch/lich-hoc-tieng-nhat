@@ -1,9 +1,13 @@
 // Xếp hàng tạo khung hình clip luyện nghe vào ComfyUI (chạy trong trang ComfyUI, vd. http://127.0.0.1:8000).
 // Mỗi câu = 1 job: khung 1 vẽ từ chữ (Z-Image Turbo), khung 2–3 vẽ lại từ khung 1 để giữ nhân vật.
 // Cách dùng: dán vào Console của trang ComfyUI rồi gọi lnEnqueue({from:1,to:25}).
-// Đổi phong cách: lnEnqueue({from:1,to:1,style:"concept"}) -> ảnh lưu riêng ở output/ln-concept/bXX (không đè bản anime).
-//   Thử 1 clip: lnEnqueue({only:["1/c1-1"],style:"concept"}). style cũng nhận một chuỗi mô tả tuỳ ý.
+// Đổi phong cách: lnEnqueue({from:1,to:1,style:"chibi"}) (hoặc "concept") -> ảnh lưu riêng ở output/ln-chibi/bXX (không đè bản anime).
+//   Thử 1 clip: lnEnqueue({only:["1/c1-1"],style:"chibi"}). style cũng nhận một chuỗi mô tả tuỳ ý.
 const LN_STYLES = {
+  // chibi: cùng kiểu hình người chibi mềm trong app (đầu to, mắt to sáng, viền nâu đậm, màu pastel phẳng)
+  chibi: "Cute chibi vector illustration, flat colors, thick dark brown outlines, characters with big round heads about one third of body height, " +
+    "large shiny eyes, pink blush cheeks, short stubby bodies, soft pastel color palette, kawaii mobile game art style, " +
+    "wide shot, full body, characters facing each other in side view, no text, no letters, no numbers. ",
   concept: "Cinematic concept art, digital painting, painterly brush strokes, rich atmospheric lighting, soft volumetric light, " +
     "muted cinematic color palette, matte painting background, film still composition, wide shot, full body, " +
     "characters facing each other in side view, no text, no letters, no numbers. ",
