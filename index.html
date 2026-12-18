@@ -4294,7 +4294,7 @@ function lnScene(n,s){const I=(LN_ILL[n]||{})[s.id];if(!I)return "";const K=I.sc
 const LN_ANIM={1:{c1:{bg:"office"}}};
 const lnClipBase=(n,id)=>`media/ln/b${String(n).padStart(2,"0")}/${id}`;
 async function lnClipsLoad(){if(LN.clips)return LN.clips;try{const r=await fetch("media/ln/clips.json?v="+Math.floor(Date.now()/36e5));LN.clips=r.ok?await r.json():{}}catch(e){LN.clips={}}return LN.clips}
-function lnVidSet(st,n,it){const C=(LN.clips||{})[n]||{},v=st.querySelector(".ln-vid"),b=lnClipBase(n,it.id),q="?v="+(C[it.id]||1);v.poster=b+".jpg"+q;v.src=b+".mp4"+q;st.classList.remove("miss");st.dataset.item=it.id;st.dataset.t=it.t||"";st.querySelector(".ln-vtag").textContent=it.is_example?"例 Ví dụ":"Câu "+String(it.label).replace(/[)）.]$/,"");const pb=st.querySelector(".ln-vplay");pb.dataset.t=it.t||"";pb.dataset.tk=it.track||pb.dataset.tk;const[x,y]=String(it.t).split(",").map(Number);lnSeekShow(st,0,y-x)}
+function lnVidSet(st,n,it){const C=(LN.clips||{})[n]||{},v=st.querySelector(".ln-vid"),b=lnClipBase(n,it.id),q="?v="+(C[it.id]||1);v.poster=b+".webp"+q;v.src=b+".mp4"+q;st.classList.remove("miss");st.dataset.item=it.id;st.dataset.t=it.t||"";st.querySelector(".ln-vtag").textContent=it.is_example?"例 Ví dụ":"Câu "+String(it.label).replace(/[)）.]$/,"");const pb=st.querySelector(".ln-vplay");pb.dataset.t=it.t||"";pb.dataset.tk=it.track||pb.dataset.tk;const[x,y]=String(it.t).split(",").map(Number);lnSeekShow(st,0,y-x)}
 LN.sub=(()=>{try{return +localStorage.getItem("jp-ln-sub")||0}catch(e){return 0}})();
 const LN_SUBL=["Phụ đề: Tắt","Phụ đề: 日本語","Phụ đề: 日本語 + Việt"];
 const LN_PAL=[["#ffe0c7","#2b2321","#3d6fd6","m"],["#f6d2b3","#5a3a2a","#e85d8c","f"],["#ffe3cc","#1f1b24","#2f9e64","m"],["#f3cfae","#3b2a26","#f5a043","f"],["#ffdcc0","#6b4433","#7a5ad6","m"],["#f8d5b8","#2a2220","#e5484d","f"]];
@@ -4312,7 +4312,7 @@ function lnPerson(id,x,flip){return `<g id="${id}" class="lnc" transform="transl
    <ellipse class="lnc-mouth" cx="0" cy="83" rx="5" ry="1.6" fill="#a0303f"/></g></g></g>`}
 function lnStageHTML(n,s){
   {const C=(LN.clips||{})[n]||{},cl=s.items.filter(i=>C[i.id]),it=cl.find(i=>i.is_example)||cl[0];if(it){const b=lnClipBase(n,it.id),q="?v="+C[it.id];return `<div class="ln-stage ln-vstage" data-n="${+n}" data-sec="${esc(s.id)}" data-item="${esc(it.id)}" data-t="${esc(it.t||"")}">
-   <div class="ln-vbox"><video class="ln-vid" muted playsinline preload="metadata" poster="${esc(b+".jpg"+q)}" src="${esc(b+".mp4"+q)}" aria-label="Clip hoạt hình minh hoạ câu đang nghe"></video>
+   <div class="ln-vbox"><video class="ln-vid" muted playsinline preload="metadata" poster="${esc(b+".webp"+q)}" src="${esc(b+".mp4"+q)}" aria-label="Clip hoạt hình minh hoạ câu đang nghe"></video>
    <div class="ln-vsub" hidden aria-live="polite"><span class="ln-vsp"></span><b lang="ja"></b><small></small></div><span class="ln-vtag">${it.is_example?"例 Ví dụ":"Câu "+esc(String(it.label).replace(/[)）.]$/,""))}</span></div>
    <div class="ln-vseekrow"><button class="ln-vback" type="button" title="Lùi 3 giây" aria-label="Lùi 3 giây">↺3s</button><input class="ln-vseek" type="range" min="0" max="1000" value="0" step="1" aria-label="Tua clip"><span class="ln-vtime">${(()=>{const[x,y]=String(it.t).split(",").map(Number);return "0:00 / "+lnFmt(y-x)})()}</span></div>
    <div class="ln-vbar"><button class="lnp ln-vplay" type="button" data-tk="${esc(it.track||s.track)}" data-t="${esc(it.t||"")}">${lnPlayIc()} Xem clip</button>

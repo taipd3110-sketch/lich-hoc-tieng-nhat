@@ -1,9 +1,12 @@
 """Ghép khung hình ComfyUI thành clip cho từng câu luyện nghe.
 python3 assemble.py <jobs.json> <thư_mục_ảnh ln/> <thư_mục_ra media/ln> <bài...>
-Ảnh: <ln>/bXX/<id>-k<n>_<số>_.png (lấy bản mới nhất). Ra: media/ln/bXX/<id>.mp4 + .jpg, cập nhật media/ln/clips.json"""
+Ảnh: <ln>/bXX/<id>-k<n>_<số>_.png (lấy bản mới nhất). Ra: media/ln/bXX/<id>.mp4 + .webp (ảnh bìa), cập nhật media/ln/clips.json
+Nén: H.264 (chạy trên mọi máy), CRF 30, preset veryslow, tune animation: nhẹ hơn khoảng 1/3 so với CRF 28 mà nhìn không khác."""
 import json, sys, os, re, glob, subprocess, tempfile, shutil
 from PIL import Image
 FPS, OW, OH, XF = 20, 768, 432, .2
+X264 = ["-c:v", "libx264", "-preset", "veryslow", "-tune", "animation", "-crf", "30", "-pix_fmt", "yuv420p",
+        "-x264-params", "aq-mode=3:bframes=8:keyint=300:min-keyint=20", "-movflags", "+faststart"]
 def ease(u): return u * u * (3 - 2 * u)
 def focus(a):
     if "on the left" in a: return .34
@@ -42,9 +45,9 @@ def main():
         if len(imgs) != len(j["kf"]): continue
         os.makedirs(f"{out}/{d}", exist_ok=True); tmp = tempfile.mkdtemp()
         D = frames_for(j, imgs, tmp)
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-i", f"{tmp}/f%04d.png", "-c:v", "libx264", "-preset", "slow",
-                        "-crf", "28", "-pix_fmt", "yuv420p", "-movflags", "+faststart", f"{out}/{d}/{j['id']}.mp4"], check=True)
-        Image.open(imgs[0]).convert("RGB").resize((640, 360), Image.LANCZOS).save(f"{out}/{d}/{j['id']}.jpg", quality=72)
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-i", f"{tmp}/f%04d.png", *X264, "-map_metadata", "-1",
+                        f"{out}/{d}/{j['id']}.mp4"], check=True)
+        Image.open(imgs[0]).convert("RGB").resize((640, 360), Image.LANCZOS).save(f"{out}/{d}/{j['id']}.webp", quality=75, method=6)
         shutil.rmtree(tmp)
         man.setdefault(str(j["L"]), {})[j["id"]] = man.get(str(j["L"]), {}).get(j["id"], 0) + 1; done += 1
     json.dump(man, open(man_p, "w"), separators=(",", ":"), sort_keys=True)
