@@ -1,6 +1,7 @@
-// Kiểm tra trước khi đăng: trang có đủ phần chính và JavaScript không lỗi cú pháp.
+// Kiểm tra trước khi đăng: trang có đủ phần chính, JavaScript không lỗi cú pháp, dữ liệu bài sạch, và gom trang được.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { bundleJs, JS_PARTS, build } from "./build.mjs";
 
 const html = readFileSync("index.html", "utf8");
 let failed = false;
@@ -11,21 +12,37 @@ for (const id of ["days", "payForm", "quiz", "sync", "btnExport", "btnImport"]) 
   html.includes(`id="${id}"`) ? ok(`có phần #${id}`) : fail(`thiếu phần #${id}`);
 }
 
-const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-if (!scripts.length) fail("không tìm thấy JavaScript của trang");
-scripts.forEach((code, i) => {
-  const f = `/tmp/page-script-${i}.mjs`;
-  writeFileSync(f, code);
-  try { execFileSync("node", ["--check", f], { stdio: "pipe" }); ok(`JavaScript #${i + 1} đúng cú pháp`); }
-  catch (e) { fail(`JavaScript #${i + 1} lỗi cú pháp:\n${e.stderr}`); }
-});
+for (const ref of ['href="app.css?v=__CSS_V__"', 'src="app.js?v=__APP_V__"']) {
+  html.includes(ref) ? ok(`index.html có ${ref}`) : fail(`index.html thiếu ${ref} (build.mjs cần chỗ này để gắn phiên bản)`);
+}
+if (!existsSync("app.css")) fail("thiếu app.css");
 
-// Dữ liệu bài học (LS_HB): bắt các lỗi hay gặp khi sinh bài mới
-const hbLine = html.split("\n").find((l) => l.startsWith("const LS_HB="));
-if (!hbLine) fail("không tìm thấy dữ liệu bài học LS_HB");
+// Từng phần JavaScript phải đúng cú pháp, và cả file app.js nối từ chúng
+const checkJs = (name, code) => {
+  const f = `/tmp/check-${name.replace(/[^\w.-]/g, "_")}.js`;
+  writeFileSync(f, code);
+  try { execFileSync("node", ["--check", f], { stdio: "pipe" }); ok(`${name} đúng cú pháp`); }
+  catch (e) { fail(`${name} lỗi cú pháp:\n${e.stderr}`); }
+};
+[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach((m, i) => checkJs(`index.html script #${i + 1}`, m[1]));
+for (const f of JS_PARTS()) checkJs(f, readFileSync(f, "utf8"));
+const app = bundleJs();
+checkJs("app.js (gộp)", app);
+// cùng một tên khai báo hai lần ở hai file sẽ làm cả trang dừng
+const seen = new Map();
+for (const f of JS_PARTS()) for (const m of readFileSync(f, "utf8").matchAll(/^(?:const|let|function|class)\s+([A-Za-z_$][\w$]*)/gm)) {
+  if (seen.has(m[1])) fail(`${m[1]} khai báo hai lần: ${seen.get(m[1])} và ${f}`); else seen.set(m[1], f);
+}
+app.includes('GAME_V="__GAME_V__"') ? ok("có chỗ gắn phiên bản game.js") : fail('thiếu GAME_V="__GAME_V__" trong js/');
+for (const t of ["__CACHE_V__", "__APP_V__", "__CSS_V__"]) readFileSync("sw.js", "utf8").includes(t) ? ok(`sw.js có ${t}`) : fail(`sw.js thiếu ${t}`);
+
+// Dữ liệu bài học (LS_HB trong data/lessons.js): bắt các lỗi hay gặp khi sinh bài mới
+const lessonsSrc = readFileSync("data/lessons.js", "utf8");
+const hbStart = lessonsSrc.indexOf("\nconst LS_HB={") + 1, hbEnd = lessonsSrc.lastIndexOf("};");
+if (hbStart < 1 || hbEnd < hbStart) fail("không tìm thấy dữ liệu bài học LS_HB trong data/lessons.js");
 else {
   let hb = null;
-  try { hb = JSON.parse(hbLine.slice("const LS_HB=".length).replace(/;\s*$/, "")); ok(`đọc được dữ liệu ${Object.keys(hb).length} bài`); }
+  try { hb = JSON.parse(lessonsSrc.slice(hbStart + "const LS_HB=".length, hbEnd + 1)); ok(`đọc được dữ liệu ${Object.keys(hb).length} bài`); }
   catch (e) { fail("LS_HB không phải JSON hợp lệ: " + e.message); }
   if (hb) {
     const issues = [];
@@ -68,6 +85,11 @@ if (existsSync("firebase-config.txt")) {
   /apiKey\s*:/.test(t) && /projectId\s*:/.test(t) ? ok("có cấu hình Firebase") : fail("firebase-config.txt thiếu apiKey hoặc projectId");
 } else {
   console.warn("! chưa có firebase-config.txt, trang sẽ chỉ lưu dữ liệu trên trình duyệt");
+}
+
+if (!failed) {
+  try { const v = build("/tmp/check-site"); ok(`gom thử trang được (app.js ${v.appV})`); }
+  catch (e) { fail("gom trang lỗi: " + e.message); }
 }
 
 if (failed) { console.error("\nKiểm tra thất bại, trang KHÔNG được đăng."); process.exit(1); }
