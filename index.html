@@ -2435,7 +2435,7 @@ const norm=d=>({days:{...(d.days||{})},payments:[...(d.payments||[])],notes:{...
 function loadLocal(){try{const s=JSON.parse(localStorage.getItem("jp-lich")||"null");if(s&&s.days)state=norm(s)}catch(e){}}
 function saveLocal(){if(!canEdit)return;try{localStorage.setItem("jp-lich",JSON.stringify(state))}catch(e){}}
 const OWNER_EMAIL="taipd3110@gmail.com", PUBLIC_DOC="lich/tai", PRIVATE_DOC="rieng/tai";
-let privRef=null, privLoaded=false, privSig="";
+let privRef=null;
 const hasData=d=>Object.keys(d.days||{}).length||(d.payments||[]).length||Object.keys(d.notes||{}).length;
 function persist(){
   if(!canEdit)return;
@@ -2446,7 +2446,6 @@ function persist(){
   saving=saving.then(()=>ref.set(snap)).then(()=>{$("sync").textContent="Đã lưu lên đám mây ✓"}).catch(()=>{$("sync").textContent="Chưa lưu được lên đám mây, dữ liệu vẫn giữ trên máy này."});
 }
 loadLocal();
-let unsub=null;
 function showAcct(){
   const on=!!fbUser, owner=on&&fbUser.email===OWNER_EMAIL;
   canEdit=owner||!FIREBASE_CONFIG;applyRO();
@@ -2700,16 +2699,14 @@ const Z=[
   back:`<path d="M33 30 L30 10 L49 21Z" fill="#f591ad" class="ol"/><path d="M87 30 L90 10 L71 21Z" fill="#f591ad" class="ol"/>`,
   front:`<ellipse cx="60" cy="64" rx="11" ry="7.5" fill="#f591ad"/><ellipse cx="56" cy="64" rx="1.7" ry="2.7" fill="#b4566f"/><ellipse cx="64" cy="64" rx="1.7" ry="2.7" fill="#b4566f"/>`}
 ];
-const LVN=["Đang ngủ","Thức dậy","Vui vẻ","Siêu cấp"], TH=[1,4,8];
-const lvOf=n=>n>=8?3:n>=4?2:n>=1?1:0;
+const TH=[1,4,8];
 /* ---------- con giáp lớn lên theo số ngày làm bài ôn trong tháng ---------- */
 const GROW=[{t:"Sơ sinh",k:"赤ちゃん",need:0},{t:"Bé con",k:"子供",need:1},{t:"Học trò",k:"生徒",need:4},{t:"Chăm chỉ",k:"努力家",need:10},{t:"Võ sĩ",k:"侍",need:17},{t:"Bậc thầy",k:"達人",need:24}];
 const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const RD=()=>((state.quiz||{}).rdays)||{};
 const rdaysIn=(y,m)=>{const p=`${y}-${String(m+1).padStart(2,"0")}-`;return Object.keys(RD()).filter(k=>k.startsWith(p)).length};
 const gStageOf=c=>GROW.reduce((s,g,i)=>c>=g.need?i:s,0);
-let gYM=null;
-const gYear=i=>gYM&&gYM.m===i?gYM.y:(i<=new Date().getMonth()?new Date().getFullYear():new Date().getFullYear()-1);
+const gYear=i=>i<=new Date().getMonth()?new Date().getFullYear():new Date().getFullYear()-1;
 const gNow=i=>gStageOf(rdaysIn(gYear(i),i));
 const GSC=[.76,.83,.89,.94,.98,1];
 function esCard(lv,t,sub){return `<li class="empty es"><span class="es-pet">${chibi((()=>{try{return themeM??now.getMonth()}catch(e){return new Date().getMonth()}})(),lv)}</span><span class="es-t"><b>${t}</b>${sub?`<small>${sub}</small>`:""}</span></li>`}
@@ -2745,30 +2742,8 @@ function chibi(i,lv,g){
   if(g>=4)s+=`<path d="M48 18 Q38 8 36 0 Q46 6 55 13Z M72 18 Q82 8 84 0 Q74 6 65 13Z" fill="#f2bf3a" stroke="#b8861c" stroke-width="1.3" stroke-linejoin="round"/><path d="M27 40 Q27 13 60 11 Q93 13 93 40Z" fill="#2b3a67" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M33 26 Q60 17 87 26" fill="none" stroke="#5b6fa8" stroke-width="2"/><path d="M21 41 Q60 30 99 41 L96 48 Q60 38 24 48Z" fill="#3d4f86" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="60" cy="22" r="5" fill="#f2bf3a" stroke="#b8861c" stroke-width="1.3"/>`;
   return s+`</g></svg>`;
 }
-const SAY=[
-  n=>`Zzz… ${n} đang ngủ. Học buổi đầu tiên để đánh thức nhé!`,
-  n=>`おはよう! ${n} dậy rồi, cùng học tiếp nào Tài!`,
-  n=>`いいね! Tài học chăm quá, ${n} vui lắm!`,
-  n=>`すごい! ${n} đã lên cấp Siêu cấp, Tài giỏi quá!`];
-const TAP=["がんばって! Cố lên Tài!","よくできました! Giỏi lắm!","一緒に勉強しよう! Cùng học nào!","ありがとう! Cảm ơn Tài nha!","日本語は楽しい! Tiếng Nhật vui ghê!"];
 const CAN=["Giáp","Ất","Bính","Đinh","Mậu","Kỷ","Canh","Tân","Nhâm","Quý"], CANK="甲乙丙丁戊己庚辛壬癸";
 const CHI=["Tý","Sửu","Dần","Mão","Thìn","Tỵ","Ngọ","Mùi","Thân","Dậu","Tuất","Hợi"];
-let lastLv=null;
-function renderMascot(y,m,n){
-  gYM={y,m};const a=Z[m], lv=lvOf(n), M=$("mascot");
-  $("hero").style.setProperty("--mc",a.c);
-  $("mBody").innerHTML=chibi(m,lv);
-  M.classList.toggle("sleep",lv===0);M.classList.toggle("max",lv===3);
-  M.setAttribute("aria-label",`${a.vn}, ${LVN[lv]}. Chạm để nghe lời cổ vũ`);
-  $("zKan").textContent=a.k;$("zName").textContent=a.vn+" "+a.jn;
-  const L=$("zLv");L.className="lv l"+lv;L.textContent=`Lv.${lv} · ${LVN[lv]}`;
-  $("zBar").style.width=Math.min(100,n/8*100)+"%";
-  $("zNext").textContent=lv===3?`${n} buổi trong tháng · Đã đạt cấp tối đa 👑`:`${n} buổi trong tháng · Còn ${TH[lv]-n} buổi nữa để lên Lv.${lv+1}`;
-  setSay(SAY[lv](a.vn));
-  if(lastLv&&lastLv.y===y&&lastLv.m===m&&lv>lastLv.lv){celebrate();setTimeout(()=>toast(`🎉 ${a.vn} lên Lv.${lv} · ${LVN[lv]}!`),900)}
-  lastLv={y,m,lv};
-}
-function setSay(t){const s=$("zSay");s.textContent=t;s.style.animation="none";void s.offsetWidth;s.style.animation=""}
 function celebrate(){
   const M=$("mascot"),H=$("hero");M.classList.remove("jump");void M.offsetWidth;M.classList.add("jump");
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -2780,14 +2755,6 @@ function celebrate(){
     H.appendChild(b);setTimeout(()=>b.remove(),1200)}
 }
 $("mascot").addEventListener("click",()=>nextWish());
-function renderZodiac(y,studied){
-  const cnt=Array(12).fill(0);
-  studied.forEach(k=>{if(k.startsWith(y+"-"))cnt[Number(k.slice(5,7))-1]++});
-  const opened=cnt.filter(n=>n>0).length, ci=((y-4)%10+10)%10, zi=((y-4)%12+12)%12;
-  $("zYear").innerHTML=`Năm <b>${CAN[ci]} ${CHI[zi]}</b> ${CANK[ci]}${Z[zi].k} · Đã mở <b>${opened}/12</b>`;
-  $("zodiac").innerHTML=Z.map((a,i)=>{const n=cnt[i],lv=lvOf(n);
-    return `<button class="zc${n?"":" locked"}${i===view.m?" cur":""}" data-m="${i}" aria-label="Tháng ${i+1}: ${a.vn}, ${n} buổi">${chibi(i,n?lv:1)}<span class="zn">${a.k} ${a.vn.split(" ")[1]}</span><span class="zm">Th.${i+1} · ${n?n+" buổi":"🔒"}</span></button>`}).join("");
-}
 /* ---------- month theme: colors, pattern, falling shapes, mascot ---------- */
 const SHAPES={
   petal:"M10 2 C15 5 15 13 10 18 C5 13 5 5 9 3 L10 6Z",
@@ -2859,21 +2826,6 @@ $("bubble").addEventListener("click",nextWish);
 
 /* ---------- Japanese scenery ---------- */
 (function(){
-  const cloud=(x,y,s,cls)=>`<g class="s-cl ${cls||""}"><g transform="translate(${x} ${y}) scale(${s})"><path class="s-cloud" d="M0 44 a26 26 0 0 1 36 -28 a34 34 0 0 1 62 2 a26 26 0 0 1 44 26 Z"/><path class="s-swirl" d="M40 36 a10 10 0 1 1 14 -2M84 30 a12 12 0 1 1 16 0"/></g></g>`;
-  let wave="M-40 440 V404";for(let i=0;i<22;i++)wave+=" q30 -18 60 0";wave+=" V440Z";
-  const sg=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="19" class="s-wv"/><circle cx="${cx}" cy="${cy}" r="19" class="s-wl"/><circle cx="${cx}" cy="${cy}" r="13" class="s-wl"/><circle cx="${cx}" cy="${cy}" r="7" class="s-wl"/>`;
-  const _unused=`<svg>
-  <defs><pattern id="sg" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" class="s-wv"/>${sg(20,0)}${sg(0,10)}${sg(40,10)}${sg(20,20)}</pattern></defs>
-  <circle class="s-sun" cx="900" cy="130" r="64"/>
-  ${cloud(80,70,1.1)}${cloud(620,40,.9,"b")}${cloud(1010,190,.8)}
-  <path class="s-fuji" d="M500 440 L760 160 Q792 132 824 160 L1090 440Z"/>
-  <path class="s-fujid" d="M792 146 Q808 150 824 160 L1090 440 L900 440Z" opacity=".55"/>
-  <path class="s-snow" d="M708 216 L760 160 Q792 132 824 160 L876 216 Q858 230 842 216 Q826 238 808 218 Q792 240 776 218 Q760 236 744 218 Q726 232 708 216Z"/>
-  <path class="s-hill2" d="M-40 440 Q170 250 470 440Z"/>
-  <g class="s-torii"><path d="M150 286 Q200 276 250 286 L253 276 Q200 262 147 276Z"/><rect x="160" y="295" width="80" height="7" rx="2"/><rect x="170" y="286" width="9" height="74" rx="2"/><rect x="221" y="286" width="9" height="74" rx="2"/><rect x="195" y="288" width="10" height="10"/></g>
-  <path class="s-hill" d="M-40 440 Q260 340 620 410 Q900 350 1240 392 V440Z"/>
-  <path class="s-waves" fill="url(#sg)" d="${wave}"/>
-  </svg>`;
   const flower=(x,y,s,d)=>{let p="";for(let i=0;i<5;i++)p+=`<ellipse cx="0" cy="-7" rx="5" ry="7.5" transform="rotate(${i*72})"/>`;
     return `<g transform="translate(${x} ${y}) scale(${s})"><g class="fl" style="animation-delay:${d}ms"><g class="bl">${p}</g><circle r="3" fill="#ffcf4a"/></g></g>`};
   $("branch").innerHTML=`<svg viewBox="0 0 220 150"><path d="M224 4 C170 18 140 40 104 70 C80 90 50 104 18 112M150 38 C150 60 140 80 126 96M104 70 C112 40 100 24 86 16" fill="none" class="bk" stroke-width="5" stroke-linecap="round"/>
@@ -2904,7 +2856,6 @@ const cloud=(x,y,s,b)=>G(x,y,s*1.35,kasumi(140,22,40,4)+kasumi(210,24,0,28)+kasu
 const wagasa=(x,b,s)=>G(x,b,s,rct(-2,-96,4,96,"#6b4433")+pth("M-66 -92 Q0 -150 66 -92 Q44 -98 22 -92 Q0 -100 -22 -92 Q-44 -98 -66 -92Z","#d63b3b")+pth("M-30 -96 Q0 -138 30 -96 Q15 -100 0 -97 Q-15 -100 -30 -96Z","#fff")+pth("M-14 -98 Q0 -124 14 -98Z","#d63b3b")+[-48,-24,24,48].map(o=>`<path d="M0 -128 L${o} -94" stroke="#a82828" stroke-width="1.4" opacity=".5"/>`).join("")+cir(0,-130,3.5,"#33304a"),"a-sway");
 const ishidoro=(x,b,s)=>G(x,b,s,rct(-16,-8,32,8,"#a39e94")+rct(-6,-40,12,32,"#b8b2a6")+rct(-14,-46,28,6,"#a39e94")+rct(-11,-64,22,18,"#c9c3b6")+rct(-6,-60,12,10,"#ffd36b")+pth("M-20 -64 L0 -78 L20 -64Z","#8f897e")+cir(0,-80,3,"#8f897e"));
 const gull=(x,y,d=0)=>`<g class="a-float" style="animation-delay:${d}s"><path d="M${x-13} ${y} q6.5 -8 13 0 q6.5 -8 13 0" fill="none" stroke="#52607a" stroke-width="2.6" stroke-linecap="round"/></g>`;
-const rainbow=(x,y,r)=>`<g fill="none" stroke-width="11" opacity=".42">${["#ff6b6b","#ffa94d","#ffd43b","#69db7c","#4dabf7","#9775fa"].map((c,i)=>`<path d="M${x-r+i*11} ${y} A${r-i*11} ${r-i*11} 0 0 1 ${x+r-i*11} ${y}" stroke="${c}"/>`).join("")}</g>`;
 function fw(x,y,r,c,d){let g="";for(let i=0;i<16;i++){const a=i/16*6.283,x1=(Math.cos(a)*r*.3).toFixed(1),y1=(Math.sin(a)*r*.3).toFixed(1),x2=(Math.cos(a)*r).toFixed(1),y2=(Math.sin(a)*r).toFixed(1);
   g+=`<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`+cir(x2,y2,3.6,i%2?"#fff":c)}
   return `<g transform="translate(${x} ${y})"><g class="a-fw" style="animation-delay:${d}s">${cir(0,0,r*1.25,rg(c,.35))}${g}${cir(0,0,5,"#fff")}</g></g>`}
@@ -2933,7 +2884,6 @@ const hyd=(x,y,s,c,c2)=>{let g=pth("M-38 4 Q-44 -16 -16 -10Z","#3f9d62")+pth("M3
   return G(x,y,s,g,"a-sway",`animation-delay:${-(x%6)*.4}s`)};
 const susuki=(x,b,s)=>{let g="";[-14,-4,6,16].forEach((o,i)=>{const px=o+15+i*3;g+=`<path d="M${o} 0 Q${o-4} -50 ${px} -88" fill="none" stroke="#a8955f" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="${px}" cy="-96" rx="5" ry="14" fill="#f3e6bf" transform="rotate(${20+i*4} ${px} -96)"/>`});
   return G(x,b,s,g,"a-sway",`animation-delay:${-(x%5)*.5}s`)};
-const palm=(x,b,s)=>G(x,b,s,pth("M-4 0 Q-12 -60 6 -120 L14 -118 Q2 -60 8 0Z","#b07a4a")+["M10 -120 Q-30 -150 -64 -120 Q-30 -136 10 -120Z","M10 -120 Q50 -152 84 -118 Q48 -136 10 -120Z","M10 -120 Q-10 -170 -40 -168 Q-14 -150 10 -120Z","M10 -120 Q40 -172 66 -160 Q36 -150 10 -120Z","M10 -120 Q-40 -110 -56 -84 Q-30 -112 10 -120Z"].map((d,i)=>pth(d,i%2?"#2fae6c":"#46c483")).join("")+cir(4,-117,6,"#8a5a3a")+cir(15,-115,6,"#8a5a3a"),"a-sway");
 
 /* buildings */
 const torii=(x,b,s,c="#e24a3b")=>G(x,b,s,pth("M-56 -88 Q0 -102 56 -88 L53 -78 Q0 -90 -53 -78Z","#33304a")+pth("M-52 -80 Q0 -91 52 -80 L50 -72 Q0 -82 -50 -72Z",c)+rct(-42,-64,84,8,c,'rx="2"')+rct(-32,-74,10,74,c,'rx="2"')+rct(22,-74,10,74,c,'rx="2"')+rct(-32,-74,4,74,"#000",'opacity=".12"')+rct(22,-74,4,74,"#000",'opacity=".12"')+rct(-5,-74,10,10,"#33304a")+rct(-36,-6,18,6,"#33304a")+rct(18,-6,18,6,"#33304a"));
@@ -2954,7 +2904,6 @@ function carp(y,w,c,d){return `<g class="a-flag" style="animation-delay:${d}s">$
 const koi=(x,b)=>`<g transform="translate(${x} ${b})">${rct(-3,-232,6,232,"#8a5a44")}${cir(0,-236,7,"#ffcf4a")}<g transform="translate(3 0)">${carp(-205,92,"#3d6fd6",0)}${carp(-165,78,"#e5484d",.3)}${carp(-128,62,"#ff8fab",.6)}</g></g>`;
 const temple=(x,b,s)=>G(x,b,s,rct(-74,-8,148,8,"#cdc6bc")+rct(-58,-58,116,50,"#8a5a44")+rct(-48,-50,96,38,"#f5e6ca")+cir(0,-31,15,"#7a5a44")+cir(0,-31,12,"#9fe08f")+cir(-4,-34,4,"#ff9fc8")
   +pth("M-90 -56 Q-72 -60 -64 -80 L64 -80 Q72 -60 90 -56Z","#33304a")+pth("M-42 -80 L0 -104 L42 -80Z","#33304a"));
-const parasol=(x,b,s)=>G(x,b,s,rct(-2,-92,4,92,"#8a5a44")+pth("M-62 -86 Q0 -132 62 -86Z","#ff6b6b")+pth("M-20 -86 Q0 -130 20 -86Z","#fff")+pth("M-62 -86 Q-41 -78 -20 -86 Q0 -78 20 -86 Q41 -78 62 -86Z","#e5484d")+rct(-56,-12,40,10,"#6cb8f0",'rx="5"')+rct(14,-12,40,10,"#ffd43b",'rx="5"'));
 function lanterns(x1,x2,y,n){let g=`<path d="M${x1} ${y} Q${(x1+x2)/2} ${y+40} ${x2} ${y}" fill="none" stroke="#33304a" stroke-width="2"/>`;
   for(let i=1;i<n;i++){const t=i/n,lx=x1+(x2-x1)*t,ly=y+80*t*(1-t);
     g+=`<g class="a-glow" style="animation-delay:${i*.3}s">${cir(lx,ly+18,24,rg("#ffcf4a",.6))}<ellipse cx="${lx}" cy="${ly+18}" rx="11" ry="14" fill="${i%2?"#e5484d":"#ff8a3c"}"/><ellipse cx="${lx-3}" cy="${ly+14}" rx="3" ry="6" fill="#fff" opacity=".35"/>${rct(lx-6,ly+2,12,4,"#33304a")}${rct(lx-6,ly+30,12,4,"#33304a")}</g>`}return g}
@@ -2968,7 +2917,7 @@ const tower=(x,b,s)=>G(x,b,s,rct(-60,-50,120,50,"#fff")+rct(0,-50,60,50,"#000",'
   +cir(0,-100,13,"#fff",'stroke="#33304a" stroke-width="3"')+`<path d="M0 -100 V-109 M0 -100 H7" stroke="#33304a" stroke-width="2.5" stroke-linecap="round"/>`+pth("M-28 -120 L0 -148 L28 -120Z","#e5484d")+pth("M-28 -120 L0 -148 L28 -120 Q14 -126 0 -120 Q-14 -126 -28 -120Z","#fff"));
 
 /* palettes for land */
-const SNOWG=["#ffffff","#e3eefb"], SPRG=["#c8eeb4","#93d48a"], SUMG=["#a6e39a","#6cc26a"], AUTG=["#e9d58e","#c9b067"], NIGHTG=["#a79bd6","#7f72b8"];
+const SNOWG=["#ffffff","#e3eefb"], SPRG=["#c8eeb4","#93d48a"], SUMG=["#a6e39a","#6cc26a"], NIGHTG=["#a79bd6","#7f72b8"];
 const FARB=(a,b)=>lg([[0,a],[1,b]]);
 
 const SCENE=[
@@ -3207,10 +3156,9 @@ function setScript(sc,first){
   if(!first){Q=null;qPane("qStart");qStats();qChart()}
 }
 $("qScript").addEventListener("click",e=>{const b=e.target.closest(".ks");if(!b)return;if(b.dataset.s==="n"||b.dataset.s==="t"){setQMode(b.dataset.s);return}
-  const wasN=!$("nLayout").hidden;if(b.dataset.s!==qScript)setScript(b.dataset.s);setQMode("k")});
+  if(b.dataset.s!==qScript)setScript(b.dataset.s);setQMode("k")});
 /* ===== Số đếm: bảng + trắc nghiệm (0 → 1億) ===== */
 const NB=["","いち","に","さん","よん","ご","ろく","なな","はち","きゅう","じゅう"];
-const NU={th:"せん",h:"ひゃく",t:"じゅう"};
 /* đọc 1 chữ số ở 1 hàng (chuẩn) */
 function nDig(k,d){if(k==="o")return NB[d];
   if(k==="t")return d===1?"じゅう":NB[d]+"じゅう";
@@ -3736,77 +3684,8 @@ const LS_LIST=[
 [49,"Tôn kính ngữ",["Tôn kính ngữ (そんけいご)","お V に なります","いらっしゃいます・めしあがります"]],
 [50,"Khiêm nhường ngữ",["Khiêm nhường ngữ (けんじょうご)","お V します","まいります・いたします"]]
 ];
-/* nội dung chi tiết: v = [từ, cách đọc, nghĩa]; g = [mẫu, giải thích, [[ví dụ, nghĩa]...]]; t = câu trắc nghiệm ngữ pháp [câu có ＿, đáp án, [nhiễu], nghĩa] */
-const LS_DATA={
-1:{
-v:[["私","わたし","tôi"],["あなた","","bạn, anh, chị"],["あの人","あのひと","người kia"],["先生","せんせい","giáo viên"],["学生","がくせい","học sinh, sinh viên"],["会社員","かいしゃいん","nhân viên công ty"],["医者","いしゃ","bác sĩ"],["エンジニア","","kỹ sư"],["大学","だいがく","trường đại học"],["病院","びょういん","bệnh viện"],["だれ","","ai"],["～歳","～さい","~ tuổi"],["何歳","なんさい","mấy tuổi"],["～人","～じん","người nước ~"],["日本","にほん","Nhật Bản"],["ベトナム","","Việt Nam"],["はい","","vâng, đúng"],["いいえ","","không"],["はじめまして","","rất vui được gặp (lần đầu)"],["よろしく おねがいします","","rất mong được giúp đỡ"]],
-g:[["N1 は N2 です","“N1 là N2”. Trợ từ は viết là は nhưng đọc là “wa”, đánh dấu chủ đề câu. です làm câu lịch sự.",[["私{わたし}は タイです。","Tôi là Tài."],["私{わたし}は 学生{がくせい}です。","Tôi là sinh viên."]]],
-["N1 は N2 じゃ ありません","Phủ định của です: “N1 không phải là N2”. Văn viết trang trọng dùng では ありません.",[["私{わたし}は 先生{せんせい}じゃ ありません。","Tôi không phải là giáo viên."],["ミンさんは 医者{いしゃ}では ありません。","Anh Minh không phải bác sĩ."]]],
-["～ か","Thêm か vào cuối câu để thành câu hỏi, giọng lên cao ở cuối. Trả lời bằng はい / いいえ.",[["あなたは エンジニアですか。","Bạn là kỹ sư phải không?"],["はい、エンジニアです。","Vâng, tôi là kỹ sư."]]],
-["N も","も thay cho は khi muốn nói “cũng”.",[["マイさんは 学生{がくせい}です。ランさんも 学生{がくせい}です。","Mai là sinh viên. Lan cũng là sinh viên."]]],
-["N1 の N2","Nối hai danh từ: N1 bổ nghĩa cho N2 (thuộc về, của).",[["私{わたし}は ハノイ大学{だいがく}の 学生{がくせい}です。","Tôi là sinh viên trường đại học Hà Nội."]]],
-["～さん・～さい","さん đặt sau tên người khác cho lịch sự (không dùng cho mình). ～さい là tuổi, hỏi bằng なんさい / おいくつ.",[["タイさんは なんさいですか。","Anh Tài bao nhiêu tuổi?"],["２５さいです。","25 tuổi."]]]],
-t:[["私{わたし}＿ タイです。","は",["を","へ","で"],"Tôi là Tài."],["あの人{ひと}は だれです＿。","か",["も","の","ね"],"Người kia là ai vậy?"],["ランさん＿ 学生{がくせい}です。（cũng）","も",["は","の","か"],"Lan cũng là sinh viên."],["ハノイ大学{だいがく}＿ 学生{がくせい}です。","の",["は","も","へ"],"Là sinh viên đại học Hà Nội."],["私{わたし}は 医者{いしゃ}＿ ありません。","じゃ",["です","か","の"],"Tôi không phải bác sĩ."]]},
-2:{
-v:[["これ","","cái này"],["それ","","cái đó"],["あれ","","cái kia"],["この～","","~ này"],["本","ほん","sách"],["辞書","じしょ","từ điển"],["雑誌","ざっし","tạp chí"],["新聞","しんぶん","báo"],["ノート","","vở"],["鉛筆","えんぴつ","bút chì"],["鍵","かぎ","chìa khóa"],["時計","とけい","đồng hồ"],["傘","かさ","cái ô"],["鞄","かばん","cặp, túi xách"],["車","くるま","xe ô tô"],["机","つくえ","cái bàn"],["椅子","いす","cái ghế"],["何","なん","cái gì"],["そうです","","đúng vậy"],["ちがいます","","không phải, sai rồi"]],
-g:[["これ・それ・あれ","Đại từ chỉ đồ vật: これ gần người nói, それ gần người nghe, あれ xa cả hai. Đứng một mình làm chủ ngữ.",[["これは 辞書{じしょ}です。","Đây là cuốn từ điển."],["それは 何{なん}ですか。","Đó là cái gì?"]]],
-["この・その・あの N","Giống これ/それ/あれ nhưng luôn đi kèm danh từ phía sau.",[["この 傘{かさ}は 私{わたし}のです。","Cái ô này là của tôi."],["あの 車{くるま}は 日本{にほん}の 車{くるま}です。","Chiếc xe kia là xe Nhật."]]],
-["そうです・ちがいます","Trả lời nhanh câu hỏi có/không với danh từ: はい、そうです (đúng vậy) / いいえ、ちがいます (không phải).",[["それは 時計{とけい}ですか。","Đó là đồng hồ à?"],["いいえ、ちがいます。","Không, không phải."]]],
-["～か、～か","Hỏi lựa chọn giữa hai thứ; trả lời bằng chính đáp án, không dùng はい/いいえ.",[["これは「い」ですか、「り」ですか。","Đây là chữ “i” hay chữ “ri”?"]]],
-["N の (của ai)","の chỉ sở hữu; có thể bỏ danh từ phía sau khi đã rõ.",[["これは タイさんの 鞄{かばん}です。","Đây là cặp của Tài."],["その 鍵{かぎ}は 私{わたし}のです。","Chìa khóa đó là của tôi."]]],
-["なんの N","Hỏi nội dung, chủ đề của vật: “N về cái gì”.",[["これは なんの 本{ほん}ですか。","Đây là sách về cái gì?"],["日本語{にほんご}の 本{ほん}です。","Là sách tiếng Nhật."]]]],
-t:[["＿ 傘{かさ}は 私{わたし}のです。","この",["これ","ここ","どれ"],"Cái ô này là của tôi."],["＿は 何{なん}ですか。…それは 鉛筆{えんぴつ}です。","これ",["この","ここ","どの"],"Cái này là gì? – Đó là bút chì."],["それは タイさん＿ 鞄{かばん}です。","の",["は","も","か"],"Đó là cặp của Tài."],["これは ＿の 雑誌{ざっし}ですか。…車{くるま}の 雑誌{ざっし}です。","なん",["だれ","どこ","いくら"],"Tạp chí về gì? – Về ô tô."],["はい、＿です。","そう",["ちがい","この","これ"],"Vâng, đúng vậy."]]},
-3:{
-v:[["ここ","","chỗ này"],["そこ","","chỗ đó"],["あそこ","","chỗ kia"],["どこ","","ở đâu"],["こちら","","phía này (lịch sự)"],["どちら","","phía nào, ở đâu (lịch sự)"],["教室","きょうしつ","lớp học"],["食堂","しょくどう","nhà ăn"],["受付","うけつけ","quầy lễ tân"],["部屋","へや","căn phòng"],["トイレ","","nhà vệ sinh"],["エレベーター","","thang máy"],["売り場","うりば","quầy bán hàng"],["地下","ちか","tầng hầm"],["～階","～かい","tầng ~"],["国","くに","đất nước"],["会社","かいしゃ","công ty"],["いくら","","bao nhiêu tiền"],["～円","～えん","~ yên"],["百","ひゃく","một trăm"]],
-g:[["ここ・そこ・あそこ","Chỉ nơi chốn: ここ chỗ người nói, そこ chỗ người nghe, あそこ chỗ xa cả hai. Dạng lịch sự: こちら・そちら・あちら.",[["ここは 教室{きょうしつ}です。","Đây là lớp học."],["あそこは 食堂{しょくどう}です。","Đằng kia là nhà ăn."]]],
-["N は (nơi chốn) です","Nói vật hay người đang ở đâu.",[["トイレは あそこです。","Nhà vệ sinh ở đằng kia."],["先生{せんせい}は 教室{きょうしつ}です。","Thầy đang ở lớp học."]]],
-["どこ・どちら","Hỏi “ở đâu”; どちら lịch sự hơn, cũng dùng để hỏi tên công ty, đất nước.",[["受付{うけつけ}は どこですか。","Lễ tân ở đâu ạ?"],["お国{くに}は どちらですか。","Bạn đến từ nước nào ạ?"]]],
-["N1 の N2 (xuất xứ)","N1 là nơi sản xuất hoặc công ty làm ra N2.",[["これは 日本{にほん}の 時計{とけい}です。","Đây là đồng hồ của Nhật."]]],
-["いくら ですか","Hỏi giá tiền.",[["この 傘{かさ}は いくらですか。","Cái ô này bao nhiêu tiền?"],["８００円{えん}です。","800 yên."]]]],
-t:[["トイレは ＿ですか。…あそこです。","どこ",["だれ","なん","いくら"],"Nhà vệ sinh ở đâu? – Ở đằng kia."],["この 本{ほん}は ＿ですか。…１,２００円{えん}です。","いくら",["どこ","どちら","なん"],"Cuốn sách này bao nhiêu tiền?"],["お国{くに}は ＿ですか。…ベトナムです。","どちら",["だれ","いくら","なん"],"Bạn đến từ nước nào?"],["＿は 食堂{しょくどう}です。（chỗ này）","ここ",["これ","この","どこ"],"Đây là nhà ăn."],["これは 日本{にほん}＿ 車{くるま}です。","の",["は","へ","も"],"Đây là xe của Nhật."]]},
-4:{
-v:[["起きます","おきます","thức dậy"],["寝ます","ねます","đi ngủ"],["働きます","はたらきます","làm việc"],["休みます","やすみます","nghỉ ngơi"],["勉強します","べんきょうします","học"],["終わります","おわります","kết thúc"],["今","いま","bây giờ"],["～時","～じ","~ giờ"],["～分","～ふん・ぷん","~ phút"],["半","はん","rưỡi"],["午前","ごぜん","buổi sáng (AM)"],["午後","ごご","buổi chiều (PM)"],["朝","あさ","buổi sáng"],["夜","よる","buổi tối"],["昨日","きのう","hôm qua"],["今日","きょう","hôm nay"],["明日","あした","ngày mai"],["毎日","まいにち","mỗi ngày"],["休み","やすみ","ngày nghỉ"],["何時","なんじ","mấy giờ"]],
-g:[["いま ～じ～ふん です","Nói giờ: số + じ (giờ) + số + ふん/ぷん (phút). 30 phút nói là はん.",[["今{いま} ７時{じ}半{はん}です。","Bây giờ là 7 giờ rưỡi."],["今{いま} 何時{なんじ}ですか。","Bây giờ là mấy giờ?"]]],
-["V ます・ません・ました・ませんでした","Bốn dạng lịch sự của động từ: khẳng định, phủ định, quá khứ, quá khứ phủ định.",[["毎日{まいにち} 勉強{べんきょう}します。","Ngày nào tôi cũng học."],["昨日{きのう}は 勉強{べんきょう}しませんでした。","Hôm qua tôi đã không học."]]],
-["N(thời điểm) に V","に đánh dấu thời điểm có con số (giờ, ngày). Các từ như きょう、あした、まいにち không cần に.",[["６時{じ}に 起{お}きます。","Tôi dậy lúc 6 giờ."],["あした 働{はたら}きます。","Ngày mai tôi làm việc."]]],
-["～から ～まで","Từ ~ đến ~ (thời gian hoặc nơi chốn).",[["９時{じ}から ５時{じ}まで 働{はたら}きます。","Tôi làm việc từ 9 giờ đến 5 giờ."]]],
-["N1 と N2","Nối hai danh từ: “và”.",[["休{やす}みは 土曜日{どようび}と 日曜日{にちようび}です。","Ngày nghỉ là thứ bảy và chủ nhật."]]],
-["～ね","Cuối câu, tìm sự đồng tình hoặc cảm thán.",[["毎日{まいにち} 大変{たいへん}ですね。","Ngày nào cũng vất vả nhỉ."]]]],
-t:[["６時{じ}＿ 起{お}きます。","に",["を","と","で"],"Tôi dậy lúc 6 giờ."],["９時{じ}＿ ５時{じ}まで 働{はたら}きます。","から",["に","と","へ"],"Làm từ 9 giờ đến 5 giờ."],["昨日{きのう} 勉強{べんきょう}＿。（quá khứ）","しました",["します","しません","しましょう"],"Hôm qua tôi đã học."],["今{いま} ＿時{じ}ですか。","なん",["いくら","どこ","だれ"],"Bây giờ là mấy giờ?"],["休{やす}みは 土曜日{どようび}＿ 日曜日{にちようび}です。","と",["も","か","に"],"Nghỉ thứ bảy và chủ nhật."]]},
-5:{
-v:[["行きます","いきます","đi"],["来ます","きます","đến"],["帰ります","かえります","trở về"],["学校","がっこう","trường học"],["スーパー","","siêu thị"],["駅","えき","nhà ga"],["飛行機","ひこうき","máy bay"],["電車","でんしゃ","tàu điện"],["バス","","xe buýt"],["タクシー","","taxi"],["自転車","じてんしゃ","xe đạp"],["歩いて","あるいて","đi bộ"],["友達","ともだち","bạn bè"],["家族","かぞく","gia đình"],["一人で","ひとりで","một mình"],["先週","せんしゅう","tuần trước"],["来週","らいしゅう","tuần sau"],["誕生日","たんじょうび","sinh nhật"],["いつ","","khi nào"],["うち","","nhà"]],
-g:[["N へ いきます・きます・かえります","へ (đọc là “e”) chỉ hướng di chuyển đến nơi nào.",[["あした 学校{がっこう}へ 行{い}きます。","Ngày mai tôi đi đến trường."],["８時{じ}に うちへ 帰{かえ}ります。","8 giờ tôi về nhà."]]],
-["どこ(へ)も いきません","Từ để hỏi + も + phủ định = hoàn toàn không.",[["昨日{きのう}は どこも 行{い}きませんでした。","Hôm qua tôi không đi đâu cả."]]],
-["N(phương tiện) で","で chỉ phương tiện đi lại. Đi bộ thì nói あるいて, không dùng で.",[["電車{でんしゃ}で 会社{かいしゃ}へ 行{い}きます。","Tôi đi làm bằng tàu điện."],["駅{えき}から 歩{ある}いて 帰{かえ}ります。","Tôi đi bộ từ ga về."]]],
-["N(người) と","と chỉ người cùng làm việc gì. Làm một mình: ひとりで.",[["友達{ともだち}と 日本{にほん}へ 行{い}きます。","Tôi đi Nhật với bạn."]]],
-["いつ","Hỏi “khi nào”, không cần trợ từ に.",[["いつ ベトナムへ 帰{かえ}りますか。","Khi nào bạn về Việt Nam?"],["来週{らいしゅう} 帰{かえ}ります。","Tuần sau tôi về."]]],
-["～よ","Cuối câu, báo cho người nghe điều họ chưa biết, nhấn mạnh.",[["この 電車{でんしゃ}は 駅{えき}へ 行{い}きませんよ。","Tàu này không đi đến ga đâu nhé."]]]],
-t:[["あした 学校{がっこう}＿ 行{い}きます。","へ",["を","の","が"],"Ngày mai tôi đến trường."],["バス＿ 駅{えき}へ 行{い}きます。","で",["に","へ","と"],"Tôi đi ra ga bằng xe buýt."],["家族{かぞく}＿ 日本{にほん}へ 来{き}ました。","と",["で","を","は"],"Tôi đã đến Nhật cùng gia đình."],["＿ ベトナムへ 帰{かえ}りますか。","いつ",["どこ","だれ","なん"],"Khi nào bạn về Việt Nam?"],["昨日{きのう}は どこ＿ 行{い}きませんでした。","も",["は","で","の"],"Hôm qua không đi đâu cả."]]}
-};
-/* từ vựng bổ sung (các từ người học gặp trong mỗi bài) và hội thoại tự soạn */
-const LS_MORE={
-1:[["わたしたち","","chúng tôi, chúng ta"],["みなさん","","mọi người, các bạn"],["～ちゃん","","bé ~ (gọi trẻ em, thân mật)"],["～くん","","cậu ~ (gọi bạn nam)"],["どなた","","vị nào (lịch sự của だれ)"],["おいくつ","","bao nhiêu tuổi (lịch sự)"],["教師","きょうし","giáo viên (nói về nghề mình)"],["社員","しゃいん","nhân viên của công ty ~"],["銀行員","ぎんこういん","nhân viên ngân hàng"],["研究者","けんきゅうしゃ","nhà nghiên cứu"],["名前","なまえ","tên"],["失礼ですが","しつれいですが","xin lỗi, cho tôi hỏi…"],["お名前は？","おなまえは？","tên bạn là gì?"],["～から来ました","～からきました","đến từ ~"],["こちらは ～さんです","","đây là anh/chị ~"],["アメリカ","","nước Mỹ"],["中国","ちゅうごく","Trung Quốc"],["韓国","かんこく","Hàn Quốc"]],
-2:[["どれ","","cái nào"],["その～","","~ đó"],["あの～","","~ kia"],["どの～","","~ nào"],["手帳","てちょう","sổ tay"],["名刺","めいし","danh thiếp"],["カード","","thẻ"],["ボールペン","","bút bi"],["シャープペンシル","","bút chì kim"],["テレビ","","ti vi"],["カメラ","","máy ảnh"],["コンピューター","","máy vi tính"],["日本語","にほんご","tiếng Nhật"],["～語","～ご","tiếng ~"],["隣","となり","bên cạnh, hàng xóm"],["あのう","","à… ừm (khi ngập ngừng)"],["どうぞ","","xin mời"],["ほんの気持ちです","ほんのきもちです","chút lòng thành thôi ạ"],["ありがとう ございます","","cảm ơn"],["これから お世話に なります","これから おせわに なります","từ nay mong được giúp đỡ"],["こちらこそ よろしく","","chính tôi mới mong được giúp đỡ"]],
-3:[["あちら","","phía kia (lịch sự)"],["そちら","","phía đó (lịch sự)"],["事務所","じむしょ","văn phòng"],["会議室","かいぎしつ","phòng họp"],["ロビー","","sảnh"],["階段","かいだん","cầu thang"],["自動販売機","じどうはんばいき","máy bán hàng tự động"],["電話","でんわ","điện thoại"],["靴","くつ","giày"],["ネクタイ","","cà vạt"],["ワイン","","rượu vang"],["店員","てんいん","nhân viên cửa hàng"],["何階","なんがい","tầng mấy"],["千","せん","một nghìn"],["万","まん","mười nghìn"],["すみません","","xin lỗi, làm ơn"],["～でございます","","là ~ (cách nói rất lịch sự)"],["見せて ください","みせて ください","cho tôi xem"],["じゃ","","vậy thì"],["これを ください","","cho tôi cái này"]],
-4:[["銀行","ぎんこう","ngân hàng"],["郵便局","ゆうびんきょく","bưu điện"],["図書館","としょかん","thư viện"],["美術館","びじゅつかん","bảo tàng mỹ thuật"],["昼","ひる","buổi trưa"],["晩","ばん","buổi tối"],["今朝","けさ","sáng nay"],["今晩","こんばん","tối nay"],["毎朝","まいあさ","mỗi sáng"],["毎晩","まいばん","mỗi tối"],["月曜日","げつようび","thứ hai"],["火曜日","かようび","thứ ba"],["水曜日","すいようび","thứ tư"],["木曜日","もくようび","thứ năm"],["金曜日","きんようび","thứ sáu"],["土曜日","どようび","thứ bảy"],["日曜日","にちようび","chủ nhật"],["何曜日","なんようび","thứ mấy"],["番号","ばんごう","số (điện thoại, phòng…)"],["試験","しけん","kỳ thi"],["会議","かいぎ","cuộc họp"],["もしもし","","a lô"],["大変ですね","たいへんですね","vất vả nhỉ"],["どういたしまして","","không có gì"]],
-5:[["地下鉄","ちかてつ","tàu điện ngầm"],["新幹線","しんかんせん","tàu cao tốc Shinkansen"],["船","ふね","tàu thủy"],["彼","かれ","anh ấy, bạn trai"],["彼女","かのじょ","cô ấy, bạn gái"],["去年","きょねん","năm ngoái"],["今年","ことし","năm nay"],["来年","らいねん","năm sau"],["先月","せんげつ","tháng trước"],["今月","こんげつ","tháng này"],["来月","らいげつ","tháng sau"],["～月","～がつ","tháng ~"],["何月","なんがつ","tháng mấy"],["～日","～にち","ngày ~"],["何日","なんにち","ngày mấy"],["駅員","えきいん","nhân viên nhà ga"],["次の","つぎの","tiếp theo"],["普通","ふつう","tàu thường (dừng mọi ga)"],["急行","きゅうこう","tàu nhanh"],["～番線","～ばんせん","sân ga số ~"]]
-};
-/* hội thoại: [vai, câu (漢字{よみ}), nghĩa]; vai "タイ" là Tài */
-const LS_DLG={
-1:{t:"Buổi học đầu tiên",l:[["先生{せんせい}","はじめまして。私{わたし}は 山田{やまだ}です。日本語{にほんご}の 教師{きょうし}です。","Rất vui được gặp. Tôi là Yamada, giáo viên tiếng Nhật."],["タイ","はじめまして。タイです。ベトナムから 来{き}ました。","Rất vui được gặp cô. Em là Tài, em đến từ Việt Nam."],["先生{せんせい}","タイさんは 学生{がくせい}ですか。","Tài là sinh viên à?"],["タイ","いいえ、学生{がくせい}じゃ ありません。会社員{かいしゃいん}です。","Không ạ, em không phải sinh viên. Em là nhân viên công ty."],["先生{せんせい}","そうですか。こちらは マイさんです。マイさんも ベトナム人{じん}です。","Vậy à. Đây là Mai. Mai cũng là người Việt Nam."],["マイ","はじめまして。マイです。どうぞ よろしく おねがいします。","Rất vui được gặp anh. Em là Mai. Rất mong được anh giúp đỡ."],["タイ","タイです。こちらこそ よろしく おねがいします。","Anh là Tài. Anh cũng mong được em giúp đỡ."]]},
-2:{t:"Chào hàng xóm mới",l:[["タイ","こんにちは。隣{となり}の タイです。","Xin chào. Tôi là Tài, mới chuyển đến nhà bên cạnh."],["田中{たなか}","あ、こんにちは。田中{たなか}です。","À, xin chào. Tôi là Tanaka."],["タイ","これから お世話{せわ}に なります。あのう、これ、ほんの 気持{きも}ちです。","Từ nay mong được anh giúp đỡ. À… đây là chút lòng thành ạ."],["田中{たなか}","どうも ありがとう ございます。これは 何{なん}ですか。","Cảm ơn anh nhiều. Đây là gì vậy?"],["タイ","コーヒーです。ベトナムの コーヒーです。どうぞ。","Là cà phê. Cà phê Việt Nam đấy. Mời anh."],["田中{たなか}","ありがとう ございます。こちらこそ よろしく おねがいします。","Cảm ơn anh. Tôi cũng mong được anh giúp đỡ."]]},
-3:{t:"Mua đồng hồ ở cửa hàng",l:[["タイ","すみません。時計{とけい}売{う}り場{ば}は どこですか。","Xin lỗi, quầy đồng hồ ở đâu ạ?"],["店員{てんいん}","５階{かい}でございます。","Dạ, ở tầng 5 ạ."],["タイ","すみません。その 時計{とけい}を 見{み}せて ください。","Xin lỗi, cho tôi xem chiếc đồng hồ đó."],["店員{てんいん}","はい、どうぞ。","Vâng, mời anh."],["タイ","これは どこの 時計{とけい}ですか。","Đây là đồng hồ của nước nào vậy?"],["店員{てんいん}","日本{にほん}の 時計{とけい}です。","Là đồng hồ của Nhật ạ."],["タイ","いくらですか。","Bao nhiêu tiền vậy?"],["店員{てんいん}","１８,０００円{えん}です。","18.000 yên ạ."],["タイ","じゃ、これを ください。","Vậy cho tôi cái này."]]},
-4:{t:"Gọi điện hỏi giờ thư viện",l:[["タイ","もしもし、さくら図書館{としょかん}ですか。","A lô, thư viện Sakura phải không ạ?"],["係{かかり}の人{ひと}","はい、そうです。","Vâng, đúng rồi ạ."],["タイ","すみません。そちらは 何時{なんじ}から 何時{なんじ}までですか。","Xin lỗi, thư viện mở từ mấy giờ đến mấy giờ ạ?"],["係{かかり}の人{ひと}","９時{じ}から ６時{じ}までです。","Từ 9 giờ đến 6 giờ ạ."],["タイ","休{やす}みは 何曜日{なんようび}ですか。","Ngày nghỉ là thứ mấy ạ?"],["係{かかり}の人{ひと}","月曜日{げつようび}です。","Là thứ hai ạ."],["タイ","どうも ありがとう ございました。","Cảm ơn nhiều ạ."],["係{かかり}の人{ひと}","どういたしまして。","Không có gì ạ."]]},
-5:{t:"Hỏi tàu ở nhà ga",l:[["タイ","すみません。この 電車{でんしゃ}は 京都{きょうと}へ 行{い}きますか。","Xin lỗi, tàu này có đi Kyoto không ạ?"],["駅員{えきいん}","いいえ、行{い}きません。次{つぎ}の 普通{ふつう}ですよ。","Không, không đi đâu. Chuyến tàu thường tiếp theo cơ."],["タイ","そうですか。何番線{なんばんせん}ですか。","Vậy à. Ở sân ga số mấy ạ?"],["駅員{えきいん}","３番線{ばんせん}です。","Sân ga số 3."],["タイ","ありがとう ございました。","Cảm ơn ạ."],["マイ","タイさん、京都{きょうと}へ だれと 行{い}きますか。","Anh Tài, anh đi Kyoto với ai thế?"],["タイ","一人{ひとり}で 行{い}きます。来週{らいしゅう} 帰{かえ}ります。","Anh đi một mình. Tuần sau anh về."]]}
-};
-for(const n in LS_MORE)LS_DATA[n].v.push(...LS_MORE[n]);
-for(const n in LS_DLG)LS_DATA[n].d=LS_DLG[n];
-LS_DATA[2].g.push(...[["お～", "お đặt trước một số danh từ để nói lịch sự hơn, thường khi nói về đồ của người khác.", [["お名前{なまえ}は？", "Tên bạn là gì ạ?"], ["お国{くに}は どちらですか。", "Bạn đến từ nước nào ạ?"]]], ["そうですか", "Đáp lại khi vừa nghe một thông tin mới: “Vậy à / Thế à”, giọng xuống ở cuối.", [["これは ベトナムの コーヒーです。…そうですか。", "Đây là cà phê Việt Nam. – Vậy à."]]]]);
-LS_DATA[3].g.push(...[["Bảng こ・そ・あ・ど", "Cùng một quy luật: こ gần người nói, そ gần người nghe, あ xa cả hai, ど để hỏi. これ・この・ここ・こちら / それ・その・そこ・そちら / あれ・あの・あそこ・あちら / どれ・どの・どこ・どちら.", [["どの 傘{かさ}ですか。…その 傘{かさ}です。", "Cái ô nào vậy? – Cái ô đó."]]], ["お～ (lịch sự)", "Thêm お trước danh từ liên quan đến người nghe để tỏ ý tôn trọng.", [["お国{くに}は どちらですか。", "Quê bạn ở đâu ạ?"]]]]);
-LS_DATA[5].g.push(...[["そうですね", "Thể hiện sự đồng tình với điều người nghe vừa nói: “Đúng thế nhỉ”.", [["明日{あした}は 休{やす}みですね。…そうですね。", "Mai là ngày nghỉ nhỉ. – Đúng thế nhỉ."]]]]);
-
-/* từ của riêng Tài (lưu trên đám mây dạng {w,r,m}) */
-const LS_GROUPS={"1": [["👤 Xưng hô", ["私", "わたしたち", "あなた", "あの人", "みなさん", "～ちゃん", "～くん", "～人", "名前"], 0], ["💼 Nghề nghiệp", ["先生", "教師", "学生", "会社員", "社員", "銀行員", "医者", "研究者", "エンジニア"], 0], ["🌏 Đất nước", ["日本", "ベトナム", "アメリカ", "中国", "韓国"], 1], ["🏫 Nơi chốn", ["大学", "病院"], 1], ["❓ Hỏi người & tuổi", ["だれ", "どなた", "～歳", "何歳", "おいくつ"], 1], ["💬 Câu giao tiếp", ["はい", "いいえ", "はじめまして", "よろしく おねがいします", "失礼ですが", "お名前は？", "～から来ました", "こちらは ～さんです"], 0]], "2": [["👉 Chỉ thị", ["これ", "それ", "あれ", "どれ", "この～", "その～", "あの～", "どの～", "何"], 1], ["✏️ Sách vở & văn phòng phẩm", ["本", "辞書", "雑誌", "新聞", "ノート", "手帳", "名刺", "カード", "鉛筆", "ボールペン", "シャープペンシル"], 0], ["🏠 Đồ vật", ["鍵", "時計", "傘", "鞄", "車", "机", "椅子", "テレビ", "カメラ", "コンピューター"], 0], ["🗣️ Ngôn ngữ", ["日本語", "～語"], 1], ["💬 Câu giao tiếp", ["そうです", "ちがいます", "あのう", "どうぞ", "隣", "ほんの気持ちです", "ありがとう ございます", "これから お世話に なります", "こちらこそ よろしく"], 0]], "3": [["👉 Chỉ nơi chốn", ["ここ", "そこ", "あそこ", "どこ", "こちら", "そちら", "あちら", "どちら"], 1], ["🏢 Trong tòa nhà", ["教室", "食堂", "事務所", "会議室", "受付", "ロビー", "部屋", "トイレ", "階段", "エレベーター", "自動販売機", "売り場", "地下"], 0], ["🔢 Tầng", ["～階", "何階"], 1], ["💴 Tiền & con số", ["いくら", "～円", "百", "千", "万"], 1], ["🛍️ Hàng hóa", ["電話", "靴", "ネクタイ", "ワイン"], 1], ["🌏 Khác", ["国", "会社", "店員"], 1], ["💬 Câu giao tiếp", ["すみません", "～でございます", "見せて ください", "じゃ", "これを ください"], 0]], "4": [["🏃 Động từ", ["起きます", "寝ます", "働きます", "休みます", "勉強します", "終わります"], 0], ["🕐 Giờ giấc", ["今", "～時", "～分", "半", "何時"], 1], ["🌅 Buổi trong ngày", ["午前", "午後", "朝", "昼", "晩", "夜", "今朝", "今晩", "毎朝", "毎晩", "毎日"], 1], ["📆 Hôm qua · nay · mai", ["昨日", "今日", "明日"], 1], ["📅 Các thứ trong tuần", ["月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日", "日曜日", "何曜日"], 1], ["🏛️ Địa điểm", ["銀行", "郵便局", "図書館", "美術館"], 1], ["📝 Khác", ["休み", "試験", "会議", "番号"], 1], ["💬 Câu giao tiếp", ["もしもし", "大変ですね", "どういたしまして"], 0]], "5": [["🚶 Động từ", ["行きます", "来ます", "帰ります"], 1], ["📍 Địa điểm", ["学校", "スーパー", "駅", "うち"], 1], ["🚃 Phương tiện", ["飛行機", "電車", "地下鉄", "新幹線", "バス", "タクシー", "自転車", "船", "歩いて"], 0], ["🚉 Ở nhà ga", ["駅員", "次の", "普通", "急行", "～番線"], 1], ["👥 Người", ["友達", "家族", "彼", "彼女", "一人で"], 1], ["📅 Thời gian", ["先週", "来週", "去年", "今年", "来年", "先月", "今月", "来月", "～月", "何月", "～日", "何日", "誕生日", "いつ"], 1]]};
+/* nội dung từng bài (từ vựng, ngữ pháp, hội thoại, nhóm từ) dựng từ LS_HB ở dưới */
+const LS_DATA={}, LS_GROUPS={};
 /* từ của riêng Tài: [w,r,m,1,chỉ số,nhóm] */
 const lsMine=n=>((lsSt(n).mine)||[]).map((x,k)=>x&&x.w?[x.w,x.r||"",x.m||"",1,k,x.g||""]:null).filter(Boolean);
 let lsOnlyMine=false;try{lsOnlyMine=localStorage.getItem("jp-onlymine")==="1"}catch(e){}
@@ -4296,7 +4175,6 @@ const lnClipBase=(n,id)=>`media/ln/b${String(n).padStart(2,"0")}/${id}`;
 async function lnClipsLoad(){if(LN.clips)return LN.clips;try{const r=await fetch("media/ln/clips.json?v="+Math.floor(Date.now()/36e5));LN.clips=r.ok?await r.json():{}}catch(e){LN.clips={}}return LN.clips}
 function lnVidSet(st,n,it){const C=(LN.clips||{})[n]||{},v=st.querySelector(".ln-vid"),b=lnClipBase(n,it.id),q="?v="+(C[it.id]||1);v.poster=b+".webp"+q;v.src=b+".mp4"+q;st.classList.remove("miss");st.dataset.item=it.id;st.dataset.t=it.t||"";st.querySelector(".ln-vtag").textContent=it.is_example?"例 Ví dụ":"Câu "+String(it.label).replace(/[)）.]$/,"");const pb=st.querySelector(".ln-vplay");pb.dataset.t=it.t||"";pb.dataset.tk=it.track||pb.dataset.tk;const[x,y]=String(it.t).split(",").map(Number);lnSeekShow(st,0,y-x)}
 LN.sub=(()=>{try{return +localStorage.getItem("jp-ln-sub")||0}catch(e){return 0}})();
-const LN_SUBL=["Phụ đề: Tắt","Phụ đề: 日本語","Phụ đề: 日本語 + Việt"];
 const LN_PAL=[["#ffe0c7","#2b2321","#3d6fd6","m"],["#f6d2b3","#5a3a2a","#e85d8c","f"],["#ffe3cc","#1f1b24","#2f9e64","m"],["#f3cfae","#3b2a26","#f5a043","f"],["#ffdcc0","#6b4433","#7a5ad6","m"],["#f8d5b8","#2a2220","#e5484d","f"]];
 function lnPerson(id,x,flip){return `<g id="${id}" class="lnc" transform="translate(${x},0)"><g class="lnc-b" ${flip?'transform="scale(-1,1)"':''}>
   <ellipse cx="0" cy="196" rx="34" ry="6" fill="#000" opacity=".08"/>

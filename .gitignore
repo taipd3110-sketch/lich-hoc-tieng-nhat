@@ -5,3 +5,4 @@ _site/
 !scripts/ln_clips/wf/*.json
 !media/ln/clips.json
 !kana-strokes.json
+__pycache__/
