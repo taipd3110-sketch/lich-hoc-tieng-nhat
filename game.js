@@ -407,6 +407,11 @@ const CSS=`
 .g3-zoom .g3-snd{display:grid;place-items:center}.g3-zoom .g3-snd.off{color:#9a90a8}
 .g3-zoom .g3-ryu{display:grid;place-items:center;font-family:"Kaisei Decol",serif;font-size:1.3rem;color:#167556}.g3-zoom .g3-ryu[aria-pressed=true]{background:#167556;color:#fff}
 .g3-ride{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:max-content;max-width:min(94vw,560px);background:rgba(43,37,64,.86);color:#fff;border-radius:16px;padding:8px 8px 8px 14px;font-size:.85rem;line-height:1.35}.g3-ride[hidden]{display:none}.g3-ride .g3-next{margin:0;white-space:nowrap;min-height:44px}
+.g3-ride .g3-auto{white-space:nowrap;min-height:44px}.g3-ride .g3-auto[aria-pressed=true]{background:#167556;color:#fff}
+.g3-joy{position:absolute;left:max(18px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 30px);width:124px;height:124px;border-radius:50%;background:rgba(255,253,248,.3);border:2px solid rgba(255,253,248,.8);box-shadow:0 6px 18px -10px rgba(40,30,60,.6);touch-action:none;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
+.g3-joy i{width:54px;height:54px;border-radius:50%;background:rgba(255,253,248,.95);box-shadow:0 4px 10px -4px rgba(40,30,60,.5);pointer-events:none;transition:transform .12s}.g3-joy.on i{transition:none;background:#fff}
+.g3-updn{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 40px);display:grid;gap:10px}.g3-updn[hidden]{display:none}.g3-updn button{width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,253,248,.94);font-size:1.15rem;font-weight:800;color:#167556;box-shadow:0 4px 12px -8px rgba(40,30,60,.5);touch-action:none;user-select:none;-webkit-user-select:none}.g3-updn button.on{background:#167556;color:#fff}
+@media (pointer:coarse){.g3-ride{top:calc(env(safe-area-inset-top,0px) + 106px);bottom:auto;left:12px;right:68px;transform:none;width:auto;flex-wrap:wrap}.g3-ride span{flex-basis:100%}.g3-hint{bottom:calc(env(safe-area-inset-bottom,0px) + 168px)}}
 @media (prefers-reduced-motion:reduce){.g3-arw-r,.g3-pop{animation:none}}
 @media (max-width:520px){#g3Me{padding:0 12px;font-size:.85rem}.g3-title span{display:none}.g3-line{font-size:1.12rem}.g3-opt{font-size:.98rem}.g3-title b{font-size:.95rem}}
 `;
@@ -1949,7 +1954,8 @@ export async function startScene(root,m,api){
       <button class="g3-btn" id="g3Prev" type="button" aria-label="Cảnh tháng trước">‹</button><button class="g3-btn" id="g3Next" type="button" aria-label="Cảnh tháng sau">›</button></div>
     <div class="g3-stats"><span>Từ ở cảnh này <b id="g3Sc"></b></span></div>${OD?'<div class="g3-osm">Bản đồ thật: © OpenStreetMap contributors</div>':''}
     <div class="g3-zoom"><button type="button" id="g3Zin" aria-label="Phóng to">+</button><button type="button" id="g3Zout" aria-label="Thu nhỏ">−</button><button type="button" id="g3Pano" class="g3-pano" aria-pressed="false" aria-label="Xem toàn cảnh từ trên cao" title="Toàn cảnh"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 19l6-9 4 6 3-4 5 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="17" cy="6" r="2" fill="currentColor"/></svg></button><button type="button" id="g3Ride" class="g3-ryu" aria-pressed="false" aria-label="Cưỡi rồng bay ngắm cảnh" title="Cưỡi rồng"><span lang="ja" aria-hidden="true">龍</span></button></div>
-    <div class="g3-hint" id="g3Hint">${mobile?"Chạm mặt đất để đi · chạm chỗ có dấu あ để học từ · chạm con giáp để nghe chào · kéo để xoay, chụm 2 ngón để thu phóng":"Bấm mặt đất hoặc W A S D để đi · bấm chỗ có dấu あ để học từ · bấm con giáp để nghe chào · kéo chuột để xoay, lăn chuột để thu phóng"}</div>
+    <div class="g3-hint" id="g3Hint">${mobile?"Đẩy vòng tròn để đi · chạm chỗ có dấu あ để học từ · chạm con giáp để nghe chào · kéo màn hình để xoay, chạm đúp để camera về sau lưng, chụm 2 ngón để thu phóng":"Bấm mặt đất hoặc W A S D để đi · bấm chỗ có dấu あ để học từ · bấm con giáp để nghe chào · kéo chuột để xoay, bấm đúp để camera về sau lưng, lăn chuột để thu phóng"}</div>
+    ${mobile?'<div class="g3-joy" id="g3Joy" aria-hidden="true"><i></i></div>':''}
     <div id="g3Panel"></div>`);
   const $=id=>root.querySelector("#"+id);root.querySelector(".g3-load").remove();
   const isGotS=k=>(seen[m]||[]).includes(k);
@@ -1978,40 +1984,57 @@ export async function startScene(root,m,api){
   function hit(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);
     for(const h of ray.intersectObjects(scene.children,true)){const u=h.object.userData;if(u.isOutline)continue;if(u.pick)return {pick:u.pick,point:h.point};if(u.ground)return {point:h.point};if(u.water)return {point:h.point,water:true}}return null}
   let target=null,panelOpen=false,down=null,dragging=false;const keys=new Set();
+  /* cần điều khiển, camera về sau lưng */
+  const joy={x:0,y:0,on:false};let camHold=0,lastTap=0,lastTapXY=[0,0],yawGoal=null;
   const hintOff=()=>{const h=$("g3Hint");if(h)h.style.opacity=0};const hintT=setTimeout(hintOff,9000);
   const cv=renderer.domElement;
   const pts=new Map();let pinch=null;
-  cv.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),dist};down=null;dragging=true;return}down={x:e.clientX,y:e.clientY,yaw,pitch};dragging=false;cv.setPointerCapture(e.pointerId)});
-  cv.addEventListener("pointercancel",e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;down=null;dragging=false;if(RIDE)RIDE.dragging=false});
-  cv.addEventListener("pointermove",e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);if(pinch&&pts.size===2){const [a,b]=[...pts.values()];dist=Math.min(DMAX(),Math.max(DMIN(),pinch.dist*pinch.d/Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1]))));return}if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(!dragging&&Math.hypot(dx,dy)>10)dragging=true;if(dragging){if(RIDE&&RIDE.on&&!pano){RIDE.dragging=true;RIDE.drag(dx,dy);return}yaw=down.yaw-dx*.006;pitch=Math.min(1.1,Math.max(.1,down.pitch+dy*.004))}});
-  cv.addEventListener("pointerup",e=>{pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=null;down=null;dragging=false;return}if(RIDE)RIDE.dragging=false;const was=dragging;down=null;dragging=false;if(was||panelOpen)return;if(RIDE&&RIDE.on&&!pano)return;const h=hit(e);if(!h)return;hintOff();
+  {const jE=$("g3Joy");if(jE){const kn=jE.firstChild;let jid=null;
+    const jset=e=>{const r=jE.getBoundingClientRect(),R=r.width/2-12;let x=(e.clientX-r.left-r.width/2)/R,y=(e.clientY-r.top-r.height/2)/R;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=y;kn.style.transform=`translate(${(x*R).toFixed(1)}px,${(y*R).toFixed(1)}px)`};
+    jE.addEventListener("pointerdown",e=>{e.preventDefault();jid=e.pointerId;try{jE.setPointerCapture(jid)}catch(er){}joy.on=true;target=null;hintOff();if(pano)setPano(false);jE.classList.add("on");jset(e)});
+    jE.addEventListener("pointermove",e=>{if(e.pointerId===jid)jset(e)});
+    const jend=e=>{if(e.pointerId!==jid)return;jid=null;joy.on=false;joy.x=joy.y=0;kn.style.transform="";jE.classList.remove("on")};jE.addEventListener("pointerup",jend);jE.addEventListener("pointercancel",jend)}}
+  function camBehind(){if(RIDE&&RIDE.on){RIDE.resetLook();return}yawGoal=player.rotation.y+Math.PI}
+  cv.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),dist};down=null;dragging=true;return}down={x:e.clientX,y:e.clientY,yaw,pitch};dragging=false;if(RIDE&&RIDE.on)RIDE.lookStart();cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener("pointercancel",e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;down=null;dragging=false;if(RIDE)RIDE.lookEnd()});
+  cv.addEventListener("pointermove",e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);if(pinch&&pts.size===2){const [a,b]=[...pts.values()];dist=Math.min(DMAX(),Math.max(DMIN(),pinch.dist*pinch.d/Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1]))));return}if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(!dragging&&Math.hypot(dx,dy)>10)dragging=true;if(dragging){camHold=performance.now();yawGoal=null;if(RIDE&&RIDE.on&&!pano){RIDE.look(dx,dy);return}yaw=down.yaw-dx*.006;pitch=Math.min(1.1,Math.max(.1,down.pitch+dy*.004))}});
+  cv.addEventListener("pointerup",e=>{pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=null;down=null;dragging=false;return}if(RIDE)RIDE.lookEnd();const was=dragging;down=null;dragging=false;if(was||panelOpen)return;
+    {const now=performance.now();if(!pano&&now-lastTap<330&&Math.hypot(e.clientX-lastTapXY[0],e.clientY-lastTapXY[1])<40){lastTap=0;camBehind();return}lastTap=now;lastTapXY=[e.clientX,e.clientY]}
+    if(RIDE&&RIDE.on&&!pano)return;const h=hit(e);if(!h)return;hintOff();
     if(h.pick&&h.pick.folk!=null&&LIFE){folkCard(h.pick.folk);return}if(h.pick&&h.pick.animal!=null){zCard(h.pick.animal);return}if(h.pick&&h.pick.spot){spotCard(h.pick.spot);return}if(pano)return;if(!h.water)target=new THREE.Vector3(h.point.x,0,h.point.z)});
   cv.addEventListener("wheel",e=>{e.preventDefault();dist=Math.min(DMAX(),Math.max(DMIN(),dist*(1+e.deltaY*.0012)))},{passive:false});
-  const kd=e=>{if(e.key==="Escape"){if(panelOpen)closePanel();else if(RIDE&&RIDE.on)RIDE.land();return}if(panelOpen)return;const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){keys.add(k);target=null;hintOff();setPano(false);e.preventDefault()}};
-  const ku=e=>keys.delete(e.key.toLowerCase());addEventListener("keydown",kd);addEventListener("keyup",ku);
+  const kd=e=>{if(e.key==="Escape"){if(panelOpen)closePanel();else if(RIDE&&RIDE.on)RIDE.land();return}if(panelOpen)return;if(RIDE&&RIDE.on&&(e.key===" "||e.key==="Shift")&&!/^(BUTTON|INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")){keys.add(e.key===" "?"space":"shift");setPano(false);e.preventDefault();return}const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){keys.add(k);target=null;yawGoal=null;hintOff();setPano(false);e.preventDefault()}};
+  const ku=e=>keys.delete(e.key===" "?"space":e.key.toLowerCase());addEventListener("keydown",kd);addEventListener("keyup",ku);
   const panel=$("g3Panel");let opener=null;
   function openPanel(html){try{hintOff()}catch(e){}opener=document.activeElement;panel.innerHTML=`<div class="g3-panel" role="dialog" aria-modal="false">${html}</div>`;panelOpen=true;const f=panel.querySelector("[data-focus]")||panel.querySelector("button");if(f)setTimeout(()=>f.focus({preventScroll:true}),30)}
   function closePanel(){panel.innerHTML="";panelOpen=false;try{speechSynthesis.cancel()}catch(e){}(opener&&opener.focus?opener:cv).focus({preventScroll:true})}
   /* ---------- cưỡi rồng: bấm Ryūta (hoặc nút rồng) → Ryūta toả sáng hoá rồng, Tài ngồi lên lưng, rồng tự bay vòng quanh địa danh; kéo hoặc phím mũi tên để rẽ và lên xuống ---------- */
   RIDE=(()=>{const RMo=matchMedia("(prefers-reduced-motion: reduce)").matches,C=new THREE.Vector3(...(osm&&CFG.tower?[CFG.off[0],0,CFG.off[1]]:[FC[0],0,FC[1]])),RR=osm?40:22,A0=osm?([4,7,11].includes(m)?32:22):12,SP=(osm?11:8)*(RMo?.6:1),LIM=osm?120:38;
-    const _cC=new THREE.Vector3();let on=false,altOff=0,ry=null,hist=[],head=new THREE.Vector3(),h=0,v=0,turn=0,uSteer=0,uAlt=0,manualT=0,time=0,grow=1,phase="",pT=0,glow=null,scarf=null,knot=null,dragS=null,cam=new THREE.Vector3(),camL=new THREE.Vector3();
+    const _cC=new THREE.Vector3();let on=false,altOff=0,ry=null,hist=[],head=new THREE.Vector3(),h=0,v=0,turn=0,topC=null,autoFly=true,ryaw=0,rpit=0,lk=null,lookT=0,upIn=0,time=0,grow=1,phase="",pT=0,glow=null,scarf=null,knot=null,cam=new THREE.Vector3(),camL=new THREE.Vector3();
     const zR=()=>zs.find(o=>o.i===4);
     const mkGlow=p=>{const gg=new THREE.Group();gg.add(new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshBasicMaterial({color:0xfff3c4,transparent:true,opacity:.9,depthWrite:false})),new THREE.Mesh(new THREE.SphereGeometry(1.6,24,16),new THREE.MeshBasicMaterial({color:0xffcf5a,transparent:true,opacity:.35,depthWrite:false})));gg.position.copy(p);gg.scale.setScalar(.01);gg.userData.noBake=true;scene.add(gg);return gg};
     const bar=document.createElement("div");bar.className="g3-ride";bar.hidden=true;bar.setAttribute("role","group");bar.setAttribute("aria-label","Đang cưỡi rồng");
-    bar.innerHTML=`<span>${mobile?"Kéo màn hình để rẽ, kéo lên xuống để bay cao thấp":"Kéo chuột hoặc phím ← → để rẽ, ↑ ↓ để bay cao thấp"}</span><button type="button" class="g3-next" data-land>Xuống</button>`;root.appendChild(bar);bar.querySelector("[data-land]").onclick=()=>land();
+    bar.innerHTML=`<span>${mobile?"Đẩy vòng tròn để lái, kéo màn hình để nhìn quanh":"A D hoặc ← → để rẽ · Space hoặc ↑ bay lên, Shift hoặc ↓ bay xuống · kéo chuột để nhìn quanh"}</span><button type="button" class="g3-small g3-auto" data-auto aria-pressed="true">Tự bay</button><button type="button" class="g3-next" data-land>Xuống</button>`;root.appendChild(bar);bar.querySelector("[data-land]").onclick=()=>land();
+    const aB=bar.querySelector("[data-auto]"),setAuto=v=>{autoFly=v;aB.setAttribute("aria-pressed",String(v));aB.textContent=v?"Tự bay: bật":"Tự bay: tắt"};setAuto(true);aB.onclick=()=>setAuto(!autoFly);
+    const ud=document.createElement("div");ud.className="g3-updn";ud.hidden=true;ud.innerHTML=`<button type="button" data-u="1" aria-label="Bay lên">▲</button><button type="button" data-u="-1" aria-label="Bay xuống">▼</button>`;root.appendChild(ud);
+    ud.querySelectorAll("button").forEach(b=>{const s=+b.dataset.u,off=()=>{upIn=0;b.classList.remove("on")};b.addEventListener("pointerdown",e=>{e.preventDefault();upIn=s;b.classList.add("on");try{b.setPointerCapture(e.pointerId)}catch(er){}});b.addEventListener("pointerup",off);b.addEventListener("pointercancel",off);b.addEventListener("lostpointercapture",off);b.addEventListener("click",e=>{if(e.detail===0)altOff=Math.max((osm?9:6)-A0,Math.min(26,altOff+s*3))})});
     function seatRider(){const f=ry.seat(.09),u=player.userData,F=ry.F[0];player.position.copy(f.p).addScaledVector(f.n,f.r*.95);const fx=-F.T.x,fz=-F.T.z;player.rotation.order="YXZ";player.rotation.set(Math.max(-.35,Math.min(.35,Math.asin(Math.max(-1,Math.min(1,F.T.y)))*.8)),Math.atan2(fx,fz),Math.max(-.3,Math.min(.3,-turn*.22)));
       u.legL.rotation.z=-1.15;u.legR.rotation.z=1.15;u.legL.rotation.x=-.6;u.legR.rotation.x=-.6;u.armL.rotation.x=-1.1;u.armR.rotation.x=-1.1;if(scarf)scarf.rotation.y=Math.sin(time*6)*.12}
-    function start(){if(on)return;if(panelOpen)closePanel();on=true;altOff=0;zs.forEach(o=>{if(o.mode==="follow"){o.mode="idle";o.wasF=1}});setPano(false);target=null;keys.clear();hintOff();time=0;turn=0;uSteer=0;uAlt=0;manualT=0;
+    function start(){if(on)return;if(panelOpen)closePanel();on=true;altOff=0;zs.forEach(o=>{if(o.mode==="follow"){o.mode="idle";o.wasF=1}});setPano(false);target=null;keys.clear();hintOff();time=0;turn=0;ryaw=0;rpit=0;lk=null;upIn=0;setAuto(true);
+      /* đo độ cao công trình quanh địa danh để rồng không bay xuyên qua mái */
+      if(topC==null){topC=0;const rc=new THREE.Raycaster();rc.camera=camera;const dn=new THREE.Vector3(0,-1,0),o=new THREE.Vector3(),skip=ob=>{let s=false;ob.traverseAncestors(a=>{if(CLS.includes(a))s=true});return s};
+        try{for(let i=-2;i<=2;i++)for(let k=-2;k<=2;k++){o.set(C.x+i*7,160,C.z+k*7);rc.set(o,dn);const hh=rc.intersectObjects(scene.children,true).find(x=>x.object.isMesh&&!x.object.userData.isOutline&&!(x.object.material&&x.object.material.transparent)&&!skip(x.object));if(hh)topC=Math.max(topC,hh.point.y)}}catch(e){}topC=Math.min(topC,90)}
       if(!ry){ry=makeRyu();scene.add(ry.g)}ry.g.visible=true;const z=zR(),from=new THREE.Vector3(player.position.x+1.6,0,player.position.z+.8);if(z){z.g.position.set(from.x,0,from.z);z.g.visible=false}
       const sp=from.clone().setY(1.4);head.copy(sp);hist=[sp.clone()];const toC=Math.atan2(C.x-sp.x,C.z-sp.z);h=toC+Math.PI/2;v=.9;
       scarf=new THREE.Group();scarf.add(ryStrand([new THREE.Vector3(0,.9,-.3),new THREE.Vector3(.08,.88,-.75),new THREE.Vector3(-.1,.8,-1.25),new THREE.Vector3(.12,.86,-1.75),new THREE.Vector3(-.02,.74,-2.25)],.1,.06,"#d9333f",{ol:.02}));knot=new THREE.Mesh(new THREE.TorusGeometry(.27,.075,8,18),ryMat("#d9333f"));knot.position.y=.93;knot.rotation.x=Math.PI/2;scarf.add(knot);player.add(scarf);
-      bar.hidden=false;$("g3Ride").setAttribute("aria-pressed","true");
+      bar.hidden=false;ud.hidden=false;$("g3Ride").setAttribute("aria-pressed","true");
       if(RMo){phase="fly";grow=1;for(let i=1;i<60;i++)hist.push(sp.clone().add(new THREE.Vector3(-Math.sin(h)*i*.8,0,-Math.cos(h)*i*.8)));head.y=A0;hist.forEach(p=>p.y=A0);seatRider();placeCam(true);return}
       phase="glow";pT=0;grow=.25;glow=mkGlow(sp);ry.g.visible=false;try{api.say&&api.say("りゅうた、へんしん！")}catch(e){}}
-    function land(){if(!on)return;on=false;try{CLS.forEach(c=>c.visible=!pano)}catch(e){}bar.hidden=true;$("g3Ride").setAttribute("aria-pressed","false");const u=player.userData;u.legL.rotation.z=u.legR.rotation.z=0;u.armL.rotation.z=u.armR.rotation.z=0;player.rotation.order="XYZ";player.rotation.set(0,player.rotation.y,0);
+    function land(){if(!on)return;on=false;try{CLS.forEach(c=>c.visible=!pano)}catch(e){}bar.hidden=true;ud.hidden=true;upIn=0;keys.clear();$("g3Ride").setAttribute("aria-pressed","false");const u=player.userData;u.legL.rotation.z=u.legR.rotation.z=0;u.armL.rotation.z=u.armR.rotation.z=0;player.rotation.order="XYZ";player.rotation.set(0,player.rotation.y,0);
       if(scarf){player.remove(scarf);scarf=null}const at=head.clone();if(!RMo){if(glow)scene.remove(glow);glow=mkGlow(at);phase="out";pT=0}else{phase=""}ry.g.visible=false;
       const p0=new THREE.Vector3(startP[0],0,startP[1]);player.position.copy(p0);zs.forEach(o=>{if(o.wasF){o.mode="follow";o.wasF=0;o.g.position.set(p0.x+1.6,0,p0.z+.8)}});const z=zR();if(z)z.g.visible=true;placeCam(true);cv.focus({preventScroll:true})}
-    function drag(dx,dy){uSteer=Math.max(-1,Math.min(1,dx/140));uAlt=Math.max(-1,Math.min(1,-dy/140));manualT=2.5}
+    /* kéo màn hình khi cưỡi: chỉ nhìn quanh; buông tay khoảng 2 giây thì camera về sau lưng */
+    const lookStart=()=>{lk={y:ryaw,p:rpit}},look=(dx,dy)=>{if(!lk)lookStart();ryaw=lk.y-dx*.006;rpit=Math.max(-.35,Math.min(.85,lk.p+dy*.004));lookT=performance.now()},lookEnd=()=>{if(lk)lookT=performance.now();lk=null},resetLook=()=>{ryaw=0;rpit=0;lk=null};
     function tick(dt){if(phase==="out"&&glow){pT+=dt;glow.scale.setScalar(1+pT*5);glow.children.forEach(c=>c.material.opacity*=.9);if(pT>.7){scene.remove(glow);glow=null;phase=""}}
       if(!on)return;time+=dt;
       if(phase==="glow"){pT+=dt;glow.scale.setScalar(Math.min(2.6,pT*4.5));if(pT>.55){phase="fly";ry.g.visible=true}}
@@ -2019,22 +2042,28 @@ export async function startScene(root,m,api){
       if(phase!=="fly"&&phase!=="")return;
       grow=Math.min(1,grow+dt*.9);
       /* lái: tự bay vòng quanh địa danh, người lái kéo/phím thì rẽ theo, ra quá xa thì tự quay về */
-      let st=0,al=0;if(keys.has("arrowleft")||keys.has("a"))st-=1;if(keys.has("arrowright")||keys.has("d"))st+=1;if(keys.has("arrowup")||keys.has("w"))al+=1;if(keys.has("arrowdown")||keys.has("s"))al-=1;if(st||al)manualT=2.5;
-      if(dragS){st+=uSteer;al+=uAlt}manualT=Math.max(0,manualT-dt);
+      let st=0,al=0;if(keys.has("arrowleft")||keys.has("a"))st-=1;if(keys.has("arrowright")||keys.has("d"))st+=1;if(keys.has("arrowup")||keys.has("w")||keys.has("space"))al+=1;if(keys.has("arrowdown")||keys.has("s")||keys.has("shift"))al-=1;
+      if(joy.on){st+=joy.x;al-=joy.y}al+=upIn;st=Math.max(-1,Math.min(1,st));al=Math.max(-1,Math.min(1,al));if(Math.abs(st)<.15)st=0;if(Math.abs(al)<.15)al=0;if(st&&autoFly)setAuto(false);
+      if(!lk&&performance.now()-lookT>2000){const k=Math.min(1,dt*2.5);ryaw-=ryaw*k;rpit-=rpit*k}
       const phi=Math.atan2(head.x-C.x,head.z-C.z),ph2=phi+.55,tx=C.x+Math.sin(ph2)*RR,tz=C.z+Math.cos(ph2)*RR,hd=Math.atan2(tx-head.x,tz-head.z),dC=Math.hypot(head.x-C.x,head.z-C.z);
-      let da=hd-h;da=Math.atan2(Math.sin(da),Math.cos(da));const auto=Math.max(-.75,Math.min(.75,da*1.1)),wantT=dC>LIM?auto*1.6:manualT>0?-st*1.4+auto*(1-manualT/2.5)*.3:auto;
+      let da=hd-h;da=Math.atan2(Math.sin(da),Math.cos(da));const auto=Math.max(-.75,Math.min(.75,da*1.1)),wantT=dC>LIM?auto*1.6:autoFly?auto:-st*1.4;
       turn+=(wantT-turn)*Math.min(1,dt*3);h+=turn*dt;
-      if(al)altOff=Math.max((osm?9:6)-A0,Math.min(26,altOff+al*dt*7));const At=Math.max(osm?9:6,A0+altOff+3*Math.sin(time*.35));
+      if(al)altOff=Math.max((osm?9:6)-A0,Math.min(26,altOff+al*dt*7));const At=Math.max(osm?9:6,A0+altOff+3*Math.sin(time*.35),dC<34?topC+7:0);
       v+=(Math.max(-.4,Math.min(.4,(At-head.y)*.1))-v)*Math.min(1,dt*2);
       const cv2=Math.cos(v);head.x+=Math.sin(h)*cv2*SP*dt;head.z+=Math.cos(h)*cv2*SP*dt;head.y+=Math.sin(v)*SP*dt;
       if(!hist.length||hist[0].distanceTo(head)>.25){hist.unshift(head.clone());let tot=0;for(let i=0;i+1<hist.length;i++){tot+=hist[i].distanceTo(hist[i+1]);if(tot>ry.LEN+6){hist.length=i+2;break}}}
       ry.pose([head,...hist],time,grow,RMo?0:1);seatRider()}
-    function camF(snap){if(!on||pano||phase==="glow")return false;const f=ry.seat(.09),F0=ry.F[0],fx=-F0.T.x,fz=-F0.T.z,L=Math.hypot(fx,fz)||1,nar=camera.aspect<.9,d=Math.max(7,Math.min(34,dist*.95))*(nar?1.5:1);
-      const P=player.position,cx=C.x-P.x,cz=C.z-P.z,cd=Math.hypot(cx,cz)||1,w=cd>95?0:(manualT>0?.15:.35)*(nar?.4:1);cam.set(P.x-fx/L*d-cx/cd*d*.3*w/.35,P.y+d*(nar?.5:.42)+1.6,P.z-fz/L*d-cz/cd*d*.3*w/.35);camL.set(P.x+fx/L*9,P.y+.5,P.z+fz/L*9).lerp(_cC.set(C.x,Math.min(P.y,10),C.z),w);try{CLS.forEach(c=>c.visible=c.position.distanceTo(camera.position)>45)}catch(e){}
-      if(snap)camera.position.copy(cam);else camera.position.lerp(cam,RMo?.05:.08);camera.lookAt(camL);if(Math.abs(camera.near-.2)>.03){camera.near=.2;camera.updateProjectionMatrix()}
+    let camT0=0;
+    function camF(snap){if(!on||pano||phase==="glow")return false;const F0=ry.F[0],fx=-F0.T.x,fz=-F0.T.z,L=Math.hypot(fx,fz)||1,nar=camera.aspect<.9,d=Math.max(7,Math.min(34,dist*.95))*(nar?1.5:1);
+      const now=performance.now(),cdt=Math.min(.1,(now-(camT0||now))/1000);camT0=now;
+      const P=player.position,cx=C.x-P.x,cz=C.z-P.z,cd=Math.hypot(cx,cz)||1,lookA=Math.max(0,1-Math.abs(ryaw)*1.5-Math.abs(rpit)),w=autoFly&&cd<95?.3*(nar?.4:1)*lookA:0;
+      const a=Math.atan2(-fx,-fz)+ryaw,el=Math.max(.05,Math.min(1.25,(nar?.46:.4)+rpit));
+      cam.set(P.x+Math.sin(a)*Math.cos(el)*d-cx/cd*d*.3*w/.35,P.y+Math.sin(el)*d+1.6,P.z+Math.cos(a)*Math.cos(el)*d-cz/cd*d*.3*w/.35);
+      camL.set(P.x+fx/L*9*lookA,P.y+.5+(1-lookA)*.6,P.z+fz/L*9*lookA).lerp(_cC.set(C.x,Math.min(P.y,10),C.z),w);try{CLS.forEach(c=>c.visible=c.position.distanceTo(camera.position)>45)}catch(e){}
+      if(snap)camera.position.copy(cam);else camera.position.lerp(cam,1-Math.exp(-cdt*(lk?18:RMo?4:7)));camera.lookAt(camL);if(Math.abs(camera.near-.2)>.03){camera.near=.2;camera.updateProjectionMatrix()}
       sun.position.set(player.position.x+20,player.position.y+40,player.position.z+16);sun.target.position.set(player.position.x,0,player.position.z);return true}
     ticks.push(dt=>tick(dt));
-    return {start,land,drag,cam:camF,get on(){return on},set dragging(v){dragS=v;if(!v){uSteer=0;uAlt=0}},debug:()=>({head:head.toArray(),h,v,phase,hist:hist.length}),ff:s=>{for(let t=0;t<s;t+=.05)tick(.05);camF(true)}}})();
+    return {start,land,lookStart,look,lookEnd,resetLook,cam:camF,get on(){return on},get auto(){return autoFly},debug:()=>({head:head.toArray(),h,v,phase,hist:hist.length,topC}),ff:s=>{for(let t=0;t<s;t+=.05)tick(.05);camF(true)}}})();
   $("g3Ride").onclick=()=>RIDE.on?RIDE.land():RIDE.start();
   const sayJ=t=>{try{api.say(api.spOf?t:plain(t))}catch(e){}};
   function spotCard(id){const s=spots[id];if(!s)return;const [,j,v,ex]=s;const L=seen[m]||[];const isNew=!L.includes(id);if(isNew){seen[m]=[...L,id];try{localStorage.setItem("g3-scene",JSON.stringify(seen))}catch(e){}upd()}
@@ -2045,11 +2074,15 @@ export async function startScene(root,m,api){
   $("g3Exit").onclick=()=>api.exit();$("g3Prev").onclick=()=>api.go((m+11)%12);$("g3Next").onclick=()=>api.go((m+1)%12);
   const occS=occluder(scene,camera,()=>[player.position]);let raf=0,last=performance.now(),alive=true;const fwd=new THREE.Vector3(),right=new THREE.Vector3();
   function loop(t){if(!alive)return;raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;let moving=false;const sp=5.4*dt,p=player.position;
-    if(RIDE&&RIDE.on){}else if(keys.size){fwd.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(-fwd.z,0,fwd.x);let mx=0,mz=0;
+    const wk=["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].some(k=>keys.has(k));
+    if(RIDE&&RIDE.on){}else if(wk||joy.on){fwd.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(-fwd.z,0,fwd.x);let mx=0,mz=0;
       if(keys.has("w")||keys.has("arrowup")){mx+=fwd.x;mz+=fwd.z}if(keys.has("s")||keys.has("arrowdown")){mx-=fwd.x;mz-=fwd.z}if(keys.has("d")||keys.has("arrowright")){mx+=right.x;mz+=right.z}if(keys.has("a")||keys.has("arrowleft")){mx-=right.x;mz-=right.z}
-      const l=Math.hypot(mx,mz);if(l>0){mx/=l;mz/=l;moving=step(mx*sp,mz*sp);player.rotation.y=Math.atan2(mx,mz)}}
+      if(joy.on){mx+=fwd.x*-joy.y+right.x*joy.x;mz+=fwd.z*-joy.y+right.z*joy.x}
+      const l=Math.hypot(mx,mz);if(l>.12){const k=wk?1:Math.max(.35,Math.min(1,l));mx/=l;mz/=l;moving=step(mx*sp*k,mz*sp*k);player.rotation.y=Math.atan2(mx,mz)}}
     else if(target){const dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz);if(d>.15){const k=Math.min(sp,d)/d;moving=step(dx*k,dz*k);player.rotation.y=Math.atan2(dx,dz);if(!moving)target=null}else target=null}
     if(pano&&!dragging&&!down&&!window.__g3still)yaw+=dt*.05;
+    if(!pano&&!(RIDE&&RIDE.on)){if(yawGoal!=null){let d=yawGoal-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*Math.min(1,dt*7);if(Math.abs(d)<.01)yawGoal=null}
+      else if(moving&&!dragging&&performance.now()-camHold>1500){let d=player.rotation.y+Math.PI-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<1.3)yaw+=d*Math.min(1,dt*1.2)}}
     animChar(player,dt,moving);ticks.forEach(f=>f(dt));
     scene.children.forEach(o=>{if(o.userData.billboard)o.lookAt(camera.position)});if(!pano)occS();else occS.clear&&occS.clear();
     placeCam(false);renderer.render(scene,camera)}
