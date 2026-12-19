@@ -82,7 +82,7 @@ function lnIco(ic){ic=String(ic||"");if(ic[0]!=="@")return ic;
     if(t.startsWith("clk:")){const[h,m]=t.slice(4).split(":").map(Number);return bicoClock(h,m,"ln-bt")}
     return bico(t,"ln-bt")}).join("")}
 /* cùng hình nhưng đặt vào trong một SVG khác (sơ đồ toà nhà) */
-function lnIcoIn(ic,x,y,sz){return lnIco(ic).replace(/<span class="ln-cb[^"]*">|<\/span>/g,"").replace(/<svg class="(bt|cb)[^"]*"/,`<svg x="${x}" y="${y}" width="${sz}" height="${sz}"`)}
+function lnIcoIn(ic,x,y,sz){if(/^@cb:/.test(ic))return `<svg x="${x}" y="${y}" width="${sz}" height="${sz}" viewBox="0 0 100 100" style="clip-path:circle(50%)"><rect width="100" height="100" fill="#fff4ea"/>${cbBust(ic.slice(4),{bg:false,raw:true,expr:"joy"})}</svg>`;return lnIco(ic).replace(/<span class="ln-cb[^"]*">|<\/span>/g,"").replace(/<svg class="(bt|cb)[^"]*"/,`<svg x="${x}" y="${y}" width="${sz}" height="${sz}"`)}
 function lnOptPic(n,s,it,bi){const I=(LN_ILL[n]||{})[s.id];if(!I)return null;if(I.items&&I.items[it.id])return I.items[it.id][bi]||null;return I.all||null}
 function lnScene(n,s){const I=(LN_ILL[n]||{})[s.id];if(!I)return "";const K=I.scene;let h="";
   const tile=([ic,jp,vi],k)=>`<div class="ln-tile"><span class="ln-k">${k}</span><span class="ln-ic2" aria-hidden="true">${lnIco(ic)}</span><b lang="ja">${esc(jp)}</b>${vi?`<small>${esc(vi)}</small>`:""}</div>`;
