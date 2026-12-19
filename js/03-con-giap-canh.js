@@ -338,7 +338,7 @@ function drawScene(m,dir){
   box.insertAdjacentHTML("beforeend",`<svg class="sv ${olds.length&&olds[0].classList.contains("sv")?"enter":"first"}" viewBox="0 0 1200 440" preserveAspectRatio="xMidYMax slice"><defs>${defs}</defs><g class="L1">${far}</g><g class="L2">${mid}</g><g class="L3">${near}</g></svg>`);
   document.documentElement.style.setProperty("--sky",S.sky);document.documentElement.style.setProperty("--bk",["#2e4a8a", "#2e4a8a", "#b8577a", "#b8577a", "#2e4a8a", "#2f6a7a", "#2e4a8a", "#4a3a8a", "#2e4a8a", "#b8562f", "#b8562f", "#2e4a8a"][m]);
   $("branch").style.setProperty("--bloom",S.bloom);
-  $("place").textContent="📍 "+S.name;
+  $("place").innerHTML=bico("pin","bt-in")+esc(S.name);
   PART.pa=new Path2D(SHAPES[S.ps]);PART.ca=S.pc;
 }
 

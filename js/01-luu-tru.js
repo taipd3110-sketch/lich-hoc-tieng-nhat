@@ -44,7 +44,7 @@ function showAcct(){
   canEdit=owner||!FIREBASE_CONFIG;applyRO();
   $("btnLogin").hidden=on||!FIREBASE_CONFIG;$("btnLogout").hidden=!on;
   $("loginBar").hidden=owner||!FIREBASE_CONFIG;
-  $("loginMsg").textContent=on?"Tài khoản này chỉ được xem lịch. Chỉ Tài mới chỉnh sửa được.":"👀 Bạn đang xem lịch học tiếng Nhật của Tài. Chỉ Tài mới chỉnh sửa được.";$("loginMsg").innerHTML=`<span class="lm-l">${esc($("loginMsg").textContent)}</span><span class="lm-s">${on?"Tài khoản này chỉ được xem":"👀 Đang xem lịch của Tài (chỉ xem)"}</span>`;
+  $("loginMsg").textContent=on?"Tài khoản này chỉ được xem lịch. Chỉ Tài mới chỉnh sửa được.":"Bạn đang xem lịch học tiếng Nhật của Tài. Chỉ Tài mới chỉnh sửa được.";$("loginMsg").innerHTML=`${on?"":bico("eye","bt-in")}<span class="lm-l">${esc($("loginMsg").textContent)}</span><span class="lm-s">${on?"Tài khoản này chỉ được xem":"Đang xem lịch của Tài (chỉ xem)"}</span>`;
   $("loginBtn2").hidden=on;
   $("acctWho").textContent=on?`Đang đăng nhập: ${fbUser.email||fbUser.displayName||"tài khoản Google"}${owner?" (chủ lịch, được chỉnh sửa)":" (chỉ xem)"}`:"";
 }

@@ -196,7 +196,7 @@ function tkRender(){
   try{sessionStorage.setItem("tk-reach",reach)}catch(e){}
   tkRun(P,last,reach);
 }
-let tkRunId=0,tkFlip=false,tkAnim=null;
+let tkRunId=0,tkFlip=false,tkAnim=null;const TK_RAD=27;
 function tkRun(P,last,reach){
   const road=document.querySelector("#tkMap .tk-r0"),W=$("tkWalker"),Pt=$("tkPet");if(!road||!W)return;const id=++tkRunId;
   const lenTo=k=>{if(k<=0)return 0;const t=document.createElementNS("http://www.w3.org/2000/svg","path");t.setAttribute("d",tkPath(P,0,k));road.parentNode.appendChild(t);const v=t.getTotalLength();t.remove();return v};
@@ -206,13 +206,16 @@ function tkRun(P,last,reach){
   if(!An){const fk=reach>last?last:(!ran?Math.max(0,reach-1):reach);if(fk!==reach)An=tkAnim={fromK:fk,toK:reach,t0:now0,dur:0}}
   const to=lenTo(reach),from=An?lenTo(An.fromK):to;if(An&&!An.dur)An.dur=Math.min(4200,Math.max(1400,(to-from)*4));
   const at=l=>road.getPointAtLength(Math.max(0,l));
-  const put=l=>{const a=at(l-LEAD),b=at(l-LEAD-GAP),d=at(l-LEAD+3);if(Math.abs(d.x-a.x)>.3)tkFlip=d.x<a.x;
-    W.style.left=a.x+"px";W.style.top=a.y+"px";Pt.style.left=b.x+"px";Pt.style.top=b.y+"px";W.classList.toggle("flip",tkFlip);Pt.classList.toggle("flip",tkFlip)};
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches||to-from<1){put(to);return}
+  const put=(l,rest)=>{const a=at(l-LEAD),b=at(l-LEAD-GAP),d=at(l-LEAD+3);if(Math.abs(d.x-a.x)>.3)tkFlip=d.x<a.x;
+    if(rest){/* đứng yên: Tài đứng trên đồng xu trạm hiện tại, Tonton đứng cạnh, không đè lên trạm đã qua */
+      const s=at(l),R=TK_RAD;W.style.left=s.x+"px";W.style.top=(s.y-R+6)+"px";Pt.style.left=(s.x+(tkFlip?34:-34))+"px";Pt.style.top=(s.y-R+12)+"px"}
+    else{W.style.left=a.x+"px";W.style.top=a.y+"px";Pt.style.left=b.x+"px";Pt.style.top=b.y+"px"}
+    W.classList.toggle("flip",tkFlip);Pt.classList.toggle("flip",tkFlip)};
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches||to-from<1){put(to,1);return}
   try{sessionStorage.setItem("tk-ran","1")}catch(e){}
   const dur=An.dur,t0=An.t0;W.classList.add("run");Pt.classList.add("run");
   (function step(t){if(id!==tkRunId)return;const k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;put(from+(to-from)*e);W.classList.toggle("f2",Math.floor(t/140)%2===1);
-    if(k<1)requestAnimationFrame(step);else{tkAnim=null;W.classList.remove("run","f2");Pt.classList.remove("run");put(to)}})(performance.now());
+    if(k<1)requestAnimationFrame(step);else{tkAnim=null;W.classList.remove("run","f2");Pt.classList.remove("run");put(to,1)}})(performance.now());
 }
 
 $("tkMap").addEventListener("click",e=>{const b=e.target.closest(".tk-st");if(b)lsOpenLesson(Number(b.dataset.n))});
@@ -420,7 +423,7 @@ function lsRenderLesson(n){
   lsTabTo("v",true);
   lsRenderVocab(true);
   const R=(D&&D.ref)||[];
-  $("lkRef").innerHTML=R.length?`<div class="vgh-ref">📚 Từ và thông tin tham khảo</div>`+R.map(([t,h],i)=>`<details class="refcard"${i===0?" open":""}><summary>${esc(t)}</summary><div class="gmd">${h}</div></details>`).join(""):"";
+  $("lkRef").innerHTML=R.length?`<div class="vgh-ref">${bico("books","bt-grp")}Từ và thông tin tham khảo</div>`+R.map(([t,h],i)=>`<details class="refcard"${i===0?" open":""}><summary>${esc(t)}</summary><div class="gmd">${h}</div></details>`).join(""):"";
   const G=D?D.g:g.map(x=>[x,"Phần giải thích đang được soạn.",[]]);
   $("lkGc").textContent=G.length;
   const egHtml=eg=>eg.map(([j0,v])=>{const [lb,j]=egSplit(j0);return `<div class="geg" data-jp="${esc(j)}" data-vi="${esc(v)}"><div class="gj">${lb?`<span class="glbl">${esc(lb)}</span>`:""}${rb(j)}</div><div class="rmj">${esc(j.split("\n").map(x=>roma(kanaOf(x))).join("\n"))}</div><div class="gv">${esc(v)}</div>${sayBtnHtml(j,"Nghe câu ví dụ")}</div>`}).join("");
@@ -430,11 +433,11 @@ function lsRenderLesson(n){
   if(D&&D.p&&D.p.length)html+=card("文","Mẫu câu cơ bản (文型)",null,D.p,"gsum");
   html+=G.map(([p,ex,eg,th],i)=>card(i+1,p,ex,eg,"",th)).join("");
   if(D&&D.e&&D.e.length)html+=card("例","Ví dụ thực hành (例文)",null,D.e,"gsum");
-  if(D&&D.c)html+=card("🎎","Góc văn hóa: "+D.c[0],{html:D.c[1]},[],"gcult");
+  if(D&&D.c)html+=card("化","Góc văn hóa: "+D.c[0],{html:D.c[1]},[],"gcult");
   if(D&&D.hb)html+=`<p class="lk-src">Nội dung bài này theo tài liệu mở “Cẩm nang toàn diện tự học tiếng Nhật sơ cấp N5”.</p>`;
   $("lkGram").innerHTML=html;addRomaji($("lkGram"));try{gMark($("lkGram"))}catch(e){}
   if(hasD){
-    $("dlgT").innerHTML=`<span class="dlg-ic">🎎</span> ${esc(D.d.t)}`+(D.d.ctx?`<small class="dlg-ctx">${esc(D.d.ctx)}</small>`:"");
+    $("dlgT").innerHTML=`<span class="dlg-ic">${bico("speech","bt-grp")}</span> ${esc(D.d.t)}`+(D.d.ctx?`<small class="dlg-ctx">${esc(D.d.ctx)}</small>`:"");
     const me=who=>who==="タイ"||/^nam\b/i.test(who);
     $("lkDlg").innerHTML=D.d.l.map(([who,j,v,ro],i)=>`<div class="dl${me(who)?" me":""}" style="--d:${i*90}ms" data-jp="${esc(j)}" data-vi="${esc(v)}"><div class="dl-who" title="${esc(who==="タイ"?"Tài":who)}">${dlAva(who,j)}</div><div class="dl-b"><div class="dl-name">${who==="タイ"?"Tài":esc(who)}</div><div class="gj">${rb(j)}</div><div class="rmj">${esc(ro||roma(kanaOf(j)))}</div><div class="gv">${esc(v)}</div></div>${sayBtnHtml(plainOf(j),"Nghe câu này")}</div>`).join("");
   }
@@ -450,7 +453,7 @@ function lsRenderVocab(force){
   const word=(it,compact)=>{const [w,r,m,mine,k]=it;
     return `<${compact?"span":"li"} class="${compact?"vchip":""}${mine?" mine":""}" data-jp="${esc(r||w)}" data-vi="${esc(m)}"><span class="vtx"><span class="vw">${esc(w)}${mine&&!compact?` <i class="mtag">của tôi</i>`:""}</span><span class="vr">${esc(r)}</span><span class="rmj">${esc(/[\[［]/.test(r||w)?roma((r||w).replace(/([をにがへでと])〜/g,"$1 〜")):romaWord(r||w))}</span><span class="vm">${esc(m)}</span></span><span class="vact">${sayBtnHtml(r||w,"Nghe: "+w)}${mine&&canEdit?`<button type="button" class="mdel" data-del="${k}" aria-label="Xóa từ ${esc(w)}">✕</button>`:""}</span></${compact?"span":"li"}>`};
   let d=0;
-  $("lkVocab").innerHTML=v.length?G.map(o=>`<li class="vgh" style="--d:${(d++)*40}ms"><span>${esc(o.name)}</span><em>${o.items.length}</em></li>`+(o.compact?`<li class="vrow" style="--d:${(d++)*40}ms">${o.items.map(it=>word(it,true)).join("")}</li>`:o.items.map(it=>word(it,false).replace("<li ",`<li style="--d:${Math.min(d++,24)*30}ms" `)).join(""))).join("")
+  $("lkVocab").innerHTML=v.length?G.map(o=>`${(g=>`<li class="vgh${g.ic?" has-ic":""}" style="--d:${(d++)*40}ms">${g.ic}<span>${esc(g.text)}</span><em>${o.items.length}</em></li>`)(btGroupName(o.name))}`+(o.compact?`<li class="vrow" style="--d:${(d++)*40}ms">${o.items.map(it=>word(it,true)).join("")}</li>`:o.items.map(it=>word(it,false).replace("<li ",`<li style="--d:${Math.min(d++,24)*30}ms" `)).join(""))).join("")
     :`<li class="vempty">${lsOnlyMine?"Bạn chưa nhập từ nào cho bài này.":"Bài này chưa có từ nào."}${canEdit?" Thêm từ ở ô bên dưới nhé!":""}</li>`;
   $("lkVMode").parentElement.hidden=!v.length;
   if(!$("fcWrap").hidden){if(v.length){fcOrder=null;fcRender()}else{$("fcWrap").hidden=true;$("lkVocab").hidden=false}}

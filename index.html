@@ -34,7 +34,7 @@
   <a class="skip" href="#" id="skipLink">Bỏ qua, tới nội dung chính</a>
   <nav class="topnav" aria-label="Menu chính">
     <a class="brand" href="#"><span class="bmark" aria-hidden="true">日</span><span class="bname">Tài · 日本語</span></a>
-    <button class="scenebtn-nav" id="sceneBtn2" type="button" aria-label="Ngắm cảnh: ẩn giao diện để ngắm phong cảnh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg></button>
+    <button class="scenebtn-nav" id="sceneBtn2" type="button" aria-label="Ngắm cảnh: ẩn giao diện để ngắm phong cảnh" title="Ngắm cảnh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg><span>Ngắm cảnh</span></button>
     <div class="instgrp" id="installBtn" hidden>
       <button class="installbtn and" id="instAndroid" type="button" aria-label="Cài app cho Android"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg><span>Android</span></button>
       <button class="installbtn ios" id="instIOS" type="button" aria-label="Cài app cho iOS"><span class="apl" aria-hidden="true"></span><span>iOS</span></button>
@@ -329,7 +329,7 @@
       <h2>Bảng đếm số <small>数え方</small></h2>
       <div class="ctabs ntabs" id="nCTabs" role="tablist" aria-label="Chọn phần của bảng"></div>
     </div>
-    <div class="lsplay nplay" data-scope="n"><button class="lp-go" type="button"></button><label class="lp-opt"><input type="checkbox" class="lp-vi"> Đọc cả tiếng Việt</label><label class="lp-opt"><input type="checkbox" class="lp-loop"> Lặp lại</label><select class="lp-rate" aria-label="Tốc độ đọc"><option value="0.65">🐢 Chậm</option><option value="0.85">Vừa</option><option value="1">🐇 Nhanh</option></select><button class="lp-voice" type="button">🎙️ Giọng</button><span class="lp-st" aria-live="polite"></span></div>
+    <div class="lsplay nplay" data-scope="n"><button class="lp-go" type="button"></button><label class="lp-opt"><input type="checkbox" class="lp-vi"> Đọc cả tiếng Việt</label><label class="lp-opt"><input type="checkbox" class="lp-loop"> Lặp lại</label><select class="lp-rate" aria-label="Tốc độ đọc"><option value="0.65">Chậm</option><option value="0.85">Vừa</option><option value="1">Nhanh</option></select><button class="lp-voice" type="button"><i data-bt="mic"></i>Giọng</button><span class="lp-st" aria-live="polite"></span></div>
     <div class="qchart" id="nChart"></div>
   </section>
   </div>
@@ -342,7 +342,7 @@
         <button class="lq-step" type="button" data-mode="v"><span class="lq-sn">1</span><span class="lq-st"><b>語彙 Ôn từ vựng</b><small id="tqInfoV"></small></span><span class="lq-sb" id="tqLastV"></span></button>
         <button class="lq-step" type="button" data-mode="g"><span class="lq-sn">2</span><span class="lq-st"><b>文法 Ôn ngữ pháp</b><small id="tqInfoG"></small></span><span class="lq-sb" id="tqLastG"></span></button>
         <button class="lq-step" type="button" data-mode="x"><span class="lq-sn">3</span><span class="lq-st"><b>問題 Bài tập tình huống</b><small id="tqInfoX"></small></span><span class="lq-sb" id="tqLastX"></span></button>
-        <button class="lq-step final" type="button" data-mode="all"><span class="lq-sn">⛩️</span><span class="lq-st"><b>総合 Bài tổng hợp</b><small id="tqInfoA"></small></span><span class="lq-sb" id="tqLastA"></span></button>
+        <button class="lq-step final" type="button" data-mode="all"><span class="lq-sn"><i data-bt="torii" class="bt-seal"></i></span><span class="lq-st"><b>総合 Bài tổng hợp</b><small id="tqInfoA"></small></span><span class="lq-sb" id="tqLastA"></span></button>
       </div>
     </div>
     <div id="tqEx" class="lq-ex" hidden>
@@ -463,7 +463,7 @@
     </div>
     <div class="lk-soon" id="lkSoon" hidden></div>
     <div id="lk_v" class="lkpane">
-      <div class="lk-vrow"><div class="lk-vmode" id="lkVMode"><button class="on" type="button" data-m="list" aria-pressed="true">☰ Danh sách</button><button type="button" data-m="fc" aria-pressed="false">🎴 Thẻ lật</button></div><div class="lsplay" data-scope="v"><button class="lp-go" type="button"></button><label class="lp-opt"><input type="checkbox" class="lp-vi"> Đọc cả nghĩa</label><label class="lp-opt"><input type="checkbox" class="lp-loop"> Lặp lại</label><select class="lp-rate" aria-label="Tốc độ đọc"><option value="0.65">🐢 Chậm</option><option value="0.85">Vừa</option><option value="1">🐇 Nhanh</option></select><button class="lp-voice" type="button">🎙️ Giọng</button><span class="lp-st" aria-live="polite"></span></div></div>
+      <div class="lk-vrow"><div class="lk-vmode" id="lkVMode"><button class="on" type="button" data-m="list" aria-pressed="true">☰ Danh sách</button><button type="button" data-m="fc" aria-pressed="false"><i data-bt="cards"></i>Thẻ lật</button></div><div class="lsplay" data-scope="v"><button class="lp-go" type="button"></button><label class="lp-opt"><input type="checkbox" class="lp-vi"> Đọc cả nghĩa</label><label class="lp-opt"><input type="checkbox" class="lp-loop"> Lặp lại</label><select class="lp-rate" aria-label="Tốc độ đọc"><option value="0.65">Chậm</option><option value="0.85">Vừa</option><option value="1">Nhanh</option></select><button class="lp-voice" type="button"><i data-bt="mic"></i>Giọng</button><span class="lp-st" aria-live="polite"></span></div></div>
       <div class="fcwrap" id="fcWrap" hidden>
         <div class="fcbar" aria-hidden="true"><i id="fcBar"></i></div>
         <div class="fcbox"><button class="fc" id="fcCard" type="button" aria-label="Chạm để lật thẻ"><span class="fc-in"><span class="fc-face front" id="fcFront"></span><span class="fc-face back" id="fcBack"></span></span></button><span class="fc-say" id="fcSay"></span></div>
@@ -484,8 +484,8 @@
         <label class="mine-only"><input type="checkbox" id="mfOnly"> Chỉ dùng từ của tôi (ẩn từ có sẵn của trang, kể cả trong thẻ lật và bài kiểm tra)</label>
       </form>
     </div>
-    <div id="lk_g" class="lkpane" hidden><div class="lsplay" data-scope="g"><button class="lp-go" type="button"></button><label class="lp-opt"><input type="checkbox" class="lp-vi"> Đọc cả nghĩa</label><label class="lp-opt"><input type="checkbox" class="lp-loop"> Lặp lại</label><select class="lp-rate" aria-label="Tốc độ đọc"><option value="0.65">🐢 Chậm</option><option value="0.85">Vừa</option><option value="1">🐇 Nhanh</option></select><button class="lp-voice" type="button">🎙️ Giọng</button><span class="lp-st" aria-live="polite"></span></div><div class="glist" id="lkGram"></div></div>
-    <div id="lk_d" class="lkpane" hidden><div class="lsplay" data-scope="d"><button class="lp-go" type="button"></button><label class="lp-opt"><input type="checkbox" class="lp-vi"> Đọc cả nghĩa</label><label class="lp-opt"><input type="checkbox" class="lp-loop"> Lặp lại</label><select class="lp-rate" aria-label="Tốc độ đọc"><option value="0.65">🐢 Chậm</option><option value="0.85">Vừa</option><option value="1">🐇 Nhanh</option></select><button class="lp-voice" type="button">🎙️ Giọng</button><span class="lp-st" aria-live="polite"></span></div><div class="dlg-t" id="dlgT"></div><div class="dlg" id="lkDlg"></div></div>
+    <div id="lk_g" class="lkpane" hidden><div class="lsplay" data-scope="g"><button class="lp-go" type="button"></button><label class="lp-opt"><input type="checkbox" class="lp-vi"> Đọc cả nghĩa</label><label class="lp-opt"><input type="checkbox" class="lp-loop"> Lặp lại</label><select class="lp-rate" aria-label="Tốc độ đọc"><option value="0.65">Chậm</option><option value="0.85">Vừa</option><option value="1">Nhanh</option></select><button class="lp-voice" type="button"><i data-bt="mic"></i>Giọng</button><span class="lp-st" aria-live="polite"></span></div><div class="glist" id="lkGram"></div></div>
+    <div id="lk_d" class="lkpane" hidden><div class="lsplay" data-scope="d"><button class="lp-go" type="button"></button><label class="lp-opt"><input type="checkbox" class="lp-vi"> Đọc cả nghĩa</label><label class="lp-opt"><input type="checkbox" class="lp-loop"> Lặp lại</label><select class="lp-rate" aria-label="Tốc độ đọc"><option value="0.65">Chậm</option><option value="0.85">Vừa</option><option value="1">Nhanh</option></select><button class="lp-voice" type="button"><i data-bt="mic"></i>Giọng</button><span class="lp-st" aria-live="polite"></span></div><div class="dlg-t" id="dlgT"></div><div class="dlg" id="lkDlg"></div></div>
     <div id="lk_n" class="lkpane ln" hidden></div>
     <div id="lk_q" class="lkpane" hidden>
       <div id="lqStart" class="lq-start">
@@ -494,7 +494,7 @@
           <button class="lq-step" type="button" data-mode="v"><span class="lq-sn">1</span><span class="lq-st"><b>語彙 Ôn từ vựng</b><small id="lqInfoV"></small></span><span class="lq-sb" id="lqBestV"></span></button>
           <button class="lq-step" type="button" data-mode="g"><span class="lq-sn">2</span><span class="lq-st"><b>文法 Ôn ngữ pháp</b><small id="lqInfoG"></small></span><span class="lq-sb" id="lqBestG"></span></button>
           <button class="lq-step" type="button" data-mode="x"><span class="lq-sn">3</span><span class="lq-st"><b>問題 Bài tập vận dụng</b><small id="lqInfoX"></small></span><span class="lq-sb" id="lqBestX"></span></button>
-          <button class="lq-step final" type="button" data-mode="all"><span class="lq-sn">⛩️</span><span class="lq-st"><b>練習 Bài kiểm tra tổng</b><small><span id="lqCount"></span> câu · đúng từ 80% là qua bài</small></span><span class="lq-sb" id="lqBest"></span></button>
+          <button class="lq-step final" type="button" data-mode="all"><span class="lq-sn"><i data-bt="torii" class="bt-seal"></i></span><span class="lq-st"><b>練習 Bài kiểm tra tổng</b><small><span id="lqCount"></span> câu · đúng từ 80% là qua bài</small></span><span class="lq-sb" id="lqBest"></span></button>
         </div>
       </div>
       <div id="lqEx" class="lq-ex" hidden>
@@ -592,7 +592,7 @@
 </div>
 <div class="vpanel" id="vPanel" hidden role="dialog" aria-modal="true" aria-labelledby="vpT">
   <div class="vp-card">
-    <div class="vp-h"><h3 id="vpT">🎙️ Giọng đọc <small>声</small></h3><button class="vp-x" id="vpClose" type="button" aria-label="Đóng">✕</button></div>
+    <div class="vp-h"><h3 id="vpT"><i data-bt="mic"></i>Giọng đọc <small>声</small></h3><button class="vp-x" id="vpClose" type="button" aria-label="Đóng">✕</button></div>
     <label class="vp-l">Giọng tiếng Nhật <span>♀ là giọng nữ · ✨ là giọng chất lượng cao</span></label>
     <div class="vp-row"><select id="vpJa"></select><button class="say" id="vpTryJa" type="button" aria-label="Nghe thử giọng Nhật"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w1" d="M16 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
     <p class="vp-note" id="vpJaNote" hidden>Máy chưa có giọng tiếng Nhật. iPhone: Cài đặt › Trợ năng › Nội dung được đọc › Giọng nói › Tiếng Nhật. Android: Cài đặt › Chuyển văn bản thành giọng nói › tải dữ liệu tiếng Nhật.</p>

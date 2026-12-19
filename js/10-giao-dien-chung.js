@@ -3,9 +3,9 @@ const SEASON=["Mùa đông","Mùa đông","Mùa xuân","Mùa xuân","Mùa xuân"
 function updSceneBar(){$("scPlace").textContent=SCENE[view.m].name;$("scMonth").textContent=`Tháng ${view.m+1} · ${SEASON[view.m]}`}
 function setSceneView(on){
   document.body.classList.toggle("sceneview",on);
-  $("sceneBar").hidden=!on;$("sceneBtn").setAttribute("aria-pressed",on);
+  $("sceneBar").hidden=!on;$("sceneBtn").setAttribute("aria-pressed",on);$("sceneBtn2").setAttribute("aria-pressed",on);
   if(on){updSceneBar();setTimeout(()=>$("sceneBack").focus({preventScroll:true}),60)}
-  else $("sceneBtn").focus({preventScroll:true});
+  else $("sceneBtn2").focus({preventScroll:true});
 }
 $("sceneBtn").onclick=()=>{sceneFrom=/^#(pho|canh)-/.test(location.hash)?"#":(location.hash||"#");location.hash="#canh-"+((themeM??now.getMonth())+1)};
 $("sceneBack").onclick=()=>setSceneView(false);

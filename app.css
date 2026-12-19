@@ -1398,7 +1398,7 @@ body.sceneview .scenebtn{opacity:0;pointer-events:none}
 .view-in .lkcard,.view-in .lsec{animation:cardRise .6s cubic-bezier(.2,.8,.2,1) both}
 .view-in .lsec+.lsec{animation-delay:.08s}
 @keyframes cardRise{from{opacity:0;transform:translateY(22px) scale(.985)}}
-@media (max-width:520px){.lk-branch{width:46%;opacity:.8}.lk-enso{inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px)}.lq-steps::before{left:29px}}
+@media (max-width:520px){.lk-branch{width:34%;right:-16px;top:-16px;opacity:.5}.lk-enso{inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px)}.lq-steps::before{left:29px}}
 .rmx.rmin{animation:rmIn .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes rmIn{from{opacity:0;transform:translateY(-4px);filter:blur(3px)}}
 .lq-q .rmx{display:block;margin-top:4px}
@@ -1761,7 +1761,11 @@ li.es,.es{display:flex!important;align-items:center;gap:12px;padding:12px 14px!i
 .ks-x{position:absolute;top:-4px;right:-4px;width:32px;height:32px;border-radius:50%;border:1px solid #f3c2d4;background:#fff;color:var(--muted);cursor:pointer;font-size:.85rem}
 .ks-src{font-size:.68rem;color:var(--muted)}
 #qChart .qc.picked{outline:2px solid var(--md);outline-offset:1px}
-.scenebtn-nav{display:none}
+/* Ngắm cảnh: nằm trên thanh menu ở mọi cỡ màn hình, không còn nút nổi che nội dung */
+.scenebtn{display:none!important}
+.scenebtn-nav{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 12px;flex:none;border-radius:999px;border:1.5px solid #f3c2d4;background:#fff;color:var(--md-ink);font:inherit;font-weight:700;font-size:.84rem;cursor:pointer;transition:background .2s,transform .2s}
+.scenebtn-nav:hover{background:var(--sakura-soft);transform:translateY(-1px)}
+.scenebtn-nav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .lm-s{display:none}
 @media (max-width:700px){
   .loginbar{flex-wrap:nowrap;padding:8px 10px 8px 12px;font-size:.8rem;gap:8px;border-width:1.5px}
@@ -1770,6 +1774,7 @@ li.es,.es{display:flex!important;align-items:center;gap:12px;padding:12px 14px!i
   .installbtn{padding:7px 10px}.installbtn.and span,.installbtn.ios span:not(.apl){display:none}.installbtn .ico{margin-right:0}
   .scenebtn{display:none}
   .scenebtn-nav{display:inline-grid;place-items:center;width:38px;height:38px;flex:none;border-radius:50%;border:1.5px solid #f3c2d4;background:#fff;color:var(--md-ink);cursor:pointer;padding:0}
+  .scenebtn-nav span{display:none}
   .scenebtn-nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
   #viewQuiz .qhero:not(.lshero) .qhero-pet,#viewQuiz .qhero:not(.lshero) .qhero-sub{display:none}
   .kstroke{gap:10px;padding:8px 10px}.ks-svg{width:96px;height:96px}.ks-svg.small{width:68px;height:68px}.ks-k{font-size:1.3rem}
@@ -1779,4 +1784,41 @@ li.es,.es{display:flex!important;align-items:center;gap:12px;padding:12px 14px!i
   .gcomp .gc-pet{width:76px!important;height:76px!important;align-self:start}
   .gcomp .gc-top,.gcomp .gc-week{justify-content:flex-start!important}
   .gcomp .gc-steps{grid-column:1/-1}
+}
+@media (max-width:960px) and (min-width:701px){.scenebtn-nav span{display:none}.scenebtn-nav{width:38px;padding:0;justify-content:center}}
+/* ---------- bộ biểu tượng vẽ tay (js/00-bieu-tuong.js), thay emoji ---------- */
+svg.bt{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.28em;flex:none;overflow:visible}
+svg.bt-grp{width:28px;height:28px;vertical-align:middle;filter:drop-shadow(0 2px 0 rgba(90,52,70,.12))}
+svg.bt-in{width:1.2em;height:1.2em;margin-right:6px;vertical-align:-.3em}
+svg.bt-btn{width:20px;height:20px;margin-right:6px;vertical-align:-5px}
+svg.bt-big{width:76px;height:76px}
+svg.bt-seal{width:26px;height:26px}
+.lq-sn svg.bt-seal path,.lq-sn svg.bt-seal rect{stroke:#fff}
+.lk-vmode button svg.bt,.lsplay button svg.bt,#vpT svg.bt{margin-right:5px;width:18px;height:18px;vertical-align:-4px}
+.vlist li.vgh.has-ic::before{display:none}
+.vlist li.vgh.has-ic{gap:9px}
+.vgh-ref svg.bt-grp{margin-right:0}
+.dlg-ic svg.bt-grp{width:26px;height:26px;vertical-align:-6px}
+.loginbar svg.bt-in{width:22px;height:22px;flex:none;margin-right:2px}
+.rate.place svg.bt-in{width:16px;height:16px;margin-right:4px;vertical-align:-3px}
+.ln-tip svg.bt-in{width:20px;height:20px}
+/* hình trong luyện nghe: nhân vật chibi tròn, đồ vật vẽ phẳng */
+.ln-ic2{display:inline-flex;gap:3px;align-items:center;justify-content:center;min-height:46px}
+.ln-ic2 svg.bt{width:44px;height:44px}
+.ln-oi{display:inline-flex;gap:2px;align-items:center}
+.ln-oi svg.bt{width:30px;height:30px}
+.ln-cb{display:inline-block;flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;border:2px solid #f3c2d4;background:#fff;box-shadow:0 2px 0 rgba(90,52,70,.10)}
+.ln-cb svg{width:100%;height:100%;display:block}
+.ln-cb.grp2{width:68px;border-radius:24px}.ln-cb.grp3{width:88px;border-radius:24px}
+.ln-oi .ln-cb{width:32px;height:32px}.ln-oi .ln-cb.grp2{width:46px;border-radius:16px}.ln-oi .ln-cb.grp3{width:60px;border-radius:16px}
+.ln-thing{display:inline-flex;align-items:center;gap:4px}.ln-thing svg.bt{width:22px;height:22px}
+/* trang Bài học trên điện thoại: phần đầu gọn một hàng để thấy bản đồ sớm */
+@media (max-width:700px){
+  .lshero{padding:14px 16px!important}
+  .lshero .qhero-in{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+  .lshero .qhero-pet,.lshero .qhero-sub{display:none!important}
+  .lshero .qhero-text{grid-column:1!important;grid-row:1}
+  .lshero .lsring{grid-column:2!important;grid-row:1;width:92px!important;height:92px!important;margin:0}
+  .lshero .lsring-t>b{font-size:1.15rem}.lshero .lsring-t span{font-size:.64rem}
+  .lshero h1{font-size:1.6rem;margin:0}
 }
