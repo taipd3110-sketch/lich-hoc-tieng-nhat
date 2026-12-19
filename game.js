@@ -411,7 +411,7 @@ const CSS=`
 .g3-joy{position:absolute;left:max(18px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 30px);width:124px;height:124px;border-radius:50%;background:rgba(255,253,248,.3);border:2px solid rgba(255,253,248,.8);box-shadow:0 6px 18px -10px rgba(40,30,60,.6);touch-action:none;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
 .g3-joy i{width:54px;height:54px;border-radius:50%;background:rgba(255,253,248,.95);box-shadow:0 4px 10px -4px rgba(40,30,60,.5);pointer-events:none;transition:transform .12s}.g3-joy.on i{transition:none;background:#fff}
 .g3-updn{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 40px);display:grid;gap:10px}.g3-updn[hidden]{display:none}.g3-updn button{width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,253,248,.94);font-size:1.15rem;font-weight:800;color:#167556;box-shadow:0 4px 12px -8px rgba(40,30,60,.5);touch-action:none;user-select:none;-webkit-user-select:none}.g3-updn button.on{background:#167556;color:#fff}
-@media (pointer:coarse){.g3-ride{top:calc(env(safe-area-inset-top,0px) + 106px);bottom:auto;left:12px;right:68px;transform:none;width:auto;flex-wrap:wrap}.g3-ride span{flex-basis:100%}.g3-hint{bottom:calc(env(safe-area-inset-bottom,0px) + 168px)}}
+@media (pointer:coarse){.g3-ride{top:calc(env(safe-area-inset-top,0px) + 106px);bottom:auto;left:12px;right:68px;transform:none;width:auto;flex-wrap:wrap}.g3-ride span{flex-basis:100%}.g3-hint{top:calc(env(safe-area-inset-top,0px) + 106px);bottom:auto;left:12px;right:68px;transform:none;max-width:none}}
 @media (prefers-reduced-motion:reduce){.g3-arw-r,.g3-pop{animation:none}}
 @media (max-width:520px){#g3Me{padding:0 12px;font-size:.85rem}.g3-title span{display:none}.g3-line{font-size:1.12rem}.g3-opt{font-size:.98rem}.g3-title b{font-size:.95rem}}
 `;
@@ -1963,16 +1963,18 @@ export async function startScene(root,m,api){
   const BKs=bakeStatic(scene,ticks);Object.values(spotObj).forEach(([o])=>{if(!o.isMesh&&!o.userData.body)bakeRig(o)});
   const WMs=wordMarkers(scene,Object.entries(spotObj).map(([k,[o,y,sc]])=>{if(o.userData.water){const g=new THREE.Object3D();g.position.set(o.position.x,0,o.position.z+((S.focus||[0,-16])[1]>-10?6:12));scene.add(g);return [k,g,1.2,1.3]}return [k,o,y,sc]}),isGotS,k=>({spot:k}));ticks.push(()=>WMs.tick(performance.now(),Math.max(1,dist/15)));
   const upd=()=>{WMs.refresh();const got=S.spots.filter(s=>(seen[m]||[]).includes(s[0])).length;$("g3Sc").textContent=`${got}/${S.spots.length}`};upd();
-  let yaw=osm?Math.atan2(startP[0]-CFG.off[0],startP[1]-CFG.off[1]):0,dist=mobile?12:13,pitch=.3;const camT=new THREE.Vector3();
+  let yaw=osm?Math.atan2(startP[0]-CFG.off[0],startP[1]-CFG.off[1]):0,dist=mobile?12:13,pitch=.46;const camT=new THREE.Vector3();let camT1=0;
   /* chế độ toàn cảnh: máy quay bay cao, quay quanh cả khu vực */
   let pano=false,panoSave=null;const pT=new THREE.Vector3(...(osm?[(startP[0]+CFG.off[0])/2,0,(startP[1]+CFG.off[1])/2]:[FC[0],0,(FC[1]+startP[1])/2]));const DMAX=()=>pano?(osm?420:120):62,DMIN=()=>pano?(osm?50:30):6;
   let shR=26,RIDE=null;
-  function placeCam(snap){if(RIDE&&RIDE.on&&RIDE.cam(snap))return;const p=pano?pT:player.position,zf=pano?1:Math.min(1,Math.max(0,(dist-16)/44)),pe=pano?pitch:pitch+zf*(1.15-pitch)*.85,ah=6*(1-zf);
-    camT.set(p.x+Math.sin(yaw)*dist*Math.cos(pe),p.y+dist*Math.sin(pe),p.z+Math.cos(yaw)*dist*Math.cos(pe));if(snap)camera.position.copy(camT);else camera.position.lerp(camT,.12);camera.lookAt(p.x-Math.sin(yaw)*ah,p.y+2.6*(1-zf),p.z-Math.cos(yaw)*ah);
+  function placeCam(snap){if(RIDE&&RIDE.on&&RIDE.cam(snap))return;const now=performance.now(),cdt=Math.min(.1,(now-(camT1||now))/1000);camT1=now;
+    /* góc nhìn chéo xuống ~30°, nhân vật ở khoảng 1/3 dưới màn hình; bám theo đều dù máy nhanh hay chậm */
+    const p=pano?pT:player.position,zf=pano?1:Math.min(1,Math.max(0,(dist-16)/44)),pe=pano?pitch:pitch+zf*(1.15-pitch)*.85,ah=4.5*(1-zf),dd=dist*(!pano&&camera.aspect<.9?1.12:1);
+    camT.set(p.x+Math.sin(yaw)*dd*Math.cos(pe),p.y+dd*Math.sin(pe),p.z+Math.cos(yaw)*dd*Math.cos(pe));if(snap)camera.position.copy(camT);else camera.position.lerp(camT,1-Math.exp(-cdt*9));camera.lookAt(p.x-Math.sin(yaw)*ah,p.y+3.1*(1-zf),p.z-Math.cos(yaw)*ah);
     const nn=pano?Math.max(2,dist*.04):Math.max(.1,dist*.012);if(Math.abs(camera.near-nn)>.03){camera.near=nn;camera.updateProjectionMatrix()}
     const want=Math.round(Math.min(pano?150:90,Math.max(26,dist*1.25))/8)*8;if(want!==shR){shR=want;Object.assign(sun.shadow.camera,{left:-shR,right:shR,top:shR,bottom:-shR,far:60+shR*2});sun.shadow.normalBias=shR*.0012;sun.shadow.camera.updateProjectionMatrix()}
     sun.position.set(p.x+20,32+shR*.3,p.z+16);sun.target.position.set(p.x,0,p.z)}
-  function resize(){const w=root.clientWidth,h=root.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+  function resize(){const w=root.clientWidth,h=root.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.9?64:52;camera.updateProjectionMatrix()}
   resize();placeCam(true);addEventListener("resize",resize);
   $("g3Zin").onclick=()=>dist=Math.max(DMIN(),dist/1.3);$("g3Zout").onclick=()=>dist=Math.min(DMAX(),dist*1.3);
   const setPano=on=>{if(on===pano)return;pano=on;try{ps.visible=!on;CLS.forEach(c=>c.visible=!on)}catch(e){}const b=$("g3Pano");b.setAttribute("aria-pressed",String(on));b.classList.toggle("on",on);
@@ -1997,7 +1999,7 @@ export async function startScene(root,m,api){
   function camBehind(){if(RIDE&&RIDE.on){RIDE.resetLook();return}yawGoal=player.rotation.y+Math.PI}
   cv.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),dist};down=null;dragging=true;return}down={x:e.clientX,y:e.clientY,yaw,pitch};dragging=false;if(RIDE&&RIDE.on)RIDE.lookStart();cv.setPointerCapture(e.pointerId)});
   cv.addEventListener("pointercancel",e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;down=null;dragging=false;if(RIDE)RIDE.lookEnd()});
-  cv.addEventListener("pointermove",e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);if(pinch&&pts.size===2){const [a,b]=[...pts.values()];dist=Math.min(DMAX(),Math.max(DMIN(),pinch.dist*pinch.d/Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1]))));return}if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(!dragging&&Math.hypot(dx,dy)>10)dragging=true;if(dragging){camHold=performance.now();yawGoal=null;if(RIDE&&RIDE.on&&!pano){RIDE.look(dx,dy);return}yaw=down.yaw-dx*.006;pitch=Math.min(1.1,Math.max(.1,down.pitch+dy*.004))}});
+  cv.addEventListener("pointermove",e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);if(pinch&&pts.size===2){const [a,b]=[...pts.values()];dist=Math.min(DMAX(),Math.max(DMIN(),pinch.dist*pinch.d/Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1]))));return}if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(!dragging&&Math.hypot(dx,dy)>10)dragging=true;if(dragging){camHold=performance.now();yawGoal=null;if(RIDE&&RIDE.on&&!pano){RIDE.look(dx,dy);return}yaw=down.yaw-dx*.006;pitch=pano?Math.min(1.45,Math.max(.35,down.pitch+dy*.004)):Math.min(1.0,Math.max(.25,down.pitch+dy*.004))}});
   cv.addEventListener("pointerup",e=>{pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=null;down=null;dragging=false;return}if(RIDE)RIDE.lookEnd();const was=dragging;down=null;dragging=false;if(was||panelOpen)return;
     {const now=performance.now();if(!pano&&now-lastTap<330&&Math.hypot(e.clientX-lastTapXY[0],e.clientY-lastTapXY[1])<40){lastTap=0;camBehind();return}lastTap=now;lastTapXY=[e.clientX,e.clientY]}
     if(RIDE&&RIDE.on&&!pano)return;const h=hit(e);if(!h)return;hintOff();
@@ -2056,10 +2058,10 @@ export async function startScene(root,m,api){
     let camT0=0;
     function camF(snap){if(!on||pano||phase==="glow")return false;const F0=ry.F[0],fx=-F0.T.x,fz=-F0.T.z,L=Math.hypot(fx,fz)||1,nar=camera.aspect<.9,d=Math.max(7,Math.min(34,dist*.95))*(nar?1.5:1);
       const now=performance.now(),cdt=Math.min(.1,(now-(camT0||now))/1000);camT0=now;
-      const P=player.position,cx=C.x-P.x,cz=C.z-P.z,cd=Math.hypot(cx,cz)||1,lookA=Math.max(0,1-Math.abs(ryaw)*1.5-Math.abs(rpit)),w=autoFly&&cd<95?.3*(nar?.4:1)*lookA:0;
-      const a=Math.atan2(-fx,-fz)+ryaw,el=Math.max(.05,Math.min(1.25,(nar?.46:.4)+rpit));
+      const P=player.position,cx=C.x-P.x,cz=C.z-P.z,cd=Math.hypot(cx,cz)||1,lookA=Math.max(0,1-Math.abs(ryaw)*1.5-Math.abs(rpit)),w=0;
+      const a=Math.atan2(-fx,-fz)+ryaw,el=Math.max(.05,Math.min(1.25,(nar?.34:.3)+rpit));
       cam.set(P.x+Math.sin(a)*Math.cos(el)*d-cx/cd*d*.3*w/.35,P.y+Math.sin(el)*d+1.6,P.z+Math.cos(a)*Math.cos(el)*d-cz/cd*d*.3*w/.35);
-      camL.set(P.x+fx/L*9*lookA,P.y+.5+(1-lookA)*.6,P.z+fz/L*9*lookA).lerp(_cC.set(C.x,Math.min(P.y,10),C.z),w);try{CLS.forEach(c=>c.visible=c.position.distanceTo(camera.position)>45)}catch(e){}
+      camL.set(P.x+fx/L*14*lookA,P.y+1.6-(1-lookA)*.5,P.z+fz/L*14*lookA).lerp(_cC.set(C.x,Math.min(P.y,10),C.z),w);try{CLS.forEach(c=>c.visible=c.position.distanceTo(camera.position)>45)}catch(e){}
       if(snap)camera.position.copy(cam);else camera.position.lerp(cam,1-Math.exp(-cdt*(lk?18:RMo?4:7)));camera.lookAt(camL);if(Math.abs(camera.near-.2)>.03){camera.near=.2;camera.updateProjectionMatrix()}
       sun.position.set(player.position.x+20,player.position.y+40,player.position.z+16);sun.target.position.set(player.position.x,0,player.position.z);return true}
     ticks.push(dt=>tick(dt));
