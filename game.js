@@ -419,9 +419,9 @@ let OD_K=0;const OSM_K=.3,OSM_V="1",FUJI=[35.3606,138.7274];
 const LMAPS=new Set([]),LCFG={12:{water:"-z"},13:{water:"-z"}};
 /* cấu hình ghép bản đồ với phần địa danh làm tay: off = vị trí (trong cảnh) đặt tâm bản đồ; rot = xoay;
    view = toạ độ cần nằm phía trước (-z); water = hướng từ tâm tới mặt nước gần nhất ("-z" hoặc "+z"); clear = bán kính dọn nhà thật quanh địa danh */
-const REAL={0:{k:.6,off:[0,-46],rot:-90,clear:0,clearRect:[[-13,13,-58,38]]},1:{k:.6,off:[0,-20],rot:0,clear:7,roof:"gassho",clearRect:[[-6,6,-14,16]]},2:{k:.6,off:[-6,-16],view:FUJI,clear:10,poi:/忠霊塔/,clearRect:[[-16,10,-28,16]]},3:{k:.6,off:[0,-22],rot:0,clear:15,poi:/^姫路城$/,clearRect:[[-15,15,-38,-6]]},
+const REAL={0:{k:.6,style:"kyoto",off:[0,-46],rot:-90,clear:0,clearRect:[[-13,13,-58,38]]},1:{k:.6,off:[0,-20],rot:0,clear:7,roof:"gassho",clearRect:[[-6,6,-14,16]]},2:{k:.6,off:[-6,-16],view:FUJI,clear:10,poi:/忠霊塔/,clearRect:[[-16,10,-28,16]]},3:{k:.6,off:[0,-22],rot:0,clear:15,poi:/^姫路城$/,clearRect:[[-15,15,-38,-6]]},
   4:{k:.6,off:[0,-50],view:FUJI,clear:14,tower:2.4,poi:/東京タワー/,clearRect:[[-22,22,-66,-30]]},5:{k:.6,off:[0,0],rot:0,clear:5,poi:/^明月院$/,clearRect:[[-28,-8,-3,16],[6,16,-20,-9]]},6:{k:.6,off:[0,0],rot:0,clear:3,dropWater:1,poi:/大鳥居/,keepWet:["torii"]},7:{k:.6,off:[0,0],c0:[130,40],water:"-z",clear:14,dropWater:1,sky:[35.71006,139.8107]},
-  8:{k:.6,off:[0,0],dir:[1,1],clear:9,terrace:1,poi:/^姨捨の棚田$/},9:{k:.6,off:[0,-22],rot:0,clear:4,dropWater:1,poi:/^金閣$/,keepWet:["kinkaku"],clearRect:[[-7,7,-29,-15]]},10:{k:.6,off:[0,0],view:FUJI,clear:8,dropWater:1,c0:[20,100]},
+  8:{k:.6,off:[0,0],dir:[1,1],clear:9,terrace:1,poi:/^姨捨の棚田$/},9:{k:.6,style:"kyoto",off:[0,-22],rot:0,clear:4,dropWater:1,poi:/^金閣$/,keepWet:["kinkaku"],clearRect:[[-7,7,-29,-15]]},10:{k:.6,off:[0,0],view:FUJI,clear:8,dropWater:1,c0:[20,100]},
   11:{k:.6,off:[0,0],c0:[560,-95],dir:[155,-22],clear:12,dropB:/さっぽろテレビ塔|札幌市時計台$/}};
 /* cắt vật liệu theo hình vuông trung tâm: keepInside=true chỉ vẽ phần trong, false chỉ vẽ phần ngoài */
 function clipBox(mat,half,keepInside){const m=mat.clone();m.onBeforeCompile=sh=>{sh.uniforms.uClipH={value:half};
@@ -497,26 +497,31 @@ function osmWorld(scene,D,cfg,opt){
   if(ra.length){const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(ra),3));g.computeVertexNormals();scene.add(new THREE.Mesh(g,CM(M("#6b6670"))))}
   /* nhà: tường + mái, gộp theo ô lưới, tô màu từng đỉnh */
   const col=new THREE.Color(),chunks=new Map(),HX=1.25;
-  const pal={h:["#f3ece0","#5d6f86"],a:["#e8e4dc","#8a8f99"],c:["#dfe4ea","#7d8794"],s:["#f6efe4","#c8452f"],t:["#eadfcf","#4a4a52"],o:["#efe8dc","#7a6a5a"]};
-  if(cfg.roof==="gassho"){pal.h=["#d9c7a6","#8a6b3e"];pal.o=["#d9c7a6","#8a6b3e"]}
+  /* màu nhà kiểu Nhật: vách vữa/gỗ/ốp nhiều sắc, mái ngói kawara xám xanh, xám đen, nâu; Kyoto nhiều nhà gỗ sẫm */
+  const KY=cfg.style==="kyoto",WL={h:KY?["#efe6d6","#6b4a35","#e6dccb","#5c4030","#f4efe6"]:["#f3ece0","#e9dfcf","#f6f1e7","#ddd3c4","#cfc6b8","#b9a58c"],a:["#e8e4dc","#efe9df","#dcd6cc","#d9cdbd","#c9c4bc","#e6ddd0","#c7b8a6"],c:["#dfe4ea","#d6dde5","#e8e6e0","#cfd5dc","#c8ccd2"],s:["#f6efe4","#efe3cf","#e8dcc8"],t:["#eadfcf","#d9c7a6"],o:KY?["#efe6d6","#6b4a35","#e6dccb","#5c4030","#ddd3c4"]:["#efe8dc","#e2dacd","#d8d0c4","#f3ece0","#c9c0b2"]},
+    RL={h:["#4f5866","#5d6f86","#454c58","#6b5a4c","#5a6470","#3f4652"],s:["#c8452f","#4f5866"],t:["#4a4a52"],a:["#8a8f99","#9a968e","#7f848c"],c:["#7d8794","#8a8f99"],o:["#4f5866","#5d6f86","#454c58","#6b5a4c","#5a6470"]};
+  const pick=(L)=>L[(rng()*L.length)|0];
+  if(cfg.roof==="gassho"){WL.h=WL.o=["#d9c7a6","#cdb894"];RL.h=RL.o=["#8a6b3e","#7c5f36"]}
+  const pal=new Proxy({},{get:(_,k)=>WL[k]?[pick(WL[k]),pick(RL[k]||RL.o)]:undefined});
   const push=(key,pos,cr,uv)=>{let ch=chunks.get(key);if(!ch)chunks.set(key,ch={p:[],c:[],u:[]});for(let i=0,j=0;i<pos.length;i+=3,j+=2){ch.p.push(pos[i],pos[i+1],pos[i+2]);ch.c.push(cr.r,cr.g,cr.b);ch.u.push(uv?uv[j]:.03,uv?uv[j+1]:.03)}};
   const FLH=3.2*k*1.25,quadUV=(len,h,out)=>{const U=Math.max(1,Math.round(len/(2.6*k/.3*.55))),V=h/FLH;out.push(0,0,U,0,U,V,0,0,U,V,0,V)};
   const clr=opt.clear||(()=>false);let nB=0;
   D.b.forEach(([h,kind,ring,bn])=>{if(cfg.dropB&&bn&&cfg.dropB.test(bn))return;const R=TR(ring);let cx=0,cz=0;R.forEach(p=>{cx+=p[0];cz+=p[1]});cx/=R.length;cz/=R.length;if(clr(cx,cz,R))return;nB++;
     let area=0;for(let i=0,j=R.length-1;i<R.length;j=i++)area+=(R[j][0]+R[i][0])*(R[j][1]-R[i][1]);area=Math.abs(area/2);
     const hh=Math.max(1.6,h*k*HX),[wc,rc]=pal[kind]||pal.o,key=Math.floor(cx/(48*k/.3))+","+Math.floor(cz/(48*k/.3)),wall=[],roof=[],wuv=[];
-    const pitched=(kind==="h"||kind==="s"||kind==="t"||cfg.roof==="gassho")&&area<(cfg.roof==="gassho"?900:260)&&h<14;
+    const pitched=(kind==="h"||kind==="s"||kind==="t"||kind==="o"||cfg.roof==="gassho")&&area<(cfg.roof==="gassho"?900:kind==="o"?220:260)&&h<14,hip=cfg.roof!=="gassho"&&rng()<.55;
     if(pitched){/* hộp hướng theo cạnh dài + mái dốc */
       let best=null;for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length];const ang=Math.atan2(b[1]-a[1],b[0]-a[0]),ca=Math.cos(ang),sa=Math.sin(ang);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
         R.forEach(p=>{const u=(p[0]-cx)*ca+(p[1]-cz)*sa,v=-(p[0]-cx)*sa+(p[1]-cz)*ca;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)});const ar=(u1-u0)*(v1-v0);if(!best||ar<best.ar)best={ar,ca,sa,u0,u1,v0,v1}}
       let {ca,sa,u0,u1,v0,v1}=best;if(v1-v0>u1-u0){[ca,sa]=[-sa,ca];[u0,u1,v0,v1]=[v0,v1,-u1,-u0]}
-      const Pq=(u,v,y)=>[cx+u*ca-v*sa,y,cz+u*sa+v*ca],wh=Math.min(hh,cfg.roof==="gassho"?1.4:2.2),rh=cfg.roof==="gassho"?(v1-v0)*.9:(v1-v0)*.38,ov=.25;
+      const Pq=(u,v,y)=>[cx+u*ca-v*sa,y,cz+u*sa+v*ca],wh=Math.min(hh,cfg.roof==="gassho"?1.4:3.4),rh=cfg.roof==="gassho"?(v1-v0)*.9:(v1-v0)*(hip?.34:.38),ov=.35;
       const q=(a,b,c2,d,arr)=>arr.push(...a,...b,...c2,...a,...c2,...d);
       const c00=Pq(u0,v0,0),c10=Pq(u1,v0,0),c11=Pq(u1,v1,0),c01=Pq(u0,v1,0),t00=Pq(u0,v0,wh),t10=Pq(u1,v0,wh),t11=Pq(u1,v1,wh),t01=Pq(u0,v1,wh);
       q(c00,c10,t10,t00,wall);q(c10,c11,t11,t10,wall);q(c11,c01,t01,t11,wall);q(c01,c00,t00,t01,wall);[u1-u0,v1-v0,u1-u0,v1-v0].forEach(L=>quadUV(L,wh,wuv));
       const vm=(v0+v1)/2,r0=Pq(u0-ov,v0-ov,wh-.15),r1=Pq(u1+ov,v0-ov,wh-.15),r2=Pq(u1+ov,vm,wh+rh),r3=Pq(u0-ov,vm,wh+rh),r4=Pq(u1+ov,v1+ov,wh-.15),r5=Pq(u0-ov,v1+ov,wh-.15);
-      q(r0,r1,r2,r3,roof);q(r3,r2,r4,r5,roof);wall.push(...t00,...Pq(u0,vm,wh+rh),...t01,...t10,...t11,...Pq(u1,vm,wh+rh));for(let q2=0;q2<6;q2++)wuv.push(.03,.03);
-      if(W){const sn=[];q(Pq(u0-ov,vm-(v1-v0)*.18,wh+rh*.62),Pq(u1+ov,vm-(v1-v0)*.18,wh+rh*.62),Pq(u1+ov,vm,wh+rh+.02),Pq(u0-ov,vm,wh+rh+.02),sn);q(Pq(u0-ov,vm,wh+rh+.02),Pq(u1+ov,vm,wh+rh+.02),Pq(u1+ov,vm+(v1-v0)*.18,wh+rh*.62),Pq(u0-ov,vm+(v1-v0)*.18,wh+rh*.62),sn);push(key,sn,col.set("#ffffff"))}}
+      if(hip){const hw=Math.min((v1-v0)*.5,(u1-u0)*.45),h3=Pq(u0-ov+hw,vm,wh+rh),h2=Pq(u1+ov-hw,vm,wh+rh);q(r0,r1,h2,h3,roof);q(h3,h2,r4,r5,roof);roof.push(...r5,...r0,...h3,...r1,...r4,...h2)}
+      else{q(r0,r1,r2,r3,roof);q(r3,r2,r4,r5,roof);wall.push(...t00,...Pq(u0,vm,wh+rh),...t01,...t10,...t11,...Pq(u1,vm,wh+rh));for(let q2=0;q2<6;q2++)wuv.push(.03,.03)}
+      if(W){const sn=[],ua=hip?u0-ov+Math.min((v1-v0)*.5,(u1-u0)*.45)*.55:u0-ov,ub=hip?u1+ov-Math.min((v1-v0)*.5,(u1-u0)*.45)*.55:u1+ov;q(Pq(ua,vm-(v1-v0)*.18,wh+rh*.62),Pq(ub,vm-(v1-v0)*.18,wh+rh*.62),Pq(ub,vm,wh+rh+.02),Pq(ua,vm,wh+rh+.02),sn);q(Pq(ua,vm,wh+rh+.02),Pq(ub,vm,wh+rh+.02),Pq(ub,vm+(v1-v0)*.18,wh+rh*.62),Pq(ua,vm+(v1-v0)*.18,wh+rh*.62),sn);push(key,sn,col.set("#ffffff"))}}
     else{for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length];wall.push(a[0],0,a[1],b[0],0,b[1],b[0],hh,b[1],a[0],0,a[1],b[0],hh,b[1],a[0],hh,a[1]);quadUV(Math.hypot(b[0]-a[0],b[1]-a[1]),hh,wuv)}flatTris([R],hh,roof);
       }
     push(key,wall,col.set(wc).offsetHSL(0,0,(rng()-.5)*.06),wuv);push(key,roof,col.set(W&&(!pitched||cfg.roof==="gassho")?"#eef2f7":rc).offsetHSL(0,0,(rng()-.5)*.05));
@@ -570,8 +575,6 @@ function carpLine(x1,z1,x2,z2,y,n,ticks){const g=new THREE.Group(),C=["#e5484d",
     const e=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),M("#ffffff"));e.position.set(.12,.12,.2);cp.add(e);const e2=e.clone();e2.position.z=-.2;cp.add(e2);cp.position.set(x1+(x2-x1)*t,y-.4-Math.sin(t*Math.PI)*.8,z1+(z2-z1)*t);cp.rotation.y=-ang+Math.PI/2;g.add(cp);carps.push(cp)}
   [[x1,z1],[x2,z2]].forEach(([x,z])=>g.add(cyl(.12,.15,y+.4,"#8a8f99",x,(y+.4)/2,z,8)));
   if(ticks)ticks.push(()=>{const t=performance.now()/600;carps.forEach((c,i)=>{c.rotation.z=Math.sin(t+i*.7)*.25;c.children[0].scale.y=1+Math.sin(t*1.7+i)*.08})});return g}
-function tower3(){const g=new THREE.Group();const H=30;for(let i=0;i<6;i++){const y0=i*H/6,r0=6*(1-i/6.4)+.4,r1=6*(1-(i+1)/6.4)+.4;const c=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,H/6,4,1,true),M(i%2?"#f6f4f0":"#e8553f",{side:THREE.DoubleSide,wireframe:false}));c.position.y=y0+H/12;c.rotation.y=Math.PI/4;g.add(c)}
-  [10,18].forEach((y,i)=>g.add(outline(cyl(i?1.6:3,i?1.6:3,1.4,"#e8553f",0,y,0,12))));g.add(cyl(.25,.45,8,"#e8553f",0,H+4,0,8));g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 function skytree3(){const g=new THREE.Group();g.add(outline(cyl(1.1,3.2,60,"#e9eef5",0,30,0,10)));g.add(outline(cyl(3,3,2.4,"#c9d6e6",0,35,0,16)));g.add(outline(cyl(2.2,2.2,1.6,"#c9d6e6",0,45,0,16)));g.add(cyl(.3,.6,12,"#e9eef5",0,66,0,8));return g}
 
 /* gộp vật tĩnh theo vật liệu và ô lưới để giảm số lần vẽ (draw call) — theo checklist tối ưu Three.js */
@@ -993,31 +996,174 @@ export async function start(root,n,api){
 function roofQuad(w,h,c){const m=new THREE.Mesh(new THREE.ConeGeometry(w,h,4),M(c));m.rotation.y=Math.PI/4;m.castShadow=true;return outline(m,1.03)}
 function torii3(c="#d8432f",s=1){const g=new THREE.Group();[-1.5,1.5].forEach(x=>g.add(outline(cyl(.17,.2,3.4,c,x,1.7,0,12))));
   const k=outline(box(4.6,.26,.42,"#2b2229",0,3.55,0));g.add(k);g.add(outline(box(4.2,.22,.36,c,0,3.28,0)));g.add(outline(box(3.6,.2,.28,c,0,2.75,0)));g.add(box(.26,.5,.2,c,0,3.02,0));g.scale.setScalar(s);return g}
-function pagoda3(s=1){const g=new THREE.Group();g.add(outline(box(3.6,.4,3.6,"#c9c2b3",0,.2,0)));
-  for(let i=0;i<5;i++){const w=2.6-i*.34,y=.4+i*1.25;g.add(outline(box(w,.95,w,"#d24a36",0,y+.47,0)));const r=roofQuad(w*1.05,.55,"#2f2b3a");r.scale.set(1,1,1);r.position.y=y+1.15;g.add(r)}
-  g.add(cyl(.06,.06,1.6,"#e0a62a",0,7.6,0,8));[7.2,7.6,8].forEach(y=>g.add(sph(.12,"#f2bf3a",0,y,0,8,6)));g.scale.setScalar(s);return g}
-function castle3(s=1){const g=new THREE.Group();const base=outline(new THREE.Mesh(new THREE.CylinderGeometry(4.2,5.2,2.6,4),M("#a9a3b4")));base.rotation.y=Math.PI/4;base.position.y=1.3;g.add(base);
-  [[6,2.4,2.6+1.2],[4.4,2,5.4+1],[3,1.8,7.8+.9]].forEach(([w,h,y],i)=>{g.add(outline(box(w,h,w*.8,"#fbfaf6",0,y,0)));const r=roofQuad(w*.82,1.1,"#5d6f86");r.position.y=y+h/2+.45;r.scale.z=.85;g.add(r);
-    for(let k=-1;k<=1;k++)g.add(box(.5,.45,.05,"#2b2540",k*w*.28,y,w*.4+.02))});
-  const t=roofQuad(1.8,1.6,"#5d6f86");t.position.y=11.6;g.add(t);g.add(sph(.25,"#f2bf3a",0,12.5,0,8,6));g.scale.setScalar(s);return g}
-function gassho3(s=1){const g=new THREE.Group();g.add(outline(box(4.4,1.8,3.2,"#7a5a44",0,.9,0)));[-1,1].forEach(x=>g.add(box(.9,.7,.06,"#ffd36b",x*1.1,1,1.62)));
-  const sh=new THREE.Shape();sh.moveTo(-2.7,0);sh.lineTo(0,4.2);sh.lineTo(2.7,0);sh.closePath();const geo=new THREE.ExtrudeGeometry(sh,{depth:3.8,bevelEnabled:false});geo.translate(0,0,-1.9);
-  const roof=outline(new THREE.Mesh(geo,M("#b98d55")),1.02);roof.position.y=1.8;roof.castShadow=true;g.add(roof);
-  const sn=new THREE.Mesh(geo,M("#ffffff"));sn.scale.set(.98,.55,1.03);sn.position.y=1.8+4.2*.45;g.add(sn);g.add(box(.8,.8,.05,"#ffd36b",0,4,1.92));g.scale.setScalar(s);return g}
 function house3(wall="#fff3e0",roof="#4a8fd6",s=1,snow=false){const g=new THREE.Group();g.add(outline(box(3.2,2,2.6,wall,0,1,0)));[-.8,.8].forEach(x=>g.add(box(.7,.6,.05,"#ffd36b",x,1.2,1.32)));
   const r=roofQuad(2.7,1.5,roof);r.position.y=2.75;r.scale.z=.9;g.add(r);if(snow){const sn=roofQuad(2.5,.9,"#ffffff");sn.position.y=3.05;g.add(sn)}g.scale.setScalar(s);return g}
 function temple3(s=1){const g=new THREE.Group();g.add(outline(box(7.4,.5,5,"#cdc6bc",0,.25,0)));g.add(outline(box(6,2.8,3.8,"#8a5a44",0,1.9,0)));g.add(box(5,2,.05,"#f5e6ca",0,1.8,1.92));
   const w=new THREE.Mesh(new THREE.CircleGeometry(.85,28),M("#9fe08f"));w.position.set(0,1.9,1.96);g.add(w);const ring=new THREE.Mesh(new THREE.TorusGeometry(.88,.1,8,28),M("#5a3a2a"));ring.position.set(0,1.9,1.97);g.add(ring);
   const r=roofQuad(5.6,2.2,"#2f2b3a");r.position.y=4.3;r.scale.z=.8;g.add(r);g.scale.setScalar(s);return g}
-function kinkaku3(s=1){const g=new THREE.Group(),gold="#e8b93a";g.add(outline(box(6,.4,4.6,"#cfc6b6",0,.2,0)));g.add(outline(box(5.4,1.8,4,"#efe2c9",0,1.3,0)));for(let k=-2;k<=2;k++)g.add(box(.18,1.8,.06,"#6b4433",k*1.2,1.3,2.02));
-  let r=roofQuad(4.6,.8,"#4a3b2a");r.position.y=2.55;g.add(r);g.add(outline(box(4.4,1.5,3.4,gold,0,3.5,0)));r=roofQuad(3.8,.8,"#4a3b2a");r.position.y=4.6;g.add(r);
-  g.add(outline(box(2.8,1.3,2.2,gold,0,5.4,0)));r=roofQuad(2.6,1.2,"#4a3b2a");r.position.y=6.6;g.add(r);g.add(sph(.25,gold,0,7.4,0,8,6));g.scale.setScalar(s);return g}
 function clock3(s=1){const g=new THREE.Group();g.add(outline(box(6,3,4,"#fbfaf6",0,1.5,0)));for(let k=-2;k<=2;k++)g.add(box(.7,1.2,.05,"#8ec5ff",k*1.1,1.6,2.02));
   let r=roofQuad(4.6,1.4,"#d24a36");r.position.y=3.7;r.scale.z=.75;g.add(r);g.add(outline(box(1.8,2.6,1.8,"#fbfaf6",0,4.9,0)));
   const cf=new THREE.Mesh(new THREE.CircleGeometry(.6,24),new THREE.MeshBasicMaterial({map:canvasTex(128,128,(c)=>{c.fillStyle="#fffaf0";c.beginPath();c.arc(64,64,60,0,TAU);c.fill();c.strokeStyle="#2b2540";c.lineWidth=8;c.stroke();c.lineWidth=7;c.beginPath();c.moveTo(64,64);c.lineTo(64,22);c.moveTo(64,64);c.lineTo(94,74);c.stroke()})}));cf.position.set(0,5.2,.92);g.add(cf);
   r=roofQuad(1.6,1.4,"#d24a36");r.position.y=6.9;g.add(r);g.scale.setScalar(s);return g}
-const fuji3=(x,z,r,h)=>{const g=new THREE.Group();g.userData.farScene=true;const c=new THREE.Mesh(new THREE.ConeGeometry(r,h,32,1,true),M("#6f95cf",{side:THREE.DoubleSide}));c.position.y=h/2;g.add(c);
-  const cap=new THREE.Mesh(new THREE.ConeGeometry(r*.34,h*.34,32),M("#ffffff"));cap.position.y=h-h*.17+.05;g.add(cap);g.position.set(x,0,z);return g};
+/* ---------- mái ngói Nhật cong: chân mái w×d, cao h, góc mái hếch lên fl; uv theo hàng ngói ---------- */
+function jroofGeo(w,d,h,fl=.3,S=6){const rw=Math.max(0,(w-d)/2),P=[],UV=[],I=[],W=w/2,D=d/2;
+  const face=(e0,e1,r0,r1,L)=>{const b=P.length/3;for(let j=0;j<=S;j++){const t=j/S;for(let i=0;i<=S;i++){const s=i/S,ex=e0[0]+(e1[0]-e0[0])*s,ez=e0[1]+(e1[1]-e0[1])*s,rx=r0[0]+(r1[0]-r0[0])*s,rz=r0[1]+(r1[1]-r0[1])*s,c=Math.pow(Math.abs(2*s-1),3);
+      P.push(ex+(rx-ex)*t,h*Math.pow(t,1.35)+fl*c*(1-t)*(1-t),ez+(rz-ez)*t);UV.push(s*L,t)}}
+    for(let j=0;j<S;j++)for(let i=0;i<S;i++){const a=b+j*(S+1)+i,c2=a+S+1;I.push(a,a+1,c2+1,a,c2+1,c2)}};
+  face([-W,D],[W,D],[-rw,0],[rw,0],w);face([W,D],[W,-D],[rw,0],[rw,0],d);face([W,-D],[-W,-D],[rw,0],[-rw,0],w);face([-W,-D],[-W,D],[-rw,0],[-rw,0],d);
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(UV,2));g.setIndex(I);g.computeVertexNormals();return g}
+const TMC=new Map();
+/* vật liệu ngói: nền + vạch hàng ngói (vẽ bằng canvas, lặp lại) */
+function tileMat(base,line,rep=2){const k=base+line+rep;if(TMC.has(k))return TMC.get(k);const t=canvasTex(64,64,(c,W,H)=>{c.fillStyle=base;c.fillRect(0,0,W,H);c.fillStyle=line;for(let i=0;i<rep;i++)c.fillRect(i*W/rep,0,Math.max(3,W/rep*.16),H);c.globalAlpha=.25;c.fillRect(0,H*.5,W,2)});
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;const m=new THREE.MeshToonMaterial({map:t,gradientMap:toonGrad(),side:THREE.DoubleSide});TMC.set(k,m);return m}
+function jroof(w,d,h,mat,fl=.3){const r=new THREE.Mesh(jroofGeo(w,d,h,fl),typeof mat==="string"?tileMat(mat,mat):mat);r.castShadow=true;r.receiveShadow=true;return outline(r,1.02)}
+/* đầu hồi tam giác (千鳥破風) và đầu hồi cong (唐破風) gắn trên mặt mái */
+function chidori(w,h,dep,wall,mat){const g=new THREE.Group(),sh=new THREE.Shape();sh.moveTo(-w/2,0);sh.lineTo(0,h);sh.lineTo(w/2,0);sh.closePath();const geo=new THREE.ExtrudeGeometry(sh,{depth:dep,bevelEnabled:false});geo.translate(0,0,-dep);
+  g.add(outline(new THREE.Mesh(geo,M(wall)),1.03));const L=Math.hypot(w/2,h)+.2,a=Math.atan2(h,w/2);[-1,1].forEach(s=>{const b=new THREE.Mesh(new THREE.BoxGeometry(L,.14,dep+.25),mat);b.position.set(s*w/4,h/2+.05,-dep/2+.1);b.rotation.z=-s*a;b.castShadow=true;g.add(outline(b,1.04))});return g}
+function karahafu(w,h,dep,wall,mat){const g=new THREE.Group(),mk=(k)=>{const sh=new THREE.Shape();sh.moveTo(-w/2*k,0);sh.bezierCurveTo(-w*.32*k,h*.1,-w*.32*k,h*k,0,h*k);sh.bezierCurveTo(w*.32*k,h*k,w*.32*k,h*.1,w/2*k,0);sh.closePath();return sh};
+  const r=new THREE.Mesh(new THREE.ExtrudeGeometry(mk(1),{depth:dep+.2,bevelEnabled:false}),mat);r.position.z=-dep;r.castShadow=true;g.add(outline(r,1.03));
+  const f=new THREE.Mesh(new THREE.ExtrudeGeometry(mk(.82),{depth:.06,bevelEnabled:false}),M(wall));f.position.set(0,-.02,.22);g.add(f);return g}
+/* ---------- núi Phú Sĩ: sườn cong lõm, đỉnh bằng có miệng núi, tuyết phủ thành các vệt dọc khe núi ---------- */
+const fuji3=(x,z,r,h)=>{const g=new THREE.Group();g.userData.farScene=true;g.userData.noBake=true;const R=r*1.7,pts=[];for(let i=0;i<=26;i++){const t=i/26;pts.push(new THREE.Vector2(R*(.075+.925*Math.pow(1-t,1.7)),h*t))}pts.push(new THREE.Vector2(R*.06,h*.985),new THREE.Vector2(0.01,h*.97));
+  const geo=new THREE.LatheGeometry(pts,160),pos=geo.attributes.position,cols=[],cc=new THREE.Color(),rock=new THREE.Color("#4f78b8"),rock2=new THREE.Color("#6f97cf"),base=new THREE.Color("#7fa7d6"),snow=new THREE.Color("#ffffff"),sh=new THREE.Color("#dbe7f7");
+  for(let i=0;i<pos.count;i++){const X=pos.getX(i),Y=pos.getY(i),Z=pos.getZ(i),t=Y/h,a=Math.atan2(Z,X);
+    const f=Math.abs(Math.sin(a*9.5))*.6+Math.abs(Math.sin(a*23+1.3))*.4,lim=.56+.2*Math.pow(f,1.6)-.05*Math.sin(a*3);
+    if(t>lim)cc.copy(Math.sin(a*23+1.3)>.55?sh:snow);else{cc.copy(rock).lerp(rock2,Math.min(1,Math.max(0,(lim-t)*2.2)));if(t<.18)cc.lerp(base,(.18-t)/.18)}cols.push(cc.r,cc.g,cc.b)}
+  geo.setAttribute("color",new THREE.Float32BufferAttribute(cols,3));geo.computeVertexNormals();
+  const c=new THREE.Mesh(geo,new THREE.MeshToonMaterial({vertexColors:true,gradientMap:toonGrad()}));g.add(c);g.position.set(x,0,z);return g};
+/* ---------- dãy núi xa theo từng nơi: 3 lớp, lớp xa nhạt dần vào màu trời (kiểu tranh khắc gỗ), rừng có vân tán cây ---------- */
+const RIDGE=[
+ /*0 Fushimi: núi Inari rừng tuyết ngay sau đền, đồi Higashiyama */{col:["#35584a","#4a6e5c"],snow:.55,peaks:[[0,.95,.45],[-.6,.7,.5],[.7,.8,.6]],amp:.5,base:.55},
+ /*1 Shirakawa-go: núi dốc phủ tuyết bao quanh thung lũng */{col:["#3c5a50","#58766a"],snow:.32,peaks:[[0,1.2,.5],[1.3,1.4,.6],[-1.4,1.5,.6],[3.1,1.3,.8]],amp:.75,base:.9,far:"#dfe9f6"},
+ /*2 Chureito: đồi xanh thấp quanh thành phố Fujiyoshida */{col:["#4f8a55","#6ea36a"],bloom:"#f3b6c8",peaks:[[1.6,.9,.6],[-1.8,1,.7]],amp:.4,base:.4},
+ /*3 Himeji: đồi thấp xa phía bắc */{col:["#5a8f5e","#7aa776"],bloom:"#f6c1d1",peaks:[[.4,.7,.5],[-.9,.6,.6]],amp:.3,base:.3},
+ /*4 Tokyo: không có núi, chỉ có đường chân trời thành phố */{city:1},
+ /*5 Kamakura: đồi rừng rậm sát chùa */{col:["#3f7a4c","#5a9460"],peaks:[[0,1.1,.7],[1.5,1,.6],[-1.5,.9,.6]],amp:.6,base:.75},
+ /*6 Miyajima: núi Misen sau lưng, các đảo xanh lam bên kia biển */{col:["#3d7655","#5b9170"],peaks:[[3.14,2,.55],[2.6,1.4,.5],[-2.6,1.2,.5],[.5,.45,.5],[-.6,.5,.6]],amp:.3,base:.25,far:"#9ec5dd"},
+ /*7 Sumida: thành phố về đêm */{city:1,night:1},
+ /*8 Obasute: dãy Alps Nhật tím xa lúc hoàng hôn */{col:["#2f3a58","#424f72"],peaks:[[0,1.2,.6],[.9,1.5,.5],[-1,1.3,.6],[2.4,1.1,.7]],amp:.7,base:.65,far:"#6e5f8e",dusk:1},
+ /*9 Kinkaku-ji: núi Kinugasa rừng thu ngay sau chùa */{col:["#5f6b3a","#7f7a40"],aut:1,peaks:[[0,1.35,.42],[-.8,.8,.5],[.9,.9,.6]],amp:.45,base:.5},
+ /*10 Kawaguchiko: núi Misaka rừng thu quanh hồ */{col:["#6b6a3a","#8a7a44"],aut:1,peaks:[[1.2,.9,.5],[-1.3,1,.6],[2.8,1.1,.7]],amp:.5,base:.45},
+ /*11 Sapporo: núi Moiwa và dãy núi tuyết thấp phía tây nam */{col:["#4a6458","#6a8478"],snow:.4,peaks:[[-.7,1.1,.45],[-1.4,.9,.5],[.8,.6,.6]],amp:.4,base:.35,far:"#e3edf8"}];
+function canopyTex(kind){return canvasTex(256,128,(c,W,H)=>{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+  const AU=["#b8372a","#d9602a","#e89a35","#f0c04a","#7f8a3a","#a8432c"],BL=["#f3b6c8","#f7cdd9","#e9eef0"];c.fillStyle=kind==="aut"?"#8a6a3a":"#e6e6e6";c.fillRect(0,0,W,H);
+  for(let i=0;i<(kind==="aut"?700:420);i++){const x=r()*W,y=r()*H,rr=3+r()*7;if(kind==="aut")c.fillStyle=AU[(r()*AU.length)|0];else if(kind==="bloom"&&r()<.3)c.fillStyle=BL[(r()*3)|0];else{const v=[214,238,255,226][i%4];c.fillStyle=`rgb(${v},${v},${v})`}c.beginPath();c.arc(x,y,rr,0,TAU);c.fill()}})}
+function ridges3(scene,m,big,sky){const C=RIDGE[m];if(!C)return;const R0=big?470:100,K=big?3:1,SK=new THREE.Color(sky[1]),SK0=new THREE.Color(sky[0]);let s=m*131+17;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  if(C.city){/* đường chân trời: các khối nhà cao nhạt dần */const g=new THREE.Group();g.userData.noBake=true;[[R0,.35],[R0*1.12,.6]].forEach(([R,hz],L)=>{for(let k=0;k<150;k++){const a=k/150*TAU+rnd()*.02,h=(6+rnd()*20+(rnd()<.12?24:0))*K*(L?1.2:1),w=(5+rnd()*7)*K;
+      const col=new THREE.Color(C.night?(rnd()<.5?"#2b2f52":"#3a3d63"):(rnd()<.5?"#c9d2de":"#b5c0cf")).lerp(SK,hz);const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),new THREE.MeshBasicMaterial({color:col,fog:false}));b.position.set(Math.sin(a)*R,h/2-1,-Math.cos(a)*R);b.rotation.y=-a;g.add(b);
+      if(C.night&&!L&&rnd()<.6){const lw=new THREE.Mesh(new THREE.PlaneGeometry(w*.7,h*.8),new THREE.MeshBasicMaterial({map:canvasTex(16,32,(c)=>{c.fillStyle="#2b2f52";c.fillRect(0,0,16,32);c.fillStyle="#ffd98a";for(let y=2;y<32;y+=4)for(let x=2;x<16;x+=4)if((x*7+y*3+k)%5<2)c.fillRect(x,y,2,2)}),fog:false}));lw.position.set(Math.sin(a)*(R-w/2-.1),h/2-1,-Math.cos(a)*(R-w/2-.1));lw.rotation.y=-a;g.add(lw)}}});scene.add(g);return}
+  const tex=canopyTex(C.aut?"aut":C.bloom?"bloom":"");tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+  const layers=[{R:R0,hz:C.dusk?.08:.1,hm:1,tex:1},{R:R0*1.11,hz:C.dusk?.25:.38,hm:1.25,tex:1},{R:R0*1.22,hz:C.dusk?.35:.62,hm:1.55,tex:0,far:1}];
+  const ph=[rnd()*9,rnd()*9,rnd()*9];
+  layers.reverse().forEach((L,li)=>{const N=360,pos=[],col=[],uv=[],idx=[],c=new THREE.Color(),fo=new THREE.Color(C.col[0]),fo2=new THREE.Color(C.col[1]),snow=new THREE.Color("#f4f7fb"),farC=new THREE.Color(C.far||C.col[1]);
+    const AUT=["#c0392b","#e0672c","#e9a23b","#8a8a3a","#5d7a3e"].map(x=>new THREE.Color(x)),bl=C.bloom?new THREE.Color(C.bloom):null;
+    const H=a=>{let h=C.base+C.amp*(.5+.25*Math.sin(a*3+ph[0]+li)+.15*Math.sin(a*7+ph[1]*li)+.1*Math.sin(a*17+ph[2]));(C.peaks||[]).forEach(([pa,ph2,pw])=>{let d=Math.atan2(Math.sin(a-pa),Math.cos(a-pa));h+=ph2*Math.exp(-(d*d)/(pw*pw*.5))*(L.far?.85:1)});return Math.max(.08,h)*15*K*L.hm};
+    for(let i=0;i<=N;i++){const a=i/N*TAU,h=H(a),dh=H(a+.02)-h,sx=Math.sin(a),cz=-Math.cos(a),shade=Math.max(-.12,Math.min(.12,dh/(6*K)));
+      for(let j=0;j<=4;j++){const t=j/4,y=-4*K+(h+4*K)*t,R=L.R+t*18*K;pos.push(sx*R,y,cz*R);uv.push(i/N*48,t*2);
+        if(L.far)c.copy(farC);else{const n=Math.sin(i*.9+li)*Math.sin(i*.37+j)*.5+.5;c.copy(fo).lerp(fo2,n);if(C.aut)c.setRGB(1,1,1).lerp(fo2,.12)}
+        if(C.snow!=null&&t>C.snow-.05*Math.sin(i*1.7))c.lerp(snow,L.far?.9:.8);
+        c.offsetHSL(0,0,shade*(1-t*.3));c.lerp(SK,L.hz).lerp(SK0,L.hz*.12*t);col.push(c.r,c.g,c.b)}}
+    for(let i=0;i<N;i++)for(let j=0;j<4;j++){const a=i*5+j,b=a+5;idx.push(a,b,b+1,a,b+1,a+1)}
+    const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));geo.setAttribute("color",new THREE.Float32BufferAttribute(col,3));geo.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);
+    const mat=new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide,map:L.tex?tex:null});const mesh=new THREE.Mesh(geo,mat);mesh.userData.noBake=true;mesh.renderOrder=-2+li;scene.add(mesh)})}
+/* ---------- tháp năm tầng Chureito: cột son, mái ngói đen hếch góc, tầng thon dần, chóp sorin chín vòng ---------- */
+function pagoda3(s=1){const g=new THREE.Group(),V="#d33d2b",RF=tileMat("#33323c","#4a4954"),BR="#8a6a3a";
+  g.add(outline(box(4.6,.5,4.6,"#c9c2b3",0,.25,0)));g.add(outline(box(3.9,.3,3.9,"#b8b1a3",0,.65,0)));
+  for(let x=-1.85;x<=1.86;x+=.46)[-1.85,1.85].forEach(z=>{g.add(box(.08,.45,.08,V,x,1.02,z));g.add(box(.08,.45,.08,V,z,1.02,x))});[-1.85,1.85].forEach(z=>{g.add(box(3.8,.07,.07,V,0,1.22,z));g.add(box(.07,.07,3.8,V,z,1.22,0))});
+  let y=.8;for(let i=0;i<5;i++){const w=2.6-i*.25,h=i?1:1.35;
+    g.add(outline(box(w,h,w,V,0,y+h/2,0),1.02));[-1,1].forEach(sd=>{g.add(box(w*.34,h*.62,.04,"#f2eadb",0,y+h*.45,sd*(w/2+.02)));g.add(box(.04,h*.62,w*.34,"#f2eadb",sd*(w/2+.02),y+h*.45,0));g.add(box(w*.3,h*.56,.05,"#3a2b2b",0,y+h*.45,sd*(w/2+.03)))});
+    g.add(box(w+.55,.22,w+.55,"#2f6b5e",0,y+h+.11,0));g.add(box(w+.75,.16,w+.75,V,0,y+h+.3,0));
+    const r=jroof(w+2,w+2,.62,RF,.42);r.position.y=y+h+.36;g.add(r);
+    if(i>0){g.add(box(w+.5,.1,w+.5,"#6b3a2a",0,y+.05,0));}
+    y+=h+.62}
+  g.add(cyl(.32,.4,.35,"#3a3a44",0,y+.15,0,8));g.add(cyl(.06,.06,2.9,BR,0,y+1.6,0,8));for(let k=0;k<9;k++){const r=new THREE.Mesh(new THREE.TorusGeometry(.2-k*.008,.05,6,14),M("#b08a3a"));r.rotation.x=Math.PI/2;r.position.y=y+.7+k*.21;g.add(r)}
+  const sf=new THREE.Mesh(new THREE.ConeGeometry(.22,.5,6),M("#b08a3a"));sf.position.y=y+2.8;g.add(sf);g.add(sph(.13,"#e0b84a",0,y+3.1,0,8,6));g.scale.setScalar(s);return g}
+/* ---------- thành Himeji (白鷺城): thạch đài cong lõm, 5 tầng mái ngói xám mạch vữa trắng, đầu hồi tam giác và đầu hồi cong, tháp phụ phía tây ---------- */
+function himeji3(s=1){const g=new THREE.Group(),WH="#fbfaf6",RF=tileMat("#6c7887","#eef1f4",3),DK="#2b2733";
+  const base=(hb,ht,h)=>{const pts=[];for(let i=0;i<=8;i++){const t=i/8;pts.push(new THREE.Vector2((ht+(hb-ht)*Math.pow(1-t,2.2))*Math.SQRT2,h*t))}const geo=new THREE.LatheGeometry(pts,4);geo.rotateY(Math.PI/4);
+    const st=stoneTex("#cfc9bc","#a9a397");st.repeat.set(10,3);const m=new THREE.Mesh(geo,new THREE.MeshToonMaterial({map:st,gradientMap:toonGrad()}));m.castShadow=m.receiveShadow=true;const cap=box(ht*2,.06,ht*2,"#9c968a",0,h,0);const o=new THREE.Group();o.add(outline(m,1.01),cap);return o};
+  const keep=(x,z,y0,tiers,gabs,top)=>{const k=new THREE.Group();k.position.set(x,y0,z);let y=0,prev=0;
+    tiers.forEach(([w,d,h,rh],i)=>{const hh=h+prev;k.add(outline(box(w,hh,d,WH,0,y+h-hh/2,0),1.015));
+      const nw=Math.max(2,Math.round(w/1.15)),nd=Math.max(2,Math.round(d/1.15));for(let q=0;q<nw;q++){const xx=-w/2+(q+.5)*w/nw;[1,-1].forEach(sd=>k.add(box(.34,.4,.04,DK,xx,y+h*.55,sd*(d/2+.02))))}
+      for(let q=0;q<nd;q++){const zz=-d/2+(q+.5)*d/nd;[1,-1].forEach(sd=>k.add(box(.04,.4,.34,DK,sd*(w/2+.02),y+h*.55,zz)))}
+      k.add(box(w+.04,.1,d+.04,"#d9d6cf",0,y+.05,0));
+      const r=jroof(w+1.3,d+1.3,rh,RF,.34);r.position.y=y+h-.12;k.add(r);
+      const gb=gabs[i]||0;[1,-1].forEach(sd=>{const zf=sd*(d/2+.32);if(gb===1||gb===3){const c=chidori(w*.42,rh*.95,(d+1.3)/2*.55,WH,RF);c.position.set(0,y+h+rh*.08,zf);if(sd<0)c.rotation.y=Math.PI;k.add(c)}
+        if(gb===2){[-1,1].forEach(px=>{const c=chidori(w*.3,rh*.85,(d+1.3)/2*.5,WH,RF);c.position.set(px*w*.26,y+h+rh*.05,zf);if(sd<0)c.rotation.y=Math.PI;k.add(c)})}
+        if(gb===3&&sd>0){const kr=karahafu(w*.3,rh*.75,.5,WH,RF);kr.position.set(0,y+h-.25,d/2+.55);k.add(kr)}});
+      prev=rh*.55;y+=h+rh*.55});
+    if(top){const tg=chidori(top*.9,top*.62,.3,WH,RF);[[1,0],[-1,Math.PI]].forEach(([sd,ry])=>{const c=tg.clone();c.rotation.y=ry+Math.PI/2;c.position.set(sd*.05,y-.25,0);k.add(c)});
+      [-1,1].forEach(sd=>{const sc=new THREE.Group();sc.add(sph(.16,"#e0b84a",0,0,0,8,6));const tl=new THREE.Mesh(new THREE.ConeGeometry(.12,.42,6),M("#e0b84a"));tl.position.set(sd*.05,.25,0);tl.rotation.z=-sd*.5;sc.add(tl);sc.position.set(sd*.34,y-.05,0);k.add(sc)})}
+    return k};
+  g.add(base(4.9,3.9,3.4));
+  g.add(keep(0,0,3.4,[[7,5.8,1.9,1.25],[6,4.9,1.6,1.15],[5,4.1,1.5,1.05],[4.1,3.4,1.35,1],[3.3,2.7,1.35,1.45]],[2,1,3,2,0],3.3));
+  const wb=base(2.7,2.1,2.4);wb.position.set(-6.2,0,-2.2);g.add(wb);g.add(keep(-6.2,-2.2,2.4,[[3.6,3.1,1.4,.95],[3,2.6,1.2,.9],[2.4,2.1,1.1,1.1]],[1,0,0],2.4));
+  const wc=base(2.2,1.7,2.1);wc.position.set(-3.4,0,-4.6);g.add(wc);g.add(keep(-3.4,-4.6,2.1,[[3,2.6,1.3,.9],[2.3,2,1.1,1]],[0,1],2.2));
+  const wr=box(3.2,1.6,1.8,WH,-4.2,3.4,-.2);g.add(outline(wr,1.02));const rr=jroof(4.2,2.6,.8,RF,.25);rr.position.set(-4.2,4.1,-.2);g.add(rr);
+  [[-6.6,4.2],[6.2,3.6]].forEach(([x,z])=>{const b=base(1.6,1.25,1.4);b.position.set(x,0,z);g.add(b);const t=keep(x,z,1.4,[[2.2,1.8,1.2,.8],[1.6,1.4,1,.85]],[1,0],1.6);g.add(t)});
+  g.scale.setScalar(s);return g}
+/* ---------- chùa Vàng: tầng 1 gỗ mộc vách trắng, tầng 2-3 dát vàng, mái ván gỗ mỏng vươn rộng, phượng hoàng vàng trên đỉnh ---------- */
+function kinkaku3(s=1){const g=new THREE.Group(),GD=new THREE.MeshToonMaterial({color:"#e7b739",emissive:"#6b4800",emissiveIntensity:.35,gradientMap:toonGrad()}),RF=tileMat("#3f3127","#55443a",4),WD="#5d4330",WH="#f2ead9";
+  const gold=(w,h,d,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),GD);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;return outline(b,1.015)};
+  g.add(outline(box(7.2,.35,5.8,"#cfc6b6",0,.17,0)));
+  g.add(outline(box(6.2,1.75,4.8,WH,0,1.23,0),1.015));for(let q=0;q<=6;q++){const x=-3.1+q*6.2/6;[2.42,-2.42].forEach(z=>g.add(box(.14,1.75,.06,WD,x,1.23,z)))}for(let q=0;q<=4;q++){const z=-2.4+q*4.8/4;[3.12,-3.12].forEach(x=>g.add(box(.06,1.75,.14,WD,x,1.23,z)))}
+  g.add(box(6.3,.14,4.9,WD,0,2.05,0));g.add(box(6.3,.1,4.9,WD,0,.9,0));
+  for(let x=-2.9;x<=2.91;x+=.58)g.add(box(.06,.5,.06,WD,x,.62,2.75));g.add(box(6,.06,.06,WD,0,.86,2.75));g.add(box(6.2,.08,.7,WD,0,.38,2.75));
+  const sw=new THREE.Group();sw.add(outline(box(1.4,1.1,1.4,WH,0,.9,0)));for(const x of [-.7,.7])sw.add(box(.1,1.1,.1,WD,x,.9,.7));const sr=jroof(2,2,.5,RF,.2);sr.position.y=1.42;sw.add(sr);sw.position.set(-3.9,0,.8);g.add(sw);
+  let r=jroof(7.4,6,.55,RF,.25);r.position.y=2.1;g.add(r);
+  g.add(gold(5.7,1.55,4.3,0,3.25,0));g.add(box(6.5,.12,5.1,WD,0,2.5,0));for(let x=-3.1;x<=3.11;x+=.62){g.add(box(.06,.42,.06,WD,x,2.75,2.5));g.add(box(.06,.42,.06,WD,x,2.75,-2.5))}g.add(box(6.3,.06,.06,WD,0,2.95,2.5));g.add(box(6.3,.06,.06,WD,0,2.95,-2.5));
+  for(let x=-2.4;x<=2.41;x+=1.2)[2.17,-2.17].forEach(z=>g.add(box(.08,1.3,.05,"#c99a24",x,3.25,z)));
+  r=jroof(8.2,6.8,1,RF,.42);r.position.y=3.95;g.add(r);
+  g.add(gold(3.5,1.35,3.5,0,5.45,0));g.add(gold(4.3,.1,4.3,0,4.82,0));for(let a=-1.95;a<=1.96;a+=.65){g.add(gold(.07,.38,.07,a,5.02,2.12));g.add(gold(.07,.38,.07,a,5.02,-2.12));g.add(gold(.07,.38,.07,2.12,5.02,a));g.add(gold(.07,.38,.07,-2.12,5.02,a))}
+  const bell=new THREE.Shape();bell.moveTo(-.28,0);bell.lineTo(-.28,.42);bell.bezierCurveTo(-.28,.62,-.12,.6,0,.78);bell.bezierCurveTo(.12,.6,.28,.62,.28,.42);bell.lineTo(.28,0);bell.closePath();const bg=new THREE.ShapeGeometry(bell);
+  [-.75,.75].forEach(x=>[[0,1.77,0],[Math.PI,-1.77,0]].forEach(([ry,z])=>{const w=new THREE.Mesh(bg,M("#3a2a18"));w.position.set(x,5.05,z);w.rotation.y=ry;g.add(w)}));
+  r=jroof(5,5,1.5,RF,.36);r.position.y=6.08;g.add(r);
+  const ph=new THREE.Group();ph.add(new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),GD));const nk=new THREE.Mesh(new THREE.ConeGeometry(.08,.4,6),GD);nk.position.set(0,.25,.12);nk.rotation.x=.5;ph.add(nk);
+  [-1,1].forEach(sd=>{const wg=new THREE.Mesh(new THREE.BoxGeometry(.55,.04,.24),GD);wg.position.set(sd*.3,.18,-.02);wg.rotation.z=sd*.6;ph.add(wg)});const tl=new THREE.Mesh(new THREE.BoxGeometry(.12,.04,.6),GD);tl.position.set(0,.12,-.38);tl.rotation.x=-.6;ph.add(tl);
+  ph.add(cyl(.05,.08,.35,"#c99a24",0,-.28,0,6));ph.position.y=7.95;g.add(ph);g.scale.setScalar(s);return g}
+/* ---------- tháp Tokyo: khung thép đan chéo (nhìn xuyên được), cam - trắng xen kẽ, bốn chân choãi, hai đài quan sát ---------- */
+const LATC=new Map();function latticeMat(c){if(LATC.has(c))return LATC.get(c);const t=canvasTex(64,64,(g,W,H)=>{g.clearRect(0,0,W,H);g.strokeStyle="#fff";g.lineWidth=5;g.strokeRect(2,2,W-4,H-4);g.lineWidth=3;g.beginPath();g.moveTo(0,0);g.lineTo(W,H);g.moveTo(W,0);g.lineTo(0,H);g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke()});
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;const m=new THREE.MeshToonMaterial({color:c,map:t,alphaTest:.5,transparent:false,side:THREE.DoubleSide,gradientMap:toonGrad()});LATC.set(c,m);return m}
+function tower3(){const g=new THREE.Group(),H=31,OR="#f05a2a",WH="#f6f4f0",hw=y=>.55+5.2*Math.pow(Math.max(0,1-y/26.5),1.75);
+  const frus=(y0,y1,c,rx=4)=>{const geo=new THREE.CylinderGeometry(hw(y1)*Math.SQRT2,hw(y0)*Math.SQRT2,y1-y0,4,1,true);const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*rx,uv.getY(i)*Math.max(1,Math.round((y1-y0)/1.4)));
+    const m=new THREE.Mesh(geo,latticeMat(c));m.rotation.y=Math.PI/4;m.position.y=(y0+y1)/2;return m};
+  [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([sx,sz])=>{const a=hw(0),b=hw(5);const geo=new THREE.CylinderGeometry(.55,1,5.2,4,1,true);const L=new THREE.Mesh(geo,latticeMat(OR));L.position.set(sx*(a+b)/2*.92,2.5,sz*(a+b)/2*.92);L.rotation.set(sz*.22,Math.PI/4,-sx*.22);g.add(L)});
+  [[[-1,1],[1,1]],[[1,1],[1,-1]],[[1,-1],[-1,-1]],[[-1,-1],[-1,1]]].forEach(([[ax,az],[bx,bz]])=>{const r=hw(4.4);const arc=new THREE.Mesh(new THREE.TorusGeometry(r*.78,.16,6,16,Math.PI),M(OR));arc.position.set((ax+bx)/2*r,2.2,(az+bz)/2*r);arc.rotation.y=ax===bx?Math.PI/2:0;arc.scale.y=1.2;g.add(arc)});
+  const cuts=[4.4,7.2,9.9,12.6,15.2,17.8,20.4,23,25.6];for(let i=0;i+1<cuts.length;i++)g.add(frus(cuts[i],cuts[i+1],i%2?WH:OR));
+  const deck=new THREE.Group();deck.add(outline(box(5.1,.5,5.1,"#e9e6e0",0,0,0)));deck.add(box(4.9,1.1,4.9,"#cfe3f5",0,.8,0));for(let q=-2;q<=2;q++)[2.46,-2.46].forEach(z=>{deck.add(box(.1,1.1,.05,"#8b94a3",q*1.1,.8,z));deck.add(box(.05,1.1,.1,"#8b94a3",z,.8,q*1.1))});deck.add(outline(box(5.1,.4,5.1,"#e9e6e0",0,1.5,0)));deck.add(box(4.6,.7,4.6,"#cfe3f5",0,2,0));deck.add(outline(box(4.7,.25,4.7,WH,0,2.45,0)));deck.position.y=11.2;g.add(deck);
+  const td=new THREE.Group();td.add(outline(box(2.2,.3,2.2,"#e9e6e0",0,0,0)));td.add(box(2,.7,2,"#cfe3f5",0,.5,0));td.add(outline(box(2.2,.2,2.2,WH,0,.95,0)));td.position.y=21.3;g.add(td);
+  for(let i=0;i<6;i++)g.add(cyl(.42-i*.05,.48-i*.05,1.1,i%2?WH:OR,0,25.6+i*1.1+.55,0,8));g.add(cyl(.08,.14,2.6,"#d9dde3",0,33.2,0,6));
+  g.traverse(o=>{if(o.isMesh&&!o.userData.isOutline)o.castShadow=!o.material.alphaTest});return g}
+/* ---------- nhà gassho: mái tranh dày dốc 60°, đầu hồi gỗ nhiều tầng cửa giấy sáng đèn, tuyết đọng hai mái ---------- */
+function gasshoGable(){return canvasTex(128,128,(c,W,H)=>{c.fillStyle="#5a4030";c.fillRect(0,0,W,H);c.strokeStyle="#3e2c22";c.lineWidth=2;for(let x=0;x<W;x+=8){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}
+  [[.2,3],[.45,3],[.68,2]].forEach(([y,n])=>{const yy=H-y*H-14;for(let i=0;i<n;i++){const w=n===3?26:22,x=W/2+(i-(n-1)/2)*(w+6)-w/2;c.fillStyle="#ffe7a8";c.fillRect(x,yy,w,14);c.strokeStyle="#3e2c22";c.lineWidth=2;c.strokeRect(x,yy,w,14);c.beginPath();c.moveTo(x+w/2,yy);c.lineTo(x+w/2,yy+14);c.moveTo(x,yy+7);c.lineTo(x+w,yy+7);c.stroke()}})})}
+let GGT=null;
+function gassho3(s=1){const g=new THREE.Group();g.add(outline(box(4.6,1.9,3.4,"#6a4b35",0,.95,0)));for(let x=-1.8;x<=1.81;x+=.9)g.add(box(.7,1.2,.05,"#ffe1a0",x,1,1.72));for(let x=-2.2;x<=2.21;x+=.9)g.add(box(.1,1.9,.08,"#3e2c22",x,.95,1.73));
+  const sh=new THREE.Shape();sh.moveTo(-3.1,0);sh.lineTo(0,4.9);sh.lineTo(3.1,0);sh.lineTo(2.35,0);sh.lineTo(0,3.75);sh.lineTo(-2.35,0);sh.closePath();const geo=new THREE.ExtrudeGeometry(sh,{depth:4.5,bevelEnabled:false});geo.translate(0,0,-2.25);
+  const th=canvasTex(64,64,(c,W,H)=>{c.fillStyle="#9b7a4c";c.fillRect(0,0,W,H);c.strokeStyle="#7f6038";c.lineWidth=1.5;for(let i=0;i<40;i++){const x=(i*37)%W;c.beginPath();c.moveTo(x,0);c.lineTo(x+3,H);c.stroke()}});th.wrapS=th.wrapT=THREE.RepeatWrapping;th.repeat.set(.6,.6);
+  const roof=outline(new THREE.Mesh(geo,new THREE.MeshToonMaterial({map:th,gradientMap:toonGrad()})),1.02);roof.position.y=1.9;roof.castShadow=true;g.add(roof);
+  if(!GGT)GGT=gasshoGable();const tri=new THREE.Shape();tri.moveTo(-2.35,0);tri.lineTo(0,3.75);tri.lineTo(2.35,0);tri.closePath();const tg=new THREE.ShapeGeometry(tri);const uv=tg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,(uv.getX(i)+2.35)/4.7,uv.getY(i)/3.75);
+  [1,-1].forEach(sd=>{const gm=new THREE.Mesh(tg,new THREE.MeshToonMaterial({map:GGT,gradientMap:toonGrad(),side:THREE.DoubleSide}));gm.position.set(0,1.9,sd*1.95);g.add(gm)});
+  const a=Math.atan2(4.9,3.1),L=Math.hypot(3.1,4.9);[-1,1].forEach(sd=>{const sn=new THREE.Mesh(new THREE.BoxGeometry(L*.88,.5,4.8),M("#ffffff"));sn.rotation.z=-sd*a;const nx=sd*Math.sin(a),ny=Math.cos(a);sn.position.set(sd*3.1/2*1.02+nx*.28,1.9+4.9/2*1.02+ny*.28,0);g.add(outline(sn,1.02))});
+  g.scale.setScalar(s);return g}
+/* ---------- cổng torii lớn Itsukushima (両部鳥居): hai cột chính + bốn cột phụ có mái nhỏ, mái kasagi đen cong vút, biển tên ---------- */
+function otorii3(s=1){const g=new THREE.Group(),V="#e2502f",BK="#27222a";
+  [-1.6,1.6].forEach(x=>{g.add(outline(cyl(.24,.3,3.6,V,x,1.8,0,14)));g.add(cyl(.32,.34,.35,BK,x,.17,0,14));
+    [-1,1].forEach(z=>{g.add(outline(cyl(.13,.15,2.3,V,x,1.15,z*1.05,10)));g.add(cyl(.18,.18,.25,BK,x,.12,z*1.05,10));const cp=box(.42,.1,.42,BK,x,2.34,z*1.05);g.add(outline(cp,1.05));g.add(outline(box(.12,.12,1.05,V,x,1.35,z*.53)));g.add(outline(box(.1,.1,1.05,V,x,2.05,z*.53)))})});
+  const beam=(w,y,t,dz,c,curve)=>{const sh=new THREE.Shape(),n=12;for(let i=0;i<=n;i++){const x=-w/2+w*i/n,u=Math.abs(x)/(w/2);sh[i?"lineTo":"moveTo"](x,y+curve*Math.pow(u,3))}for(let i=n;i>=0;i--){const x=-w/2+w*i/n,u=Math.abs(x)/(w/2);sh.lineTo(x,y+t+curve*Math.pow(u,3)*1.25)}
+    const geo=new THREE.ExtrudeGeometry(sh,{depth:dz,bevelEnabled:false});geo.translate(0,0,-dz/2);const m=new THREE.Mesh(geo,M(c));m.castShadow=true;return outline(m,1.02)};
+  g.add(beam(5.6,3.78,.3,.62,BK,.32));g.add(beam(5.1,3.52,.26,.5,V,.2));g.add(outline(box(4.2,.24,.34,V,0,2.95,0)));
+  const pt=canvasTex(64,128,(c,W,H)=>{c.fillStyle="#1f2a4a";c.fillRect(0,0,W,H);c.strokeStyle="#e0b84a";c.lineWidth=5;c.strokeRect(4,4,W-8,H-8);c.fillStyle="#f2e3b0";c.font="bold 34px serif";c.textAlign="center";["嚴","島"].forEach((t,i)=>c.fillText(t,W/2,48+i*44))});
+  g.add(box(.36,.6,.3,V,0,3.25,0));const pl=new THREE.Mesh(new THREE.PlaneGeometry(.42,.6),new THREE.MeshBasicMaterial({map:pt}));pl.position.set(0,3.25,.17);g.add(pl);g.scale.setScalar(s);return g}
+/* ---------- tượng tuyết lớn kiểu lễ hội Sapporo: lâu đài có tháp tròn mái nhọn, cửa vòm, bậc thềm, bóng xanh nhạt ---------- */
+function snowCastle3(){const g=new THREE.Group(),W="#ffffff",B="#dfeaf7",B2="#c8dbf0";
+  g.add(outline(box(16,1.2,9,B,0,.6,0)));for(let i=0;i<4;i++)g.add(box(5-i*.6,.35,1.2,W,0,.18+i*.35,5+i*-.25));
+  g.add(outline(box(10,6,5,W,0,4.2,-1)));for(let x=-4.2;x<=4.21;x+=1)g.add(box(.6,.7,.6,W,x,7.5,1.3));
+  const arch=new THREE.Shape();arch.moveTo(-1,0);arch.lineTo(-1,1.6);arch.absarc(0,1.6,1,Math.PI,0,true);arch.lineTo(1,0);arch.closePath();const ag=new THREE.ShapeGeometry(arch);const am=new THREE.Mesh(ag,M(B2));am.position.set(0,1.2,1.52);g.add(am);
+  [-3,3].forEach(x=>[2.6,4.8].forEach(y=>{const w=new THREE.Mesh(new THREE.ShapeGeometry(arch),M(B2));w.scale.setScalar(.38);w.position.set(x,y,1.52);g.add(w)}));
+  [-6.2,6.2].forEach(x=>{g.add(outline(cyl(1.5,1.7,9,W,x,5.7,-1,18)));const c=new THREE.Mesh(new THREE.ConeGeometry(2,3.6,18),M(B));c.position.set(x,12,-1);g.add(outline(c,1.03));for(let y=4;y<9;y+=2.2){const w=new THREE.Mesh(new THREE.ShapeGeometry(arch),M(B2));w.scale.setScalar(.3);w.position.set(x,y,.52);g.add(w)}});
+  g.add(outline(cyl(1.2,1.2,4,W,0,9.2,-1.5,18)));const ct=new THREE.Mesh(new THREE.ConeGeometry(1.6,3.4,18),M(B));ct.position.set(0,12.9,-1.5);g.add(outline(ct,1.03));
+  [-5,5].forEach(x=>{const lt=new THREE.Group();lt.add(cyl(.5,.6,1.1,W,0,.55,0,10));lt.add(sph(.28,"#ffe9a0",0,.75,.35,8,6));lt.position.set(x,0,5.6);g.add(lt)});return g}
 function tree3(kind,s=1){const g=new THREE.Group();
   if(kind==="pine"||kind==="pinesnow"){g.add(cyl(.18,.25,1.2,"#6b4433",0,.6,0,8));[[1.8,1.8,1.6],[1.4,1.6,2.6],[1,1.4,3.5]].forEach(([r,h,y])=>{g.add(outline(new THREE.Mesh(new THREE.ConeGeometry(r,h,8),M("#2f7f55"))));g.children.at(-1).position.y=y;g.children.at(-1).castShadow=true;
     if(kind==="pinesnow"){const sn=new THREE.Mesh(new THREE.ConeGeometry(r*.55,h*.5,8),M("#ffffff"));sn.position.y=y+h*.28;g.add(sn)}})}
@@ -1135,20 +1281,20 @@ const SC=[
      for(let z=6;z>-12;z-=3.6)[-1,1].forEach(sx=>{const l=ishidoro3();A.add(l,sx*3,z,{solid:[[0,0,.9,.9]]})});
      const wood=new THREE.Group();for(let r=0;r<3;r++)for(let c=0;c<5;c++){const lg=cyl(.18,.18,1.6,"#8a5a3a",-1+c*.45,.2+r*.38,0,8);lg.rotation.x=Math.PI/2;wood.add(lg)}wood.add(box(2.6,.12,1.9,"#f4f7fb",0,1.35,0));A.add(wood,6.5,-15,{solid:[[0,0,2.4,1.8]]});
      const pole=new THREE.Group();pole.add(cyl(.08,.08,3,"#f6f4f0",0,1.5,0,6));for(let i=0;i<6;i++)pole.add(box(.2,.06,.2,i%2?"#e5484d":"#2b2540",0,.4+i*.45,0));A.add(pole,-6.5,-9,{solid:[[0,0,.4,.4]]});
-     A.far(fuji3(-30,-70,26,22));A.far(fuji3(28,-75,30,28));A.start(0,12)}},
+     A.start(0,12)}},
  {focus:[-6,-16],name:"新倉山浅間公園",vn:"Chùa Chureito & núi Phú Sĩ",sky:["#7fa7d8","#ffe2ee"],ground:"#a9d69a",ps:"petal",spots:[
    ["tou","五重塔{ごじゅうのとう}","tháp năm tầng","Tháp Chureito nhìn ra núi Phú Sĩ, cảnh nổi tiếng mùa xuân"],["fuji","富士山{ふじさん}","núi Phú Sĩ","Ngọn núi cao nhất Nhật Bản, 3776 m"],["sakura","桜{さくら}","hoa anh đào","Mùa hoa anh đào nở vào khoảng cuối tháng 3 đến đầu tháng 4"]],
-   build(A){A.add(mound(10,3.2,"#93c985"),-6,-16);A.add(pagoda3(1),-6,-16,{y:3,solid:[[0,0,3.8,3.8]],spot:"tou"});A.far(fuji3(10,-70,34,34),"fuji");
+   build(A){A.add(mound(10,3.2,"#93c985"),-6,-16);A.add(pagoda3(1),-6,-16,{y:3,solid:[[0,0,3.8,3.8]],spot:"tou"});A.far(fuji3(10,-70,30,22),"fuji");
      [[4,-8],[8,-14],[-14,-6],[12,-4],[-10,4],[10,6],[-18,-16],[16,-22],[0,-26],[-2,8]].forEach(([x,z],i)=>A.add(tree3("sakura",1+(i%3)*.12),x,z,{solid:[[0,0,1,1]],spot:i===0?"sakura":null}));A.start(2,12)}},
  {focus:[0,-22],name:"姫路城",vn:"Lâu đài Himeji mùa hoa anh đào",sky:["#86b2e0","#ffe7f1"],ground:"#a9d69a",ps:"petal",spots:[
    ["shiro","城{しろ}","lâu đài","Himeji còn được gọi là “thành Hạc trắng” vì màu trắng tinh"],["hanami","花見{はなみ}","ngắm hoa","Trải bạt dưới gốc anh đào, ăn uống và ngắm hoa"],["bentou","お弁当{べんとう}","cơm hộp","Món không thể thiếu khi đi 花見"]],
-   build(A){A.add(castle3(OD_K>.4?2:1.3),0,-22,{solid:[[0,0,OD_K>.4?20:13,OD_K>.4?20:13]],spot:"shiro"});
+   build(A){A.add(himeji3(OD_K>.4?2:1.3),0,-22,{solid:[[0,0,OD_K>.4?27:18,OD_K>.4?24:16]],spot:"shiro"});
      const mat=box(3,.05,2.2,"#e5484d",0,.06,0);const g=new THREE.Group();g.add(mat);g.add(outline(box(.6,.3,.45,"#2b2540",.4,.25,.2)));g.add(box(.5,.05,.38,"#ffcf4a",.4,.42,.2));A.add(g,6,-2,{spot:"hanami"});
      A.add(dango3(),3.6,-1,{spot:"bentou"});
      [[-10,-8],[10,-8],[-14,-16],[14,-16],[-6,2],[10,2],[-18,-2],[18,-2],[-12,8],[13,9]].forEach(([x,z],i)=>A.add(tree3("sakura",1.05+(i%3)*.1),x,z,{solid:[[0,0,1,1]]}));A.start(0,12)}},
  {focus:[-2,-7],name:"鯉のぼり",vn:"Lễ hội cá chép Koinobori",sky:["#5fa8e8","#c9eeff"],ground:"#9fd88f",ps:"leaf",spots:[
    ["koi","鯉{こい}のぼり","cờ cá chép","Treo ngày 5/5 (ngày trẻ em) cầu cho trẻ khỏe mạnh như cá chép vượt thác"],["fuji","富士山{ふじさん}","núi Phú Sĩ","Đẹp nhất khi trời trong vào sáng sớm"],["ie","家{いえ}","ngôi nhà","Nhà có con trai thường treo cá chép trước sân"]],
-   build(A){const k=koinobori3();A.add(k,-2,-6,{solid:[[0,0,.5,.5]],spot:"koi"});A.koi=k;A.far(fuji3(18,-75,30,30),"fuji");
+   build(A){const k=koinobori3();A.add(k,-2,-6,{solid:[[0,0,.5,.5]],spot:"koi"});A.koi=k;A.far(fuji3(18,-75,20,10),"fuji");
      A.add(house3("#fff3e0","#4a8fd6",1.3),6,-12,{solid:[[0,0,4.4,3.6]],spot:"ie"});
      [[-12,-10],[-16,0],[14,4],[-8,8],[10,10],[0,-20],[-14,-20]].forEach(([x,z])=>A.add(tree3("green",1.05),x,z,{solid:[[0,0,1,1]]}));A.start(0,9)}},
  {focus:[0,-16],name:"明月院",vn:"Chùa Meigetsu-in mùa cẩm tú cầu",sky:["#8fa0c8","#e3e6f5"],ground:"#9fd88f",ps:"drop",spots:[
@@ -1165,8 +1311,8 @@ const SC=[
  {focus:[0,-8],name:"厳島神社",vn:"Cổng torii nổi Itsukushima",sky:["#4f9be0","#c8eefc"],ground:"#f2dca5",ps:"star",spots:[
    ["torii","大鳥居{おおとりい}","cổng torii lớn","Cổng torii đứng giữa biển, khi thủy triều lên trông như đang nổi"],["umi","海{うみ}","biển","Mùa hè (夏) là mùa đi biển"],["tourou","灯籠{とうろう}","đèn lồng đá","Đặt dọc lối vào đền, thắp sáng vào buổi tối"]],
    build(A){if(OD_K>.4){/* bản đồ thật: cổng 大鳥居 đứng giữa vịnh, bờ biển 御笠浜 ở phía nam cách ~120 m, đền nổi trên nước ở phía đông nam */
-       A.add(water3(40,30,"#3fb0e0"),0,30,{water:[-20,15,20,45],spot:"umi"});A.add(torii3("#e8553f",4),0,0,{y:-.2,spot:"torii",solid:[[-6,0,1.2,1.2],[6,0,1.2,1.2]]});A.start(2,74);return}
-     A.add(water3(140,80,"#3fb0e0"),0,-48,{water:[-70,-88,70,-8.5],spot:"umi"});A.add(torii3("#e8553f",2.6),0,-24,{y:-.2,spot:"torii"});
+       A.add(water3(40,30,"#3fb0e0"),0,30,{water:[-20,15,20,45],spot:"umi"});A.add(otorii3(3.6),0,0,{y:-.2,spot:"torii",solid:[[-5.8,0,2.2,9],[5.8,0,2.2,9]]});A.start(2,74);return}
+     A.add(water3(140,80,"#3fb0e0"),0,-48,{water:[-70,-88,70,-8.5],spot:"umi"});A.add(otorii3(2.4),0,-24,{y:-.2,spot:"torii"});
      A.far(fuji3(-35,-80,22,14));const isl=mound(16,8,"#4f9f78");A.far(isl);isl.position.set(30,0,-80);
      [[-6,-4],[6,-4],[-10,2],[10,2]].forEach(([x,z],i)=>A.add(ishidoro3(),x,z,{solid:[[0,0,1,1]],spot:i===1?"tourou":null}));
      [[-16,0],[16,-2],[-22,6],[22,8],[-12,10],[13,12]].forEach(([x,z])=>A.add(tree3("pine",1.1),x,z,{solid:[[0,0,1,1]]}));A.start(0,10)}},
@@ -1196,15 +1342,14 @@ const SC=[
  {focus:[0,-14],name:"河口湖",vn:"Núi Phú Sĩ & hồ Kawaguchi lá đỏ",sky:["#7a9ed6","#ffdcc7"],ground:"#b3d98f",ps:"maple",spots:[
    ["fuji","富士山{ふじさん}","núi Phú Sĩ","Nhìn từ hồ Kawaguchi, núi soi bóng xuống mặt nước"],["mizuumi","湖{みずうみ}","hồ","Hồ Kawaguchi là một trong Ngũ hồ Phú Sĩ"],["kouyou","紅葉{こうよう}","lá đổi màu mùa thu","Đọc こうよう khi nói về mùa lá đỏ nói chung"]],
    build(A){if(OD_K>.4){/* bờ bắc hồ Kawaguchi gần もみじ回廊, nhìn qua mặt hồ về phía Phú Sĩ */
-       A.add(water3(20,10,"#62b9e6"),0,-30,{water:[-10,-35,10,-25],spot:"mizuumi"});A.far(fuji3(0,-118,44,46),"fuji");
+       A.add(water3(20,10,"#62b9e6"),0,-30,{water:[-10,-35,10,-25],spot:"mizuumi"});A.far(fuji3(0,-118,44,27),"fuji");
        [[-7,-4],[-4,-7],[5,-6],[8,-3],[-9,3],[10,4],[-6,9],[7,10]].forEach(([x,z],i)=>A.add(tree3(i%3?"momiji":"amber",1.3),x,z,{solid:[[0,0,1.2,1.2]],spot:i===2?"kouyou":null}));A.add(bench3(),0,-3,{solid:[[0,0,2,.8]]});A.start(0,4);return}
-     A.add(water3(140,60,"#62b9e6"),0,-44,{water:[-70,-74,70,-14],spot:"mizuumi"});A.far(fuji3(0,-118,44,46),"fuji");
+     A.add(water3(140,60,"#62b9e6"),0,-44,{water:[-70,-74,70,-14],spot:"mizuumi"});A.far(fuji3(0,-118,44,27),"fuji");
      [[-14,-8],[-8,-10],[8,-10],[14,-8],[-18,-2],[18,-2],[-10,4],[11,5]].forEach(([x,z],i)=>A.add(tree3(i%2?"amber":"momiji",1.15),x,z,{solid:[[0,0,1,1]],spot:i===2?"kouyou":null}));A.start(0,8)}},
  {focus:[0,-18],name:"さっぽろ雪まつり",vn:"Lễ hội tuyết Sapporo",sky:["#7da3d4","#e4f0fc"],ground:"#f4f7fb",ps:"snow",spots:[
    ["tokei","時計台{とけいだい}","tháp đồng hồ","Tháp đồng hồ Sapporo, biểu tượng của thành phố"],["yukimatsuri","雪祭{ゆきまつ}り","lễ hội tuyết","Diễn ra vào tháng 2 với các tượng tuyết khổng lồ"],["yuki","雪{ゆき}だるま","người tuyết","雪 (tuyết) + だるま (búp bê Daruma)"]],
    build(A){if(OD_K>.4){/* công viên Odori thật: tượng tuyết lớn dọc công viên, tháp truyền hình ở cuối phía đông, tháp đồng hồ cách một khối nhà */
-       const castle=new THREE.Group();castle.add(outline(box(9,5,5,"#ffffff",0,2.5,0)));const t1=roofQuad(5.5,3.2,"#eef4fc");t1.position.y=6.6;castle.add(t1);[-5,5].forEach(x=>{castle.add(outline(box(2.4,8,2.4,"#ffffff",x,4,0)));const tt=roofQuad(1.7,2.4,"#e4eefa");tt.position.set(x,9,0);castle.add(tt)});
-       castle.add(outline(box(13,1,8,"#f1f5fb",0,.5,1)));for(let k=-3;k<=3;k++)castle.add(box(.7,1.5,.1,"#cfe0f5",k*1.3,3.2,2.52));A.add(castle,-11,-26,{rot:.25,solid:[[0,0,13,8]],spot:"yukimatsuri"});
+       A.add(snowCastle3(),-11,-28,{rot:.25,solid:[[0,0,16,10]],spot:"yukimatsuri"});
        const dm=new THREE.Group();dm.add(outline(sph(3.2,"#ffffff",0,3,0,20,16)));dm.add(outline(sph(2.3,"#ffffff",0,7,0,20,16)));dm.add(sph(.32,"#2b2540",-.8,7.5,2.05,8,6));dm.add(sph(.32,"#2b2540",.8,7.5,2.05,8,6));dm.add(box(1.6,.25,.3,"#e5484d",0,6.6,2.15));
        A.add(dm,12,-30,{solid:[[0,0,6,6]]});A.add(snowman3(),-4,3,{spot:"yuki",solid:[[0,0,1.4,1.4]]});
        [[-17,-6],[17,-8],[-17,12],[17,12]].forEach(([x,z])=>A.add(tree3("pinesnow",1.2),x,z,{solid:[[0,0,1.2,1.2]]}));A.start(0,10);return}
@@ -1323,7 +1468,7 @@ export async function startScene(root,m,api){
   if(SEAS==="winter")instScatter(scene,new THREE.SphereGeometry(.28,8,6,0,TAU,0,Math.PI/2),M("#ffffff"),tufts,1);
   else{instScatter(scene,new THREE.ConeGeometry(.16,.5,5),M("#ffffff"),tufts.map(t=>[t[0],.22,t[2],t[3],t[4],t[5]]),1);instScatter(scene,new THREE.SphereGeometry(.09,6,5),M("#ffffff"),flw,1)}
   const RC={winter:"#a9b8d4",spring:"#9fb7d8",rain:"#86a394",summer:"#8fb8c8",night:"#3a3560",autumn:"#b89a86"}[SEAS];
-  for(let k=0;k<18;k++){const a=k/18*TAU+rng()*.2,r=(osm?470:100)+rng()*14,h=(10+rng()*14)*(osm?3:1);const c=new THREE.Mesh(new THREE.ConeGeometry((16+rng()*10)*(osm?3:1),h,7),M(RC));c.position.set(Math.cos(a)*r,h/2-1,Math.sin(a)*r);scene.add(c)}
+  ridges3(scene,m,!!osm,S.sky);
   const CLS=[];if(!night){const cl=CLS;for(let k=0;k<7;k++){const c=kasumi3();c.position.set((rng()-.5)*120,24+rng()*12,-30-rng()*60);c.scale.setScalar(1+rng()*.8);scene.add(c);cl.push(c)}ticks.push(dt=>cl.forEach((c,i)=>{c.position.x+=dt*(.6+i*.1);if(c.position.x>70)c.position.x=-70}));
     const bd=[];for(let k=0;k<5;k++){const b=bird3();scene.add(b);bd.push(b)}ticks.push(()=>{const t=performance.now()/1000;bd.forEach((b,i)=>{const a=t*.25+i*1.3;b.position.set(FC[0]+Math.cos(a)*(14+i*2),15+i*1.2+Math.sin(t*2+i)*.4,FC[1]+Math.sin(a)*(10+i));b.rotation.y=-a;b.children.forEach((w,j)=>w.rotation.z=(j?1:-1)*(.35+Math.sin(t*9+i)*.4))})})}
   /* điểm nhấn riêng từng cảnh */
