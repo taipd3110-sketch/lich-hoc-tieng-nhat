@@ -1,0 +1,22 @@
+số nhân vật VOICEVOX: 44
+ok 四国めたん ノーマル 2
+ok ずんだもん ノーマル 3
+ok 春日部つむぎ ノーマル 8
+ok 雨晴はう ノーマル 10
+ok 冥鳴ひまり ノーマル 14
+ok 九州そら ノーマル 16
+ok もち子さん ノーマル 20
+ok WhiteCUL ノーマル 23
+ok 後鬼 人間ver. 27
+ok No.7 ノーマル 29
+ok 櫻歌ミコ ノーマル 43
+ok 小夜/SAYO ノーマル 46
+ok 春歌ナナ ノーマル 54
+ok 猫使ビィ ノーマル 58
+ok 中国うさぎ ノーマル 61
+ok 東北ずん子 ノーマル 107
+ok 東北きりたん ノーマル 108
+ok vi_VN-vais1000-medium
+ok vi_VN-25hours_single-low
+ok vi_VN-vivos-x_low
+xong 20 mẫu
