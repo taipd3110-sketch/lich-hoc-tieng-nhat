@@ -72,7 +72,7 @@ const BT={
   shinkansen:()=>bt("M4 34V24c0-6 5-10 12-10h10c10 0 18 8 18 20z",BT_C.snow)+bt("M30 15c6 1 10 6 11 11H28z",BT_C.sky,2)+bt("M4 29h40",0,2).replace(BT_O,BT_C.ai)+bt("M4 41h40",0,2.4),
   subway:()=>btR(9,6,30,30,8,BT_C.yuzu)+btR(13,11,22,11,2,BT_C.sky)+bt("M24 11v11",0,2)+`<circle cx="16" cy="29" r="2.2" fill="${BT_O}"/><circle cx="32" cy="29" r="2.2" fill="${BT_O}"/>`+bt("M15 36l-4 6M33 36l4 6",0,2.4),
   ship:()=>bt("M4 29h40l-6 11H10z",BT_C.ai)+btR(13,19,22,10,2,BT_C.snow)+btR(19,10,10,9,2,BT_C.beni)+bt("M4 44c4-3 8-3 12 0s8 3 12 0 8-3 12 0",0,2),
-  walk:()=>bt("M14 30c-3-6-2-14 2-16s7 3 7 10-2 12-5 13-3-4-4-7z",BT_C.sakura)+bt("M28 18c-1-7 2-12 6-12s5 6 4 12-4 10-7 9-3-5-3-9z",BT_C.sakura)+`<circle cx="14" cy="41" r="3" fill="${BT_C.sakura}" stroke="${BT_O}" stroke-width="2"/><circle cx="35" cy="31" r="3" fill="${BT_C.sakura}" stroke="${BT_O}" stroke-width="2"/>`,
+  walk:()=>btC(27,9,5.5,BT_C.paper)+bt("M24 16l-5 12 6 4-2 11M24 16l3 10 7 3M21 22l-7 4M25 32l9 9",0,4.2)+bt("M24 16l-5 12 6 4-2 11M24 16l3 10 7 3M21 22l-7 4M25 32l9 9",0,1.6).replace(BT_O,BT_C.sakura),
   bike:()=>btC(12,31,8,"none")+btC(36,31,8,"none")+bt("M12 31l7-13h12l5 13M19 18l7 13h10M24 12h6M31 18l-2-6",0,2.4).replace('fill="none"','fill="none"'),
   densha:()=>btR(7,9,34,26,5,"#f5a043")+btR(11,13,11,9,2,BT_C.sky)+btR(26,13,11,9,2,BT_C.sky)+bt("M7 27h34",0,2)+bt("M13 35l-3 7M35 35l3 7",0,2.4)+bt("M20 5h8",0,2.4),
   research:()=>btC(24,24,17,BT_C.sky)+bt("M12 16c5 1 7 5 5 9s2 7 7 6M30 9c-2 4 0 7 4 8s5 6 3 10",BT_C.matcha,2)+btC(31,31,7,"rgba(255,255,255,.7)",2.4)+bt("M36 36l6 6",0,3.4),

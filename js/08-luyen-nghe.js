@@ -198,7 +198,7 @@ async function lnRender(n){
     h+=`</div></section>`}
   h+=imp(0)+`<p class="ln-src">Âm thanh &amp; lời thoại: Minna no Nihongo – 聴解タスク25 (3A Corporation); bản dịch theo dữ liệu bạn nạp. Chỉ lưu trên máy này.</p>`;
   let iv=0;try{iv=await lnGet("impv")}catch(e){}
-  if(iv!==2)h=`<div class="ln-warn" role="alert"><b>⚠️ Cần nạp lại âm thanh một lần.</b> Bản trước có lỗi gắn nhầm tiếng giữa các bài có tên tệp trùng nhau (vd bài 2 phát tiếng bài 27), nên tiếng và phụ đề có thể không khớp. Bấm nút dưới đây và chọn lại thư mục <b>Minna no nihongo</b>.<div><button type="button" class="btn blue" onclick="document.getElementById('lnDir').click()">📁 Nạp lại thư mục</button></div></div>`+h;
+  if(iv!==2)h=`<div class="ln-warn" role="alert"><b>⚠️ Cần nạp lại âm thanh một lần.</b> Bản trước có lỗi gắn nhầm tiếng giữa các bài có tên tệp trùng nhau (vd bài 2 phát tiếng bài 27), nên tiếng và phụ đề có thể không khớp. Bấm nút dưới đây và chọn lại thư mục <b>Minna no nihongo</b>.<div><button type="button" class="btn blue" onclick="document.getElementById('lnDir').click()">${bico("folder","bt-btn")}Nạp lại thư mục</button></div></div>`+h;
   el.dataset.n=n;el.innerHTML=h;lnBind();el.querySelectorAll(".ln-stage").forEach(st=>lnStageSet(st,LN_PAL,0));el.querySelectorAll(".ln-vid").forEach(v=>v.addEventListener("error",()=>v.closest(".ln-vstage").classList.add("miss")));
   el.querySelectorAll(".ln-img img").forEach(async im=>{const u=await lnBlobUrl("i:"+im.dataset.ik)||await lnBlobUrl("i:"+im.dataset.ik.split("/").pop());im.src=u||im.dataset.src;im.onerror=()=>{im.closest(".ln-img").classList.add("miss")}});
 }
