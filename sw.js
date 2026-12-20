@@ -2,8 +2,8 @@
    Trang chính: lấy bản mới từ mạng trước, mất mạng thì dùng bản đã lưu.
    Icon, âm thanh, font: dùng bản đã lưu, cập nhật ngầm. Dữ liệu Firebase không đi qua đây. */
 /* Mã phiên bản trong CACHE và SHELL do scripts/build.mjs điền khi đăng: không cần tự tăng số nữa. */
-const CACHE="tai-nihongo-669d5cbd79";
-const SHELL=["./","./index.html","./app.js?v=8c812e1dfd","./app.css?v=e7df32dc47","./manifest.webmanifest","./firebase-config.txt","./icons/icon-192.png","./icons/icon-512.png"];
+const CACHE="tai-nihongo-604d95b2c5";
+const SHELL=["./","./index.html","./app.js?v=0fc77ec2d7","./app.css?v=e7df32dc47","./manifest.webmanifest","./firebase-config.txt","./icons/icon-192.png","./icons/icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
