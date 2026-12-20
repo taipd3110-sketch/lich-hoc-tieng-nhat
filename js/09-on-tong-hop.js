@@ -119,7 +119,7 @@ async function openG3(key,run,fail){
   try{const mod=await import("./game.js?v="+GAME_V);if(!G3||G3.root!==root)return;const h=await run(mod,root);if(G3&&G3.root===root)G3.h=h;else h.stop()}
   catch(e){console.error(e);if(G3&&G3.root===root){root.remove();G3=null;document.body.style.overflow=""}fail()}
 }
-const G3API=()=>({say,spOf,toast,markReview,roma,kanaOf,plainOf,rb,esc});
+const G3API=()=>({say,spOf,toast,markReview,roma,kanaOf,plainOf,rb,esc,bust:(k,o)=>cbBust(k,o),pet:()=>chibi(themeM??new Date().getMonth(),2)});
 function openGame(n){
   if(!GAME_N.includes(n)){location.replace("#bai-"+n);return}
   openG3("pho-"+n,(mod,root)=>mod.start(root,n,{...G3API(),lesson:n>1?g3Lesson(n):null,exit:()=>{location.hash="#bai-"+n}}),()=>{toast("Chưa mở được minigame. Kiểm tra kết nối mạng rồi thử lại nhé.",4000);location.replace("#bai-"+n)});

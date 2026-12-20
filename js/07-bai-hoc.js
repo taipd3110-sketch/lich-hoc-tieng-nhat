@@ -324,7 +324,7 @@ function cbWho(who){
 }
 function cbExpr(j){const s=String(j||"");return /^(え[っ！?？]|ええっ)|ほんとう|本当|えっ/.test(s)?"wow":/ありがとう|よろしく|おいしい|いいですね|すごい|おめでとう|たのしい|楽しい/.test(s)?"joy":""}
 function cbBust(key,o){
-  o=o||{};const L=CB_LOOK[key]||CB_LOOK.staffm,ex=o.expr||"",ol=CB_OL;
+  o=o||{};const L=key&&typeof key==="object"?{...CB_LOOK.staffm,...key}:(CB_LOOK[key]||CB_LOOK.staffm),ex=o.expr||"",ol=CB_OL;
   const shade="rgba(170,90,70,.16)";
   /* tóc phía sau */
   let back="";
