@@ -415,7 +415,7 @@ const CSS=`
 @media (prefers-reduced-motion:reduce){.g3-arw-r,.g3-pop{animation:none}}
 @media (max-width:520px){#g3Me{padding:0 12px;font-size:.85rem}.g3-title span{display:none}.g3-line{font-size:1.12rem}.g3-opt{font-size:.98rem}.g3-title b{font-size:.95rem}}
 .g3-l .g3-panel{background:radial-gradient(rgba(214,180,150,.28) 1px,transparent 1.4px) 0 0/16px 16px,linear-gradient(#fffdf8,#fff8ee);border:3px solid #5a3446;box-shadow:0 6px 0 #5a3446,0 22px 40px -18px rgba(40,30,60,.55);border-radius:26px;padding:18px 18px 16px;overflow:visible;display:flex;flex-direction:column;max-height:min(70vh,560px)}
-.g3-l .g3-panel>.g3-pbody{overflow:auto;min-height:0;margin:0 -6px;padding:0 6px}
+.g3-l .g3-panel>.g3-pbody{overflow-x:hidden;overflow-y:auto;min-height:0;margin:0 -6px;padding:0 6px}
 .g3-l .g3-panel.talk{margin-top:30px}
 .g3-l .g3-panel.talk::before{content:"";position:absolute;left:58px;top:-17px;width:26px;height:18px;background:#fffdf8;border:3px solid #5a3446;border-bottom:0;clip-path:polygon(0 100%,50% 0,100% 100%);display:none}
 .g3-l .g3-who{position:relative;min-height:34px}
@@ -444,7 +444,7 @@ const CSS=`
 .g3-l .g3-opt.no{background:#fdeceb;border-color:#b44a3c;box-shadow:0 4px 0 #e2b4ad;opacity:.8;animation:g3shake .4s}
 .g3-l .g3-opt.no::before{content:"✕";background:#e5776a;color:#fff}
 .g3-l .g3-opt .mk{display:none}
-.g3-l .g3-stamp{position:absolute;right:-10px;top:-14px;width:44px;height:44px;border-radius:50%;border:3px solid #d8432f;color:#d8432f;font:800 .82rem/1 ${JPF};display:grid;place-items:center;transform:rotate(-14deg);background:rgba(255,255,255,.7);animation:g3stamp .4s cubic-bezier(.2,1.4,.4,1) both}
+.g3-l .g3-stamp{position:absolute;right:-4px;top:-14px;width:44px;height:44px;border-radius:50%;border:3px solid #d8432f;color:#d8432f;font:800 .82rem/1 ${JPF};display:grid;place-items:center;transform:rotate(-14deg);background:rgba(255,255,255,.7);animation:g3stamp .4s cubic-bezier(.2,1.4,.4,1) both}
 .g3-l .g3-good{background:#e6f6ec;border:2px solid #9fd8b6;border-radius:16px;padding:10px 14px;font-size:.9rem;animation:g3up2 .3s ease-out}
 .g3-l .g3-good>b:first-child{display:block;font-size:1.05rem;color:#2b7a4f;margin-bottom:2px}
 .g3-l .g3-why{background:#fff4e6;border:2px solid #f3cf9a;border-radius:16px;padding:10px 14px;font-size:.9rem;animation:g3up2 .3s ease-out}
@@ -493,6 +493,7 @@ const CSS=`
 @keyframes g3tw{50%{transform:scale(.4) rotate(45deg);opacity:.3}}
 @keyframes g3hop{50%{transform:translateY(-8px)}}
 @keyframes g3fall{to{transform:translate(var(--dx),300px) rotate(540deg);opacity:0}}
+.g3-l .g3-talk{white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
 @media (max-width:560px){.g3-l .g3-top{gap:6px}.g3-l .g3-btn{padding:0 12px}.g3-l .g3-btn .t{display:none}.g3-l .g3-btn svg{width:22px;height:22px}.g3-l .g3-opts{grid-template-columns:1fr}.g3-l .g3-opts.short{grid-template-columns:1fr 1fr}.g3-l .g3-panel{max-height:62vh;padding:16px 14px 14px}.g3-l .g3-line{font-size:1.18rem}.g3-l .g3-pt{width:62px;height:62px;top:-36px}.g3-l .g3-panel.has-pt .g3-who>b:first-of-type{margin-left:68px}.g3-l .g3-card .big{font-size:2.4rem}}
 @media (prefers-reduced-motion:reduce){.g3-l .g3-panel *,.g3-l .g3-panel{animation:none!important}.g3-l .g3-conf{display:none}}
 `;
@@ -1088,8 +1089,8 @@ export async function start(root,n,api){
     for(let i=fx.length-1;i>=0;i--)if(fx[i](dt)===false)fx.splice(i,1);
     if(panelOpen!==duckOn){duckOn=panelOpen;SND.duck(panelOpen)}tkE+=((tkO&&panelOpen?1:0)-tkE)*Math.min(1,dt*(RM?6:2.6));if(!panelOpen&&tkO)tkO=null;if(tkO){const el=panel.firstElementChild;if(el){const f=Math.min(.62,Math.max(.15,(el.offsetHeight+18)/Math.max(1,root.clientHeight)));tkF+=(f-tkF)*Math.min(1,dt*4)}}
     let nn=null,best=2.6;npcs.forEach(o=>{const d=o.c.position.distanceTo(p);if(d<best){best=d;nn=o}});
-    if(nn!==near){near=nn;const b=$("g3Talk");if(near&&!panelOpen){b.hidden=false;b.textContent=`Nói chuyện với ${near.d.vn}`}else b.hidden=true}
-    else if(near&&!panelOpen&&$("g3Talk").hidden)$("g3Talk").hidden=false;
+    if(nn!==near){near=nn;const b=$("g3Talk");if(near&&!panelOpen&&!pano){b.hidden=false;b.textContent=`Nói chuyện với ${near.d.vn}`}else b.hidden=true}
+    else if(near&&!panelOpen&&!pano&&$("g3Talk").hidden)$("g3Talk").hidden=false;else if(pano&&!$("g3Talk").hidden)$("g3Talk").hidden=true;
     if(pano&&!dragging&&!down&&!window.__g3still)yaw+=dt*.05;
     placeCam(false);if(!pano)occ();else occ.clear&&occ.clear();camera.updateMatrixWorld();guide();renderer.render(scene,camera)}
   function arrive(){const g=goal;goal=null;if(!g)return;if(g.npc)talk(g.npc);else if(g.w)wordCard(g.w)}
