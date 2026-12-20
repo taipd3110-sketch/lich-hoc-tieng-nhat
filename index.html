@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffe7f0">
+<title>Hành trình học tiếng Nhật của Tài</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tài 日本語">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="stylesheet" href="app.css?v=e7df32dc47">
+</head>
+<body>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Kaisei+Decol:wght@500;700&family=Klee+One:wght@600&family=Lora:wght@500;600;700&display=swap">
+
+<div class="scenery" id="scenery" aria-hidden="true"></div>
+<canvas id="petals" aria-hidden="true"></canvas>
+<button class="scenebtn" id="sceneBtn" type="button" aria-pressed="false" aria-label="Ẩn giao diện để ngắm phong cảnh"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg><span>Ngắm cảnh</span></button>
+<div class="scenebar" id="sceneBar" role="group" aria-label="Ngắm phong cảnh" hidden>
+  <button class="sb-nav" id="scPrev" type="button" aria-label="Cảnh tháng trước">‹</button>
+  <div class="sb-place"><b id="scPlace"></b><span id="scMonth"></span></div>
+  <button class="sb-nav" id="scNext" type="button" aria-label="Cảnh tháng sau">›</button>
+  <button class="sb-back" id="sceneBack" type="button">↩ Quay lại</button>
+</div>
+<div id="bokashi" aria-hidden="true"></div><div id="washi" aria-hidden="true"></div>
+<main class="wrap" id="mainC">
+  <a class="skip" href="#" id="skipLink">Bỏ qua, tới nội dung chính</a>
+  <nav class="topnav" aria-label="Menu chính">
+    <a class="brand" href="#"><span class="bmark" aria-hidden="true">日</span><span class="bname">Tài · 日本語</span></a>
+    <button class="scenebtn-nav" id="sceneBtn2" type="button" aria-label="Ngắm cảnh: ẩn giao diện để ngắm phong cảnh" title="Ngắm cảnh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg><span>Ngắm cảnh</span></button>
+    <div class="instgrp" id="installBtn" hidden>
+      <button class="installbtn and" id="instAndroid" type="button" aria-label="Cài app cho Android"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg><span>Android</span></button>
+      <button class="installbtn ios" id="instIOS" type="button" aria-label="Cài app cho iOS"><span class="apl" aria-hidden="true"></span><span>iOS</span></button>
+    </div>
+    <div class="tabs">
+      <a class="tab on" href="#" data-view="home" aria-current="page"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Lịch học</span></a>
+      <a class="tab" href="#bai-hoc" data-view="lessons"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Bài học</span></a>
+      <a class="tab" href="#on-tap" data-view="quiz"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg><span>Ôn tập</span></a>
+    </div>
+  </nav>
+  <div class="loginbar" id="loginBar" hidden><span id="loginMsg"></span><button class="chip" id="loginBtn2" type="button"><span class="lm-l">Tài đăng nhập để sửa</span><span class="lm-s">Đăng nhập</span></button></div>
+<div class="view" id="viewHome">
+  <section class="hero" id="hero" aria-label="Tổng quan tháng">
+    <div class="branch" id="branch" aria-hidden="true"></div>
+    <div class="hero-text">
+      <div class="jp">タイの日本語の旅</div>
+      <h1>Hành trình học tiếng Nhật của Tài</h1>
+      <div class="pills"><div class="rate">Học phí <b>250.000đ</b>/buổi</div><div class="rate place" id="place"></div></div>
+    </div>
+    <div class="scene">
+      <button class="mascot" id="mascot" type="button" aria-label="Chạm để nghe lời chúc khác"><span class="mbody" id="mBody"></span></button>
+      <div class="bubble" id="bubble" aria-live="polite">
+        <div class="bjp" id="bJp"></div>
+        <div class="bvn" id="bVn"></div>
+        <div class="bhint">Chạm để nghe lời chúc khác</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">Buổi tháng <span id="sMonth"></span></div><div class="v" id="mCount">0</div></div>
+      <div class="stat money"><div class="k">Tiền tháng</div><div class="v" id="mTotal">0đ</div><div class="sub" id="mSub"></div></div>
+      <div class="stat due" id="dueBox"><div class="k" id="mDueK">Còn phải trả</div><div class="v" id="mDue">0đ</div></div>
+    </div>
+  </section>
+
+  <div class="grid home">
+      <section class="card cal g-cal" aria-label="Lịch tháng">
+        <span class="peek" id="peek" aria-hidden="true"></span>
+        <div class="monthbar">
+          <button class="nav" id="prev" aria-label="Tháng trước">‹</button>
+          <div class="monthname">
+            <button class="mpick" id="mPick" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="picker">
+              <span class="big"><span id="mName"></span><span class="caret" aria-hidden="true">▾</span></span>
+              <span class="kan" id="mKan"></span>
+            </button>
+            <button class="todaybtn" id="goToday" hidden>Về hôm nay</button>
+          </div>
+          <button class="nav" id="next" aria-label="Tháng sau">›</button>
+        </div>
+        <div class="picker" id="picker" role="dialog" aria-label="Chọn tháng và năm" hidden>
+          <div class="pk-year">
+            <button class="nav" id="pyPrev" type="button" aria-label="Năm trước">‹</button>
+            <div class="pk-yl"><b id="pyLabel"></b><span id="pyCan"></span></div>
+            <button class="nav" id="pyNext" type="button" aria-label="Năm sau">›</button>
+          </div>
+          <div class="pk-grid" id="pkGrid"></div>
+          <div class="pk-foot"><span id="pyTotal"></span><button class="chip" id="pkToday" type="button">Về tháng này</button></div>
+        </div>
+        <div class="dow"><div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div></div>
+        <div class="days" id="days"></div>
+        <div class="legend">
+          <span><i class="sw"></i>Đã học</span>
+          <span><i class="sw h"></i>Đã thanh toán 済</span>
+          <span><i class="sw n"></i>Có ghi chú</span>
+          <span><i class="sw f">罰</i>Bị phạt BTVN</span>
+        </div>
+        <p class="hint" id="calHint">Chạm vào một ngày để đánh dấu đã học, viết ghi chú và ghi phạt nếu làm bài tập về nhà chưa tốt.</p>
+      </section>
+
+    <div class="col g-side">
+      <section class="card" aria-label="Thanh toán">
+        <h2>Thanh toán <small>支払い</small></h2>
+        <form class="pay" id="payForm">
+          <label for="amt">Số tiền (đ)<input id="amt" inputmode="numeric" placeholder="1.000.000" autocomplete="off"></label>
+          <label for="pdate">Ngày nộp<input id="pdate" type="date"></label>
+          <div class="quick" id="quick"></div>
+          <button class="btn pink" type="submit">Ghi đã thanh toán</button>
+        </form>
+        <ul class="plist" id="plist"></ul>
+      </section>
+
+      <section class="card" aria-label="Tổng kết">
+        <h2>Tổng kết <small>まとめ</small></h2>
+        <div class="row"><span class="k">Buổi đã trả tháng này</span><span class="v" id="mPaid">0 / 0</span></div>
+        <div class="row"><span class="k">Tổng buổi đã học</span><span class="v" id="allCount">0</span></div>
+        <div class="row"><span class="k">Tổng tiền học</span><span class="v" id="allCost">0đ</span></div>
+        <div class="row"><span class="k">Tổng tiền phạt</span><span class="v" id="allFine" style="color:var(--shu-ink)">0đ</span></div>
+        <div class="row"><span class="k">Tổng phải trả</span><span class="v" id="allDue">0đ</span></div>
+        <div class="row"><span class="k">Tổng đã nộp</span><span class="v" id="allPaid">0đ</span></div>
+        <div class="row"><span class="k" id="balK">Còn nợ</span><span class="v" id="bal">0đ</span></div>
+        <div class="sync" id="sync">Đang tải dữ liệu…</div>
+        <div class="acct">
+          <div class="acct-who" id="acctWho"></div>
+          <div class="acct-btns">
+            <button class="chip" id="btnLogin" type="button" hidden>Đăng nhập Google</button>
+            <button class="chip" id="btnLogout" type="button" hidden>Đăng xuất</button>
+            <button class="chip" id="btnExport" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Sao lưu ra file</button>
+            <button class="chip" id="btnImport" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>Nhập dữ liệu</button>
+            <input type="file" id="fileImport" accept="application/json,.json" hidden>
+          </div>
+        </div>
+      </section>
+    </div>
+
+      <section class="card g-notes" aria-label="Nhật ký buổi học">
+        <h2>Nhật ký buổi học <small>学習ノート</small></h2>
+        <ul class="notes" id="notes"></ul>
+      </section>
+
+      <section class="card finecard g-fines" aria-label="Theo dõi phạt bài tập về nhà">
+        <h2>Theo dõi phạt BTVN <small>宿題チェック</small></h2>
+        <div class="fbody">
+        <div class="fsum">
+        <div class="fgrid">
+          <div class="fbox"><div class="k">Tháng này bị phạt</div><div class="v"><span id="fmDays">0</span> buổi</div><div class="m" id="fmMoney">0đ</div></div>
+          <div class="fbox"><div class="k">Từ trước tới nay</div><div class="v"><span id="faDays">0</span> buổi</div><div class="m" id="faMoney">0đ</div></div>
+        </div>
+        <div class="falt" id="fAlt"></div>
+        <div class="frate">
+          <div class="frow"><span>Làm BTVN tốt</span><b id="fRate">–</b></div>
+          <div class="fbar" aria-hidden="true"><i id="fBar"></i></div>
+        </div>
+        <div class="fstreak" id="fStreak"></div>
+        </div>
+        <div class="flistwrap">
+        <div class="vlabel" id="fListH">Ngày bị phạt trong tháng</div>
+        <ul class="flist" id="fList"></ul>
+        </div>
+        </div>
+      </section>
+  </div>
+</div>
+
+<div class="view" id="viewQuiz" hidden>
+  <section class="hero qhero" aria-label="Ôn tập">
+    <div class="qhero-in">
+      <div class="qhero-pet" id="qHeroPet" aria-hidden="true"></div>
+      <div class="qhero-text">
+        <div class="jp">日本語の練習</div>
+        <h1>Ôn tập</h1>
+        <p class="qhero-sub">Các bài luyện tập tiếng Nhật của Tài. Trắc nghiệm bảng chữ Hiragana, Katakana, đếm số đến 1億 và ôn tổng hợp các bài đã học. Chữ hay số nào hay sai sẽ được hỏi lại nhiều hơn.</p>
+        <div class="qstats" id="qStats"></div>
+      </div>
+    </div>
+  </section>
+  <section class="card gcomp" id="gComp" aria-label="Bạn đồng hành con giáp">
+    <div class="gc-pet" id="gcPet" aria-hidden="true"></div>
+    <div class="gc-body">
+      <div class="gc-top"><h2><span id="gcName"></span><small id="gcStage"></small></h2><span class="gc-streak" id="gcStreak"></span></div>
+      <p class="gc-say" id="gcSay"></p>
+      <div class="gc-bar" aria-hidden="true"><i id="gcBar"></i></div>
+      <div class="gc-next" id="gcNext"></div>
+      <ol class="gc-week" id="gcWeek" aria-label="7 ngày gần nhất"></ol>
+    </div>
+    <ol class="gc-steps" id="gcSteps" aria-label="Các giai đoạn lớn lên"></ol>
+  </section>
+  <div class="kswitch" id="qScript" role="tablist" aria-label="Chọn bảng chữ">
+    <button class="ks on" type="button" role="tab" data-s="h" aria-selected="true"><b>ひらがな</b><span>Hiragana · chữ mềm</span></button>
+    <button class="ks" type="button" role="tab" data-s="k" aria-selected="false"><b>カタカナ</b><span>Katakana · chữ cứng</span></button>
+    <button class="ks" type="button" role="tab" data-s="n" aria-selected="false"><b>かず</b><span>Số đếm · 数え方</span></button>
+    <button class="ks ks-t" type="button" role="tab" data-s="t" aria-selected="false"><b>総合</b><span>Ôn tổng hợp · nhiều bài</span></button>
+  </div>
+  <div class="qlayout" id="kLayout">
+  <section class="card quiz" id="quiz" aria-label="Trắc nghiệm bảng chữ">
+    <div class="qhead">
+      <h2 id="qTitle">Trắc nghiệm Hiragana <small>ひらがな</small></h2>
+    </div>
+
+    <div id="qStart" class="qpane">
+      <p class="qintro">Chọn mức độ rồi bấm bắt đầu. Trả lời bằng cách chạm vào đáp án, hoặc bấm phím 1–4.</p>
+      <div class="qlevels" id="qLevels">
+        <button class="qlv on" type="button" data-l="0" aria-pressed="true"><b data-g="あ">あ</b><span>46 chữ cơ bản</span></button>
+        <button class="qlv" type="button" data-l="1" aria-pressed="false"><b data-g="が">が</b><span>Thêm âm đục</span></button>
+        <button class="qlv" type="button" data-l="2" aria-pressed="false"><b data-g="きゃ">きゃ</b><span>Thêm âm ghép</span></button>
+      </div>
+      <div class="qbtns">
+        <button class="btn pink" id="qGo" type="button">Bắt đầu 30 câu</button>
+      </div>
+      <div class="qprogbox">
+        <div class="qmini">
+          <div><b id="qmPlayed">0</b><span>bài đã làm</span></div>
+          <div><b id="qmBest">–</b><span>điểm cao nhất</span></div>
+          <div><b id="qmLast">–</b><span>lần gần nhất</span></div>
+        </div>
+        <div class="vlabel">Chữ Tài hay sai, cần ôn thêm</div>
+        <div class="qwrong" id="qWeak"></div>
+      </div>
+    </div>
+
+    <div id="qPlay" class="qpane" hidden>
+      <div class="qbar">
+        <div class="qprog" aria-hidden="true"><i id="qProg"></i></div>
+        <span class="qnum" id="qNum"></span>
+      </div>
+      <div class="qcard" id="qCard">
+        <div class="qask" id="qAsk"></div>
+        <div class="qq" id="qQ"></div>
+        <div class="qcombo" id="qCombo"></div>
+      </div>
+      <div class="qopts" id="qOpts"></div>
+      <div class="qfbrow"><div class="qbuddy" id="qBuddy" aria-hidden="true"></div><div class="qfb" id="qFb" aria-live="polite"></div></div>
+      <div class="qfoot">
+        <button class="chip" id="qQuit" type="button">Dừng bài</button>
+        <button class="btn blue" id="qNext" type="button" hidden>Câu tiếp ›</button>
+      </div>
+    </div>
+
+    <div id="qEnd" class="qpane" hidden>
+      <div class="qres">
+        <div class="qpet" id="qPet" aria-hidden="true"></div>
+        <div style="min-width:0">
+          <div class="qscore" id="qScore"></div>
+          <div class="qstars" id="qStars" aria-hidden="true"></div>
+          <div class="qmsg" id="qMsg"></div>
+        </div>
+      </div>
+      <div id="qWrongWrap">
+        <div class="vlabel">Các chữ cần ôn lại</div>
+        <div class="qwrong" id="qWrong"></div>
+      </div>
+      <div class="qbtns">
+        <button class="btn blue" id="qRetry" type="button">Làm lại câu sai</button>
+        <button class="btn pink" id="qNew" type="button">Bài mới 30 câu</button>
+        <button class="btn ghost" id="qHome" type="button">Về đầu</button>
+      </div>
+    </div>
+  </section>
+    <section class="card qchartcard" aria-label="Bảng chữ">
+      <div class="qchead">
+        <h2 id="qCTitle">Bảng chữ <small>ひらがな</small></h2>
+        <div class="ctabs" id="qCTabs" role="tablist">
+          <button class="ctab on" type="button" role="tab" data-c="0" aria-selected="true">Cơ bản</button>
+          <button class="ctab" type="button" role="tab" data-c="1" aria-selected="false">Âm đục</button>
+          <button class="ctab" type="button" role="tab" data-c="2" aria-selected="false">Âm ghép</button>
+        </div>
+      </div>
+      <div class="kstroke" id="kStroke" hidden aria-live="polite"></div>
+      <div class="qchart" id="qChart"></div>
+    </section>
+  </div>
+  <div class="qlayout" id="nLayout" hidden>
+  <section class="card quiz" id="nquiz" aria-label="Trắc nghiệm đếm số">
+    <div class="qhead"><h2>Trắc nghiệm đếm số <small>数え方</small></h2></div>
+    <div id="nStart" class="qpane">
+      <p class="qintro">Đếm từ 0 đến 1億 (100 triệu). Có câu hỏi cách đọc, câu nhìn chữ kana chọn số, và câu nghe 🔊. Số Tài làm sai sẽ được hỏi lại nhiều hơn. Trả lời bằng cách chạm, hoặc bấm phím 1–4.</p>
+      <div class="qlevels nlevels" id="nLevels">
+        <button class="qlv on" type="button" data-g="all" aria-pressed="true"><b>全</b><span>Tất cả</span></button>
+        <button class="qlv" type="button" data-g="small" aria-pressed="false"><b>千</b><span>Đến 9.999</span></button>
+        <button class="qlv" type="button" data-g="big" aria-pressed="false"><b>万</b><span>1万 → 1億</span></button>
+        <button class="qlv" type="button" data-g="sp" aria-pressed="false"><b>特</b><span>Số đặc biệt</span></button>
+      </div>
+      <div class="qbtns"><button class="btn pink" id="nGo" type="button">Bắt đầu 20 câu</button></div>
+      <div class="qprogbox">
+        <div class="qmini">
+          <div><b id="nmPlayed">0</b><span>bài đã làm</span></div>
+          <div><b id="nmBest">–</b><span>điểm cao nhất</span></div>
+          <div><b id="nmLast">–</b><span>lần gần nhất</span></div>
+        </div>
+        <div class="vlabel">Số Tài hay nhầm</div>
+        <div class="qwrong nwrong" id="nWeak"></div>
+      </div>
+    </div>
+    <div id="nPlay" class="qpane" hidden>
+      <div class="qbar"><div class="qprog" aria-hidden="true"><i id="nProg"></i></div><span class="qnum" id="nNum"></span></div>
+      <div class="qcard" id="nCard">
+        <div class="qask" id="nAsk"></div>
+        <div class="qq nq" id="nQ"></div>
+        <div class="nhint" id="nHint"></div>
+        <div class="qcombo" id="nCombo"></div>
+      </div>
+      <div class="qopts" id="nOpts"></div>
+      <div class="qfbrow"><div class="qbuddy" id="nBuddy" aria-hidden="true"></div><div class="qfb" id="nFb" aria-live="polite"></div></div>
+      <div class="qfoot">
+        <button class="chip" id="nQuit" type="button">Dừng bài</button>
+        <button class="btn blue" id="nNext" type="button" hidden>Câu tiếp ›</button>
+      </div>
+    </div>
+    <div id="nEnd" class="qpane" hidden>
+      <div class="qres">
+        <div class="qpet" id="nPet" aria-hidden="true"></div>
+        <div style="min-width:0"><div class="qscore" id="nScore"></div><div class="qstars" id="nStars" aria-hidden="true"></div><div class="qmsg" id="nMsg"></div></div>
+      </div>
+      <div id="nWrongWrap"><div class="vlabel">Các số cần ôn lại</div><div class="qwrong nwrong" id="nWrong"></div></div>
+      <div class="qbtns">
+        <button class="btn blue" id="nRetry" type="button">Làm lại câu sai</button>
+        <button class="btn pink" id="nNew" type="button">Bài mới 20 câu</button>
+        <button class="btn ghost" id="nHome" type="button">Về đầu</button>
+      </div>
+    </div>
+  </section>
+  <section class="card qchartcard ncard" aria-label="Bảng đếm số">
+    <div class="qchead">
+      <h2>Bảng đếm số <small>数え方</small></h2>
+      <div class="ctabs ntabs" id="nCTabs" role="tablist" aria-label="Chọn phần của bảng"></div>
+    </div>
+    <div class="lsplay nplay" data-scope="n"><button class="lp-go" type="button"></button><label class="lp-opt"><input type="checkbox" class="lp-vi"> Đọc cả tiếng Việt</label><label class="lp-opt"><input type="checkbox" class="lp-loop"> Lặp lại</label><select class="lp-rate" aria-label="Tốc độ đọc"><option value="0.65">Chậm</option><option value="0.85">Vừa</option><option value="1">Nhanh</option></select><button class="lp-voice" type="button"><i data-bt="mic"></i>Giọng</button><span class="lp-st" aria-live="polite"></span></div>
+    <div class="qchart" id="nChart"></div>
+  </section>
+  </div>
+  <div class="qlayout" id="tLayout" hidden>
+  <section class="card quiz" id="tquiz" aria-label="Ôn tổng hợp nhiều bài">
+    <div class="qhead"><h2>Ôn tổng hợp <small>総合復習</small></h2></div>
+    <div id="tqStart" class="lq-start">
+      <p class="lq-lead">Ôn nhiều bài một lúc. Câu hỏi chia đều cho các bài bạn chọn, nhiều câu hơn bài ôn của từng bài.</p>
+      <div class="lq-steps" id="tqSteps">
+        <button class="lq-step" type="button" data-mode="v"><span class="lq-sn">1</span><span class="lq-st"><b>語彙 Ôn từ vựng</b><small id="tqInfoV"></small></span><span class="lq-sb" id="tqLastV"></span></button>
+        <button class="lq-step" type="button" data-mode="g"><span class="lq-sn">2</span><span class="lq-st"><b>文法 Ôn ngữ pháp</b><small id="tqInfoG"></small></span><span class="lq-sb" id="tqLastG"></span></button>
+        <button class="lq-step" type="button" data-mode="x"><span class="lq-sn">3</span><span class="lq-st"><b>問題 Bài tập tình huống</b><small id="tqInfoX"></small></span><span class="lq-sb" id="tqLastX"></span></button>
+        <button class="lq-step final" type="button" data-mode="all"><span class="lq-sn"><i data-bt="torii" class="bt-seal"></i></span><span class="lq-st"><b>総合 Bài tổng hợp</b><small id="tqInfoA"></small></span><span class="lq-sb" id="tqLastA"></span></button>
+      </div>
+    </div>
+    <div id="tqEx" class="lq-ex" hidden>
+      <div class="lq-exh"><button class="chip" id="tqExBack" type="button">‹ Về chọn bài ôn</button><button class="chip" id="tqExNew" type="button">🔀 Đổi câu khác</button><span>Tự làm ra giấy hoặc nói thành tiếng, rồi bấm để xem đáp án.</span></div>
+      <div id="tqExBody"></div>
+      <div class="qbtns"><button class="btn pink" id="tqExNext" type="button">Tiếp: Bài tổng hợp ›</button></div>
+    </div>
+    <div id="tqPlay" hidden>
+      <div class="qbar"><div class="qprog" aria-hidden="true"><i id="tqProg"></i></div><span class="qnum" id="tqNum"></span></div>
+      <div class="qcard" id="tqCard"><span class="tq-tag" id="tqTag"></span><div class="qask" id="tqAsk"></div><div class="lq-q" id="tqQ"></div></div>
+      <div class="qopts" id="tqOpts"></div>
+      <div class="qfbrow"><div class="qbuddy" id="tqBuddy" aria-hidden="true"></div><div class="qfb" id="tqFb" aria-live="polite"></div></div>
+      <div class="qfoot"><button class="chip" id="tqQuit" type="button">Dừng bài</button><button class="btn blue" id="tqNext" type="button" hidden>Câu tiếp ›</button></div>
+    </div>
+    <div id="tqEnd" hidden>
+      <div class="qres lq-res">
+        <div class="qpet" id="tqPet" aria-hidden="true"></div>
+        <div style="min-width:0"><div class="qscore" id="tqScore"></div><div class="qmsg" id="tqMsg"></div></div>
+      </div>
+      <div class="vlabel">Điểm theo từng bài</div>
+      <div class="tq-by" id="tqBy"></div>
+      <div id="tqWrongWrap"><div class="vlabel">Các câu cần ôn lại</div><ul class="lq-wrong" id="tqWrong"></ul></div>
+      <div class="qbtns"><button class="btn pink" id="tqAgain" type="button">Làm bộ câu mới</button><button class="btn blue" id="tqNextStep" type="button" hidden></button><button class="btn ghost" id="tqHome" type="button">Về chọn bài ôn</button></div>
+    </div>
+  </section>
+  <section class="card tq-pick" id="tqPick" aria-labelledby="tqPickH">
+    <div class="qchead"><h2 id="tqPickH">Chọn bài để ôn <small>どの課？</small></h2></div>
+    <div class="tq-quick" id="tqQuick">
+      <button class="chip" type="button" data-q="done">Các bài đã học</button>
+      <button class="chip" type="button" data-q="open">Tất cả bài đã mở</button>
+      <button class="chip" type="button" data-q="none">Bỏ chọn</button>
+    </div>
+    <div class="tq-grid" id="tqGrid"></div>
+    <p class="tq-sum" id="tqSum" aria-live="polite"></p>
+  </section>
+  </div>
+</div>
+<div class="view" id="viewLessons" hidden>
+  <section class="card lspriv" id="lsPriv" hidden>
+    <div class="lspriv-ic" aria-hidden="true">🔒</div>
+    <h2>Trang học riêng của Tài</h2>
+    <p>Trang Bài học là sổ học cá nhân, chỉ Tài xem được khi đăng nhập.</p>
+    <a class="btn pink" href="#">‹ Về Lịch học</a>
+  </section>
+  <section class="hero qhero lshero" aria-label="Tổng quan bài học">
+    <div class="qhero-in">
+      <div class="qhero-pet" id="lsHeroPet" aria-hidden="true"></div>
+      <div class="qhero-text">
+        <div class="jp">学びの道</div>
+        <h1>Bài học</h1>
+        <p class="qhero-sub">50 bài đánh số theo giáo trình Minna no Nihongo. Mỗi bài có từ vựng, thẻ lật, ngữ pháp và bài kiểm tra. Đúng từ 80% bài kiểm tra là qua bài và mở khóa bài tiếp theo.</p>
+      </div>
+      <div class="lsring" id="lsRing" role="img" aria-label="Tiến độ học">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rbg" cx="60" cy="60" r="52"/><circle class="rfg" cx="60" cy="60" r="52" pathLength="100"/></svg>
+        <div class="lsring-t"><b id="lsPct">0%</b><span><b id="lsDone">0</b>/50 bài</span><span><b id="lsWords">0</b> từ đã học</span></div>
+      </div>
+    </div>
+  </section>
+  <div class="ls-switch" id="lsSwitch" role="tablist" aria-label="Cách xem bài học">
+    <button type="button" role="tab" data-v="map" aria-selected="true" class="on"><b lang="ja">道</b>Bản đồ</button>
+    <button type="button" role="tab" data-v="list" aria-selected="false"><b lang="ja">覧</b>Danh sách</button>
+    <button type="button" role="tab" data-v="book" aria-selected="false"><b lang="ja">印</b>Sổ dấu</button>
+  </div>
+  <a class="tq-cta" href="#on-tap-tong-hop"><span class="tq-cta-k" aria-hidden="true">総</span><span><b>Ôn tổng hợp các bài đã học</b><small>Từ vựng, ngữ pháp, bài tập tình huống và bài tổng hợp, chọn được bài cần ôn</small></span><span class="tq-cta-go" aria-hidden="true">›</span></a>
+  <section class="card tk-card" id="lsMapSec" aria-labelledby="tkH">
+    <div class="tk-head"><div><h2 id="tkH">東海道五十三次 <small>Hành trình Tōkaidō · từ Edo tới Kyoto, mỗi bài là một trạm dừng</small></h2><p class="tk-sub" id="tkSub"></p></div><button type="button" class="tk-go" id="tkGo">Tới trạm hiện tại ↓</button></div>
+    <div class="tk" id="tkMap"></div>
+  </section>
+  <section class="card" id="lsBookSec" aria-labelledby="gsH" hidden>
+    <div class="gs-head"><h2 id="gsH">御朱印帳 <small>Sổ đóng dấu · qua mỗi trạm được một con dấu, đạt điểm tuyệt đối được dấu vàng</small></h2><div class="gs-count" id="gsCount"></div></div>
+    <div class="gs-book"><div class="gs-grid" id="gsGrid"></div></div>
+  </section>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="tkInk" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 2.1" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></svg>
+  <section class="card lsec">
+    <div class="lsec-h"><h2>初級 Ⅰ <small>Sơ cấp 1 · Bài 1–25</small></h2><span class="lsec-jp" aria-hidden="true">壱</span></div>
+    <div class="lgrid" id="lsGrid"></div>
+  </section>
+  <section class="card lsec">
+    <div class="lsec-h"><h2>初級 Ⅱ <small>Sơ cấp 2 · Bài 26–50</small></h2><span class="lsec-jp" aria-hidden="true">弐</span></div>
+    <div class="lgrid" id="lsGrid2"></div>
+  </section>
+</div>
+<div class="view" id="viewLesson" hidden>
+  <div class="lk-top">
+    <a class="chip lk-back" href="#bai-hoc">‹ Danh sách bài</a>
+    <div class="lk-nav"><button class="chip" id="lkPrev" type="button">‹ Bài trước</button><button class="chip" id="lkNext" type="button">Bài sau ›</button></div>
+  </div>
+  <section class="card lkcard" id="lkCard">
+    <header class="lk-head">
+      <div class="lk-sealwrap" aria-hidden="true">
+        <svg class="lk-enso" viewBox="0 0 120 120"><path d="M60 10c28 0 50 21 50 49 0 29-23 51-51 51C31 110 10 88 10 61 10 35 28 15 52 11" pathLength="100"/></svg>
+        <div class="lk-no" id="lkNo"></div>
+      </div>
+      <svg class="lk-branch" viewBox="0 0 220 120" aria-hidden="true">
+        <path class="br" d="M220 8C180 14 150 30 128 52c-14 14-30 22-52 26M150 30c-6-14-4-22 4-28M118 60c4 12 2 22-6 30"/>
+        <g class="fl" style="--d:0s"><circle cx="128" cy="52" r="3.2"/></g>
+        <g class="bl" transform="translate(150 30)"><use href="#sakuraF"/></g>
+        <g class="bl b2" transform="translate(104 70) scale(.8)"><use href="#sakuraF"/></g>
+        <g class="bl b3" transform="translate(176 18) scale(.7)"><use href="#sakuraF"/></g>
+        <g class="bl b4" transform="translate(112 90) scale(.6)"><use href="#sakuraF"/></g>
+        <defs><g id="sakuraF"><g fill="#ffc2d6" stroke="#f08db0" stroke-width=".8"><path d="M0-11c4 0 6 4 4 8L0 0-4-3c-2-4 0-8 4-8z"/><path d="M0-11c4 0 6 4 4 8L0 0-4-3c-2-4 0-8 4-8z" transform="rotate(72)"/><path d="M0-11c4 0 6 4 4 8L0 0-4-3c-2-4 0-8 4-8z" transform="rotate(144)"/><path d="M0-11c4 0 6 4 4 8L0 0-4-3c-2-4 0-8 4-8z" transform="rotate(216)"/><path d="M0-11c4 0 6 4 4 8L0 0-4-3c-2-4 0-8 4-8z" transform="rotate(288)"/></g><circle r="2.2" fill="#e85d8c"/></g></defs>
+      </svg>
+      <span class="lk-petal p1" aria-hidden="true"></span><span class="lk-petal p2" aria-hidden="true"></span><span class="lk-petal p3" aria-hidden="true"></span>
+      <div class="lk-ht"><span class="lk-num" id="lkNum"></span><h1 id="lkTitle"></h1></div>
+      <span class="lk-seal" id="lkSeal" hidden>合格</span>
+    </header>
+    <a class="lk-game" id="lkGame" href="#pho-1" hidden>
+      <span class="lk-game-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M6 14 Q24 8 42 14 L41 18 Q24 13 7 18Z" fill="#fff"/><rect x="10" y="21" width="28" height="3" rx="1" fill="#fff"/><rect x="13" y="16" width="4" height="26" rx="1" fill="#fff"/><rect x="31" y="16" width="4" height="26" rx="1" fill="#fff"/></svg></span>
+      <span class="lk-game-t"><b id="lkGameB">Dạo phố 3D · <span lang="ja">はじめまして通り</span></b><small id="lkGameS">Đi dạo khu phố Nhật, làm quen 7 người và tìm 22 từ mới của bài</small></span>
+      <span class="lk-game-go" aria-hidden="true">Chơi ›</span>
+    </a>
+    <div class="ctabs lk-tabs" id="lkTabs" role="tablist"><span class="lk-ind" aria-hidden="true"></span>
+      <button class="ctab on" type="button" role="tab" data-t="v" aria-selected="true"><span class="tj">語彙</span><span class="tl">Từ vựng <em id="lkVc"></em></span></button>
+      <button class="ctab" type="button" role="tab" data-t="g" aria-selected="false"><span class="tj">文法</span><span class="tl">Ngữ pháp <em id="lkGc"></em></span></button>
+      <button class="ctab" type="button" role="tab" data-t="d" aria-selected="false" id="lkDTab"><span class="tj">会話</span><span class="tl">Hội thoại</span></button>
+      <button class="ctab" type="button" role="tab" data-t="n" aria-selected="false" id="lkNTab"><span class="tj">聴解</span><span class="tl">Luyện nghe</span></button>
+      <button class="ctab" type="button" role="tab" data-t="q" aria-selected="false"><span class="tj">練習</span><span class="tl">Kiểm tra</span></button>
+    </div>
+    <div class="lk-soon" id="lkSoon" hidden></div>
+    <div id="lk_v" class="lkpane">
+      <div class="lk-vrow"><div class="lk-vmode" id="lkVMode"><button class="on" type="button" data-m="list" aria-pressed="true">☰ Danh sách</button><button type="button" data-m="fc" aria-pressed="false"><i data-bt="cards"></i>Thẻ lật</button></div><div class="lsplay" data-scope="v"><button class="lp-go" type="button"></button><label class="lp-opt"><input type="checkbox" class="lp-vi"> Đọc cả nghĩa</label><label class="lp-opt"><input type="checkbox" class="lp-loop"> Lặp lại</label><select class="lp-rate" aria-label="Tốc độ đọc"><option value="0.65">Chậm</option><option value="0.85">Vừa</option><option value="1">Nhanh</option></select><button class="lp-voice" type="button"><i data-bt="mic"></i>Giọng</button><span class="lp-st" aria-live="polite"></span></div></div>
+      <div class="fcwrap" id="fcWrap" hidden>
+        <div class="fcbar" aria-hidden="true"><i id="fcBar"></i></div>
+        <div class="fcbox"><button class="fc" id="fcCard" type="button" aria-label="Chạm để lật thẻ"><span class="fc-in"><span class="fc-face front" id="fcFront"></span><span class="fc-face back" id="fcBack"></span></span></button><span class="fc-say" id="fcSay"></span></div>
+        <div class="fc-ctl"><button class="chip" id="fcPrev" type="button" aria-label="Thẻ trước">‹ Trước</button><span id="fcPos"></span><button class="chip" id="fcNext" type="button" aria-label="Thẻ sau">Sau ›</button></div>
+        <div class="fc-ctl"><button class="chip" id="fcShuf" type="button">🔀 Xáo thẻ</button><span class="fc-hint">Chạm vào thẻ để lật · phím ← → và Space</span></div>
+      </div>
+      <ol class="vlist" id="lkVocab"></ol>
+      <div class="lk-ref" id="lkRef"></div>
+      <form class="mine-f" id="mineF" hidden autocomplete="off">
+        <div class="mine-h"><b>＋ Thêm từ của bạn</b><span>Từ nào trong sách còn thiếu thì nhập vào đây. Phiên âm, giọng đọc và bài kiểm tra sẽ tự có.</span></div>
+        <div class="mine-row"><input id="mfW" placeholder="Từ (vd: 学生 hoặc がくせい)" maxlength="40"><input id="mfR" placeholder="Cách đọc kana (nếu có kanji)" maxlength="40"><input id="mfM" placeholder="Nghĩa tiếng Việt" maxlength="80"><input id="mfG" placeholder="Nhóm (không bắt buộc)" maxlength="30" list="mfGroups"><button class="btn pink" type="submit">Thêm</button></div>
+        <datalist id="mfGroups"></datalist>
+        <details class="mine-bulk"><summary>📋 Dán nhiều từ một lần</summary>
+          <p>Mỗi dòng một từ, các phần cách nhau bằng dấu <b>|</b>: <code>từ | cách đọc | nghĩa | nhóm</code>. Cách đọc và nhóm có thể bỏ trống.<br>Ví dụ: <code>学生 | がくせい | học sinh, sinh viên | nghề nghiệp</code></p>
+          <textarea id="mfBulk" rows="5" placeholder="学生 | がくせい | học sinh, sinh viên | nghề nghiệp&#10;アメリカ | | nước Mỹ | đất nước"></textarea>
+          <button class="btn blue" type="button" id="mfBulkGo">Thêm tất cả</button>
+        </details>
+        <label class="mine-only"><input type="checkbox" id="mfOnly"> Chỉ dùng từ của tôi (ẩn từ có sẵn của trang, kể cả trong thẻ lật và bài kiểm tra)</label>
+      </form>
+    </div>
+    <div id="lk_g" class="lkpane" hidden><div class="lsplay" data-scope="g"><button class="lp-go" type="button"></button><label class="lp-opt"><input type="checkbox" class="lp-vi"> Đọc cả nghĩa</label><label class="lp-opt"><input type="checkbox" class="lp-loop"> Lặp lại</label><select class="lp-rate" aria-label="Tốc độ đọc"><option value="0.65">Chậm</option><option value="0.85">Vừa</option><option value="1">Nhanh</option></select><button class="lp-voice" type="button"><i data-bt="mic"></i>Giọng</button><span class="lp-st" aria-live="polite"></span></div><div class="glist" id="lkGram"></div></div>
+    <div id="lk_d" class="lkpane" hidden><div class="lsplay" data-scope="d"><button class="lp-go" type="button"></button><label class="lp-opt"><input type="checkbox" class="lp-vi"> Đọc cả nghĩa</label><label class="lp-opt"><input type="checkbox" class="lp-loop"> Lặp lại</label><select class="lp-rate" aria-label="Tốc độ đọc"><option value="0.65">Chậm</option><option value="0.85">Vừa</option><option value="1">Nhanh</option></select><button class="lp-voice" type="button"><i data-bt="mic"></i>Giọng</button><span class="lp-st" aria-live="polite"></span></div><div class="dlg-t" id="dlgT"></div><div class="dlg" id="lkDlg"></div></div>
+    <div id="lk_n" class="lkpane ln" hidden></div>
+    <div id="lk_q" class="lkpane" hidden>
+      <div id="lqStart" class="lq-start">
+        <p class="lq-lead">Ôn riêng từ vựng và ngữ pháp trước, rồi làm bài kiểm tra tổng để qua bài.</p>
+        <div class="lq-steps" id="lqSteps">
+          <button class="lq-step" type="button" data-mode="v"><span class="lq-sn">1</span><span class="lq-st"><b>語彙 Ôn từ vựng</b><small id="lqInfoV"></small></span><span class="lq-sb" id="lqBestV"></span></button>
+          <button class="lq-step" type="button" data-mode="g"><span class="lq-sn">2</span><span class="lq-st"><b>文法 Ôn ngữ pháp</b><small id="lqInfoG"></small></span><span class="lq-sb" id="lqBestG"></span></button>
+          <button class="lq-step" type="button" data-mode="x"><span class="lq-sn">3</span><span class="lq-st"><b>問題 Bài tập vận dụng</b><small id="lqInfoX"></small></span><span class="lq-sb" id="lqBestX"></span></button>
+          <button class="lq-step final" type="button" data-mode="all"><span class="lq-sn"><i data-bt="torii" class="bt-seal"></i></span><span class="lq-st"><b>練習 Bài kiểm tra tổng</b><small><span id="lqCount"></span> câu · đúng từ 80% là qua bài</small></span><span class="lq-sb" id="lqBest"></span></button>
+        </div>
+      </div>
+      <div id="lqEx" class="lq-ex" hidden>
+        <div class="lq-exh"><button class="chip" id="lqExBack" type="button">‹ Về chọn bài ôn</button><span>Tự làm ra giấy hoặc nói thành tiếng, rồi bấm để xem đáp án.</span></div>
+        <div id="lqExBody"></div>
+        <div class="qbtns"><button class="btn pink" id="lqExNext" type="button">Tiếp: Bài kiểm tra tổng ›</button></div>
+      </div>
+      <div id="lqPlay" hidden>
+        <div class="qbar"><div class="qprog" aria-hidden="true"><i id="lqProg"></i></div><span class="qnum" id="lqNum"></span></div>
+        <div class="qcard" id="lqCard"><div class="qask" id="lqAsk"></div><div class="lq-q" id="lqQ"></div></div>
+        <div class="qopts" id="lqOpts"></div>
+        <div class="qfbrow"><div class="qbuddy" id="lqBuddy" aria-hidden="true"></div><div class="qfb" id="lqFb" aria-live="polite"></div></div>
+        <div class="qfoot"><button class="chip" id="lqQuit" type="button">Dừng bài</button><button class="btn blue" id="lqNext" type="button" hidden>Câu tiếp ›</button></div>
+      </div>
+      <div id="lqEnd" hidden>
+        <div class="qres lq-res">
+          <div class="qpet" id="lqPet" aria-hidden="true"></div>
+          <div style="min-width:0"><div class="qscore" id="lqScore"></div><div class="qmsg" id="lqMsg"></div></div>
+          <span class="lq-stamp" id="lqStamp" hidden>合格</span>
+        </div>
+        <div id="lqWrongWrap"><div class="vlabel">Các câu cần ôn lại</div><ul class="lq-wrong" id="lqWrong"></ul></div>
+        <div class="qbtns"><button class="btn pink" id="lqAgain" type="button">Làm lại</button><button class="btn blue" id="lqNextStep" type="button" hidden></button><button class="btn ghost" id="lqToVocab" type="button">Về chọn bài ôn</button></div>
+      </div>
+    </div>
+    <div class="lk-foot"><button class="btn ghost" id="lkMark" type="button" hidden></button></div>
+  </section>
+</div>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="backdrop" id="backdrop"></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="ph">
+      <div><div class="s" id="dKan"></div><div class="t" id="dTitle"></div></div>
+      <button class="x" id="dClose" aria-label="Đóng">✕</button>
+    </div>
+    <div id="dView" class="mode" hidden>
+      <div class="vhead">
+        <div class="vpet" id="vPet" aria-hidden="true"></div>
+        <div class="vbadges" id="vBadges"></div>
+      </div>
+      <div class="vlabel">Ghi chú buổi học</div>
+      <button class="vnote" id="vNote" type="button" aria-label="Chỉnh sửa ghi chú"></button>
+      <div class="actions">
+        <button class="btn ghost" id="vClose" type="button">Đóng</button>
+        <button class="btn blue" id="vEdit" type="button">✏️ Chỉnh sửa</button>
+      </div>
+    </div>
+    <div id="dEdit" class="mode">
+    <label class="toggle" for="dOn">
+      <div><b>Đã học buổi này</b><span>Tính 250.000đ vào tiền tháng</span></div>
+      <span class="switch"><input type="checkbox" id="dOn"><i></i></span>
+    </label>
+    <div id="dFineBox" hidden>
+      <label class="toggle finet" for="dFine">
+        <div><b>Bị phạt BTVN</b><span>Phạt tiền, chép phạt hoặc hình thức khác</span></div>
+        <span class="switch"><input type="checkbox" id="dFine"><i></i></span>
+      </label>
+      <div class="fineopts" id="dFineOpts" hidden>
+        <div class="vlabel">Hình thức phạt <span class="fhint">(chọn được nhiều)</span></div>
+        <div class="ftypes" id="dFType"></div>
+        <div class="faddrow" id="dFAddRow" hidden>
+          <input id="dFAdd" placeholder="Tên hình thức mới, ví dụ: Đọc to 10 lần" autocomplete="off">
+          <button class="chip" id="dFAddOk" type="button">Thêm</button>
+        </div>
+        <div id="dFMoney">
+          <div class="vlabel">Số tiền phạt</div>
+          <div class="ftypes" id="dFAmts"></div>
+          <input id="dFAmt" inputmode="numeric" placeholder="Hoặc nhập số tiền khác" autocomplete="off">
+        </div>
+        <div class="faltrows" id="dFAltRows"></div>
+        <input id="dFineR" class="finer" placeholder="Lý do phạt (không bắt buộc)" autocomplete="off">
+      </div>
+    </div>
+    <div id="dPay"></div>
+    <label for="dNote">Ghi chú buổi học</label>
+    <textarea id="dNote" placeholder="Hôm nay học gì? Bài mấy, từ vựng, ngữ pháp, bài tập về nhà…"></textarea>
+    <div class="tags" id="dTags"></div>
+    <div class="actions">
+      <button class="btn ghost" id="dCancel" type="button">Huỷ</button>
+      <button class="btn blue" id="dSave" type="button">Lưu</button>
+    </div>
+    </div>
+  </div>
+</div>
+<div class="party" id="party" hidden>
+  <div class="party-in" id="partyIn" role="status">
+    <div class="party-pet" id="partyPet" aria-hidden="true"></div>
+    <div style="min-width:0">
+      <div class="bjp" id="pJp"></div>
+      <div class="bvn" id="pVn" style="min-height:0"></div>
+      <div class="pmoney" id="pMoney">+250.000đ vào tiền tháng</div>
+    </div>
+  </div>
+</div>
+<div class="vpanel" id="vPanel" hidden role="dialog" aria-modal="true" aria-labelledby="vpT">
+  <div class="vp-card">
+    <div class="vp-h"><h3 id="vpT"><i data-bt="mic"></i>Giọng đọc <small>声</small></h3><button class="vp-x" id="vpClose" type="button" aria-label="Đóng">✕</button></div>
+    <label class="vp-l">Giọng tiếng Nhật <span>♀ là giọng nữ · ✨ là giọng chất lượng cao</span></label>
+    <div class="vp-row"><select id="vpJa"></select><button class="say" id="vpTryJa" type="button" aria-label="Nghe thử giọng Nhật"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w1" d="M16 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
+    <p class="vp-note" id="vpJaNote" hidden>Máy chưa có giọng tiếng Nhật. iPhone: Cài đặt › Trợ năng › Nội dung được đọc › Giọng nói › Tiếng Nhật. Android: Cài đặt › Chuyển văn bản thành giọng nói › tải dữ liệu tiếng Nhật.</p>
+    <label class="vp-l" for="vpPitch">Độ cao giọng Nhật <b id="vpPitchV"></b></label>
+    <input type="range" id="vpPitch" min="0.95" max="1.2" step="0.05">
+    <label class="vp-l">Giọng tiếng Việt <span>dùng khi bật “Đọc cả nghĩa”</span></label>
+    <div class="vp-row"><select id="vpVi"></select><button class="chip" id="vpTryVi" type="button">Nghe thử</button></div>
+    <p class="vp-note" id="vpViNote" hidden>Máy chưa có giọng tiếng Việt nên trang sẽ chỉ đọc tiếng Nhật. iPhone: Cài đặt › Trợ năng › Nội dung được đọc › Giọng nói › Tiếng Việt › tải giọng <b>Linh (Nâng cao)</b>. Android: cài “Dịch vụ lời nói của Google” và tải tiếng Việt. Máy tính: dùng trình duyệt Edge (có giọng HoaiMy) hoặc Chrome.</p>
+    <p class="vp-tip">Mẹo: trên iPhone/Mac, giọng tên <b>Kyoko (Nâng cao)</b> hoặc <b>O-ren</b> nghe tự nhiên nhất; trên máy tính dùng Edge có giọng <b>Nanami</b> rất dễ thương.</p>
+  </div>
+</div>
+<div class="vpanel" id="instPanel" hidden role="dialog" aria-modal="true" aria-labelledby="instT">
+  <div class="vp-card">
+    <div class="vp-h"><h3 id="instT">📲 Cài app lên máy</h3><button class="vp-x" id="instClose" type="button" aria-label="Đóng">✕</button></div>
+    <div id="instBody" class="inst-body"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<nav class="botnav" aria-label="Menu dưới đáy">
+  <span class="bn-ind" aria-hidden="true"></span>
+  <a class="bn on" href="#" data-view="home"><span class="bn-i" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><b>Lịch học</b><small aria-hidden="true">暦</small></a>
+  <a class="bn" href="#bai-hoc" data-view="lessons"><span class="bn-i" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><b>Bài học</b><small aria-hidden="true">課</small></a>
+  <a class="bn" href="#on-tap" data-view="quiz"><span class="bn-i" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></span><b>Ôn tập</b><small aria-hidden="true">練</small></a>
+</nav>
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="app.js?v=8c812e1dfd"></script>
+
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
