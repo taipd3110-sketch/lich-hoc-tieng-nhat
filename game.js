@@ -2609,7 +2609,7 @@ function grassTex(base){const k="g"+base;if(GTC.has(k))return GTC.get(k);const r
   c.globalAlpha=.9;for(let i=0;i<26;i++){const x=r()*W,y=r()*H;c.fillStyle=["#fffaf0","#ffe27a","#ffd1e0"][i%3];gWrap(c,W,H,x,y,(p,q)=>{c.beginPath();c.arc(p,q,1.4,0,TAU);c.fill()})}c.globalAlpha=1});
   t.wrapS=t.wrapT=THREE.RepeatWrapping;GTC.set(k,t);return t}
 function snowTex(){if(GTC.has("snow"))return GTC.get("snow");const r=gSeed(37);const t=canvasTex(256,256,(c,W,H)=>{c.fillStyle="#f4f7fb";c.fillRect(0,0,W,H);
-  for(let i=0;i<46;i++){const x=r()*W,y=r()*H,rx=16+r()*30,ry=6+r()*12;c.fillStyle=r()<.6?"#e3ecf6":"#ffffff";c.globalAlpha=.7;gWrap(c,W,H,x,y,(a,b)=>{c.beginPath();c.ellipse(a,b,rx,ry,0,0,TAU);c.fill()})}
+  for(let i=0;i<46;i++){const x=r()*W,y=r()*H,rx=16+r()*30,ry=6+r()*12;c.fillStyle=r()<.6?"#ebf1f8":"#ffffff";c.globalAlpha=.4;gWrap(c,W,H,x,y,(a,b)=>{c.beginPath();c.ellipse(a,b,rx,ry,0,0,TAU);c.fill()})}
   c.globalAlpha=1;for(let i=0;i<70;i++){const x=r()*W,y=r()*H;c.fillStyle=r()<.5?"#ffffff":"#cfe0f2";gWrap(c,W,H,x,y,(p,q)=>c.fillRect(p,q,1.6,1.6))}});t.wrapS=t.wrapT=THREE.RepeatWrapping;GTC.set("snow",t);return t}
 function paveTex(base){const k="p"+base;if(GTC.has(k))return GTC.get(k);const r=gSeed(53);const t=canvasTex(256,256,(c,W,H)=>{c.fillStyle=gShade(base,-.12);c.fillRect(0,0,W,H);
   for(let y=0;y<4;y++)for(let x=0;x<4;x++){c.fillStyle=gShade(base,(r()-.5)*.12);c.fillRect(x*64+2,y*64+2,60,60);c.fillStyle="rgba(255,255,255,.18)";c.fillRect(x*64+2,y*64+2,60,3)}
