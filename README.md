@@ -13,6 +13,7 @@ Lịch học tiếng Nhật: đánh dấu buổi học, ghi chú, tự tính h�
 | `app.css` | Toàn bộ giao diện |
 | `js/01-…10-*.js` | Logic của trang, chia theo phần: lưu trữ, lịch, con giáp và phong cảnh, tiền phạt, bảng chữ và số đếm, giọng đọc, bài học, luyện nghe, ôn tổng hợp, giao diện chung |
 | `data/lessons.js` | Nội dung bài học, mỗi dòng một bài (`"7":{...}`) |
+| `js/08a-…`, `js/08b-…` | Minigame hội thoại "Đi làm ở Nhật" (`#di-lam`): 08a là nội dung tình huống, 08b là cách chơi |
 | `game.js` | Minigame 3D |
 | `sw.js` | Service worker: mở nhanh, xem được khi mất mạng |
 | `scripts/build.mjs` | Gom trang vào `_site/`: nối `data/lessons.js` và `js/*.js` thành `app.js`, tự gắn phiên bản |

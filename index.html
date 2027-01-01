@@ -179,6 +179,7 @@
       </div>
     </div>
   </section>
+  <a class="card wk-door" href="#di-lam"><span class="wk-doorf" id="wkDoorF" aria-hidden="true"></span><span><b>Đi làm ở Nhật</b><small lang="ja">アルバイト</small><em>Minigame hội thoại: khách nói tiếng Nhật, Tài trả lời bằng miệng hoặc gõ phím để nhận lương.</em></span><i class="btn pink">Chơi</i></a>
   <section class="card gcomp" id="gComp" aria-label="Bạn đồng hành con giáp">
     <div class="gc-pet" id="gcPet" aria-hidden="true"></div>
     <div class="gc-body">
@@ -379,6 +380,47 @@
     <p class="tq-sum" id="tqSum" aria-live="polite"></p>
   </section>
   </div>
+</div>
+<div class="view" id="viewWork" hidden>
+  <section class="hero qhero" id="wkHero" aria-label="Đi làm ở Nhật">
+    <div class="qhero-in">
+      <div class="qhero-pet" aria-hidden="true"><span id="wkFace"></span></div>
+      <div class="qhero-text">
+        <div class="jp">アルバイト</div>
+        <h1>Đi làm ở Nhật</h1>
+        <div class="wk-rank" id="wkRank"></div>
+      </div>
+    </div>
+    <div class="wk-stat" id="wkStat"></div>
+  </section>
+  <div id="wkHome" class="wk-home">
+    <button class="card wk-notes" id="wkNotes" type="button" data-wk="review" hidden><b>Sổ ôn câu sai</b><span><u id="wkNotesN"></u> câu cần nói lại, không tính giờ</span><i class="btn blue">Ôn</i></button>
+    <div class="wk-jobs" id="wkJobs"></div>
+    <section class="card wk-set" aria-label="Cách chơi">
+      <h2>Cách chơi <small>遊び方</small></h2>
+      <p>Mỗi ca có 5 khách. Đọc việc cần nói, trả lời bằng tiếng Nhật rồi tìm đúng đồ trên kệ. Không cần giống câu mẫu, đủ ý là đạt. Mỗi ca là một ngày, 7 ngày đóng tiền nhà một lần.</p>
+      <div class="wk-row"><b>Trả lời bằng</b><div class="wk-chips" id="wkMode"></div><small id="wkModeTip"></small></div>
+      <div class="wk-row"><b>Độ khó</b><div class="wk-chips" id="wkLv"></div><small id="wkLvTip"></small></div>
+      <a class="chip" href="#on-tap">‹ Về Ôn tập</a>
+    </section>
+  </div>
+  <section class="card wk-play" id="wkPlay" aria-label="Đang trong ca làm" hidden>
+    <div class="qbar"><button class="chip" type="button" data-wk="quit">Nghỉ ca</button><div class="qprog" aria-hidden="true"><i id="wkProg"></i></div><span class="qnum" id="wkNum"></span><b class="wk-gain" id="wkGain"></b></div>
+    <div class="wk-scene" id="wkScene">
+      <div class="wk-sign" id="wkSign" lang="ja" aria-hidden="true"></div>
+      <div class="wk-bub" id="wkBub" aria-live="polite"></div>
+      <div class="wk-cus" id="wkCustomer" aria-hidden="true"></div>
+      <div class="wk-counter" aria-hidden="true"></div>
+      <div class="wk-pat" id="wkPat" role="img" aria-label="Độ kiên nhẫn của khách"><i></i></div>
+    </div>
+    <div class="wk-goal" id="wkGoal"></div>
+    <div id="wkFb" aria-live="polite"></div>
+    <div id="wkHint"></div>
+    <div id="wkIn"></div>
+    <div class="wk-act" id="wkAct"></div>
+  </section>
+  <section class="card" id="wkEnd" aria-label="Kết quả ca làm" hidden></section>
+  <section class="card" id="wkList" aria-label="Xem trước câu" hidden></section>
 </div>
 <div class="view" id="viewLessons" hidden>
   <section class="card lspriv" id="lsPriv" hidden>

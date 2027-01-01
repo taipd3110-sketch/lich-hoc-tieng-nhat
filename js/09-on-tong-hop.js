@@ -134,21 +134,23 @@ function route(){
   const gm=location.hash.match(/^#pho-(\d+)$/);if(gm){openGame(Number(gm[1]));return}
   const cm=location.hash.match(/^#canh-(\d+)$/);if(cm&&Number(cm[1])>=1&&Number(cm[1])<=12){openScene3D(Number(cm[1])-1);return}closeGame();
   try{lpStop()}catch(e){}
+  wkLeave();
   const h=location.hash, m=h.match(/^#bai-(\d+)$/), n=m?Number(m[1]):0;
-  const v=h==="#on-tap"||h==="#on-tap-tong-hop"?"quiz":h==="#bai-hoc"?"lessons":(n>=1&&n<=50)?"lesson":"home";
+  const v=h==="#on-tap"||h==="#on-tap-tong-hop"?"quiz":h==="#di-lam"?"work":h==="#bai-hoc"?"lessons":(n>=1&&n<=50)?"lesson":"home";
   const gate=false;lsGateShown=gate; /* trang Bài học công khai cho mọi người xem */
   if(gate){for(const id of ["viewHome","viewQuiz","viewLesson"])$(id).hidden=true;$("viewLessons").hidden=false;
     [...$("viewLessons").children].forEach(c=>c.hidden=c.id!=="lsPriv");
     document.querySelectorAll(".topnav .tab").forEach(t=>{t.classList.remove("on");t.removeAttribute("aria-current")});scrollTo(0,0);return}
   [...$("viewLessons").children].forEach(c=>c.hidden=c.id==="lsPriv");
   if(v==="lesson"&&!lsOpen(n)){toast(`Hoàn thành bài ${n-1} để mở khóa bài ${n} nhé 🔒`);location.replace("#bai-hoc");return}
-  const ids={home:"viewHome",quiz:"viewQuiz",lessons:"viewLessons",lesson:"viewLesson"};
+  const ids={home:"viewHome",quiz:"viewQuiz",work:"viewWork",lessons:"viewLessons",lesson:"viewLesson"};
   for(const k in ids)$(ids[k]).hidden=k!==v;
-  const tv=v==="lesson"?"lessons":v;
+  const tv=v==="lesson"?"lessons":v==="work"?"quiz":v;
   document.querySelectorAll(".topnav .tab,.botnav .bn").forEach(t=>{const on=t.dataset.view===tv;t.classList.toggle("on",on);on?t.setAttribute("aria-current","page"):t.removeAttribute("aria-current")});
   requestAnimationFrame(bnInd);
   if(h==="#on-tap-tong-hop")setQMode("t");
   if(v==="quiz"){qChart();qStats();gcRender();$("qHeroPet").innerHTML=`<span>${chibi(themeM??now.getMonth(),2)}</span>`}
+  if(v==="work")wkRender();
   if(v==="lessons")lsRenderList(true);
   if(v==="lesson")lsRenderLesson(n);
   const el=$(ids[v]);el.classList.remove("view-in");void el.offsetWidth;el.classList.add("view-in");
